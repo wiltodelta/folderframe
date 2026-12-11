@@ -1,0 +1,10 @@
+.DS_Store
+DerivedData/
+.build/
+xcuserdata/
+*.xcuserstate
+.env
+.env.*
+!.env.example
+# MobileVLCKit is fetched by scripts/fetch-vlckit.sh; it is too large for git.
+Vendor/

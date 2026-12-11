@@ -1,0 +1,127 @@
+import XCTest
+
+/// Drives real playback through VLC. scripts/check-ui.sh generates the synthetic MKV fixtures on
+/// the host and passes their folder as TEST_RUNNER_FOLDERFRAME_FIXTURES.
+final class FolderframeUITests: XCTestCase {
+  private var app: XCUIApplication!
+
+  override func setUpWithError() throws {
+    continueAfterFailure = false
+    XCUIDevice.shared.orientation = .portrait
+  }
+
+  override func tearDown() {
+    XCUIDevice.shared.orientation = .portrait
+  }
+
+  /// Every launch isolates storage, so a run on the owner's iPhone never touches the library.
+  private func launch(_ fixtures: String? = nil) {
+    app = XCUIApplication()
+    app.launchArguments =
+      ["--isolated-storage", "--keep-controls"] + (fixtures.map { ["--library-folder", $0] } ?? [])
+    app.launch()
+  }
+
+  private func launchWithFixtures() throws {
+    guard let fixtures = ProcessInfo.processInfo.environment["FOLDERFRAME_FIXTURES"] else {
+      throw XCTSkip("Run through scripts/check-ui.sh, which generates the video fixtures.")
+    }
+    launch(fixtures)
+  }
+
+  func testEmptyLibraryOffersFolderAndPrivacyPolicy() {
+    launch()
+    let add = app.scrollViews.buttons["Add Folder"]
+    XCTAssertTrue(add.waitForExistence(timeout: 10))
+    keep("empty")
+    reveal(add)
+    XCTAssertTrue(add.isHittable, "Add Folder cannot be reached")
+    let privacy = app.links["Privacy Policy"]
+    reveal(privacy)
+    XCTAssertTrue(privacy.isHittable, "the privacy policy link cannot be reached")
+  }
+
+  /// Scrolls until the element is on screen, as large text sizes push rows below the fold.
+  private func reveal(_ element: XCUIElement) {
+    for _ in 0..<8 where !(element.exists && element.isHittable) {
+      app.swipeUp()
+    }
+  }
+
+  private func keep(_ name: String) {
+    let attachment = XCTAttachment(screenshot: app.screenshot())
+    attachment.name = name
+    attachment.lifetime = .keepAlways
+    add(attachment)
+  }
+
+  /// A library row, whose accessibility label joins its title and details.
+  private func row(_ title: String) -> XCUIElement {
+    app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", title)).firstMatch
+  }
+
+  private func waitForPlayback(_ label: String) {
+    XCTAssertTrue(app.buttons["Pause"].waitForExistence(timeout: 30), "\(label) never played")
+    let position = app.sliders["Playback position"]
+    XCTAssertTrue(position.waitForExistence(timeout: 15), "\(label) has no duration")
+    let first = position.value as? String
+    let advanced = NSPredicate { _, _ in position.value as? String != first }
+    XCTAssertEqual(
+      XCTWaiter.wait(
+        for: [XCTNSPredicateExpectation(predicate: advanced, object: nil)], timeout: 10),
+      .completed, "\(label) position did not advance")
+  }
+
+  func testEpisodeAndMoviePlayThroughVLC() throws {
+    try launchWithFixtures()
+    let show = row("Night Signal")
+    XCTAssertTrue(show.waitForExistence(timeout: 15))
+    keep("library")
+    show.tap()
+
+    let play = app.buttons["Play S01E01"]
+    XCTAssertTrue(play.waitForExistence(timeout: 5))
+    keep("show")
+    play.tap()
+    waitForPlayback("H.264 episode")
+    XCTAssertTrue(app.buttons["Subtitles"].exists, "the sidecar .srt was not offered")
+    XCTAssertTrue(app.buttons["Next episode"].exists)
+    keep("player-episode")
+
+    // Next episode marks S01E01 watched, so S01E02 becomes the show's Continue Watching pick.
+    app.buttons["Next episode"].tap()
+    XCTAssertTrue(
+      app.staticTexts["Night Signal · S01E02"].waitForExistence(timeout: 10),
+      "Next episode did not open S01E02")
+    waitForPlayback("next episode")
+    app.buttons["Close"].tap()
+    XCTAssertTrue(row("Episode 1").waitForExistence(timeout: 5))
+    keep("show-after-watching")
+    app.navigationBars.buttons.element(boundBy: 0).tap()
+
+    let movie = row("Test Pattern")
+    reveal(movie)
+    XCTAssertTrue(movie.isHittable)
+    movie.tap()
+    waitForPlayback("HEVC and AC-3 movie")
+    keep("player-movie")
+    XCUIDevice.shared.orientation = .landscapeLeft
+    // Wait for the rotation to settle: the window is wider than tall and the timeline reachable.
+    let timeline = app.sliders["Playback position"]
+    let settled = NSPredicate { _, _ in
+      self.app.frame.width > self.app.frame.height && timeline.isHittable
+    }
+    XCTAssertEqual(
+      XCTWaiter.wait(
+        for: [XCTNSPredicateExpectation(predicate: settled, object: nil)], timeout: 20),
+      .completed, "landscape hides the timeline")
+    XCTAssertTrue(app.buttons["Close"].isHittable)
+    keep("player-landscape")
+    XCUIDevice.shared.orientation = .portrait
+    app.buttons["Close"].tap()
+
+    XCTAssertTrue(app.staticTexts["Continue Watching"].waitForExistence(timeout: 5))
+    XCTAssertTrue(row("Episode 2").exists, "S01E02 is not offered to continue")
+    keep("continue-watching")
+  }
+}

@@ -1,0 +1,79 @@
+name: Build Folderframe
+
+on:
+  push:
+    branches: [ main ]
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+      - '.claude/**'
+  pull_request:
+    branches: [ main ]
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+      - '.claude/**'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    # macOS 26 host: Liquid Glass APIs need the iOS 26 SDK or later.
+    runs-on: macos-26
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+    - name: Select latest Xcode
+      run: |
+        LATEST_XCODE=$(ls /Applications | grep "^Xcode" | sort -V | tail -1)
+        echo "Using: $LATEST_XCODE"
+        sudo xcode-select -s "/Applications/$LATEST_XCODE/Contents/Developer"
+        xcodebuild -version
+
+    - name: Check Swift formatting
+      run: xcrun swift-format lint --strict --recursive Folderframe FolderframeTests FolderframeUITests
+
+    - name: Install uv
+      uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+
+    # The App Store Connect client must never write during a dry run.
+    - name: Test the App Store Connect release client
+      run: uv run --script scripts/test_asc.py
+
+    # Publishing the GitHub release must never write during a dry run either.
+    - name: Test the GitHub release publisher
+      run: uv run --script scripts/test_publish_release.py
+
+    # The checksum in the script pins the exact VideoLAN release, so the cache key follows it.
+    - name: Cache MobileVLCKit
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: Vendor
+        key: vlckit-${{ hashFiles('scripts/fetch-vlckit.sh') }}
+
+    - name: Fetch MobileVLCKit
+      run: scripts/fetch-vlckit.sh
+
+    # Unit tests only: the playback UI suite needs ffmpeg fixtures and runs locally through
+    # scripts/check-ui.sh.
+    - name: Run unit tests on an iPhone simulator
+      run: |
+        UDID=$(xcrun simctl list devices available -j | python3 -c '
+        import json, sys
+        devices = json.load(sys.stdin)["devices"]
+        ios = sorted((k for k in devices if ".iOS-" in k), reverse=True)
+        print(next(d["udid"] for k in ios for d in devices[k] if d["name"].startswith("iPhone")))')
+        echo "Simulator: $UDID"
+        xcodebuild test -project Folderframe.xcodeproj -scheme Folderframe \
+          -destination "platform=iOS Simulator,id=$UDID" \
+          -only-testing:FolderframeTests CODE_SIGNING_ALLOWED=NO
+
+    - name: Build Release for a generic iOS device
+      run: |
+        xcodebuild build -project Folderframe.xcodeproj -scheme Folderframe \
+          -configuration Release -destination 'generic/platform=iOS' \
+          CODE_SIGNING_ALLOWED=NO

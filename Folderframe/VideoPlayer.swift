@@ -1,0 +1,361 @@
+import AVFoundation
+import MediaPlayer
+import MobileVLCKit
+import OSLog
+import Observation
+import UIKit
+
+struct MediaTrack: Identifiable, Equatable {
+  let id: Int32
+  let name: String
+}
+
+/// Owns the VLC player, the audio session and the system Now Playing controls.
+@MainActor @Observable
+final class VideoPlayer {
+  enum Phase: Equatable {
+    case idle
+    case downloading
+    case opening
+    case playing
+    case paused
+    case failed(String)
+  }
+
+  private(set) var current: Video?
+  private(set) var phase = Phase.idle
+  private(set) var time: Double = 0
+  private(set) var duration: Double = 0
+  private(set) var audioTracks: [MediaTrack] = []
+  private(set) var subtitleTracks: [MediaTrack] = []
+  private(set) var audioTrack: Int32 = -1
+  private(set) var subtitleTrack: Int32 = -1
+  /// Resolved once per video, because the player view reads it on every time tick.
+  private(set) var nextEpisode: Video?
+
+  @ObservationIgnored private let vlc = VLCMediaPlayer()
+  @ObservationIgnored private let bridge = DelegateBridge()
+  @ObservationIgnored private weak var library: VideoLibrary?
+  @ObservationIgnored private weak var progress: WatchProgress?
+  @ObservationIgnored private var scopedRoot: URL?
+  @ObservationIgnored private var openToken = UUID()
+  @ObservationIgnored private var lastSaved: Double = 0
+  @ObservationIgnored private var pendingSubtitles: [URL] = []
+  @ObservationIgnored private let log = Logger(subsystem: Logger.subsystem, category: "Player")
+
+  var isPlaying: Bool { phase == .playing }
+  var isPresented: Bool { current != nil }
+
+  init() {
+    vlc.delegate = bridge
+    bridge.owner = self
+    configureRemoteCommands()
+  }
+
+  /// The view VLC draws into; the player view hands it over when it appears.
+  func attach(_ view: UIView) { vlc.drawable = view }
+
+  func play(_ video: Video, library: VideoLibrary, progress: WatchProgress) {
+    log.info("Playing \(video.relativePath, privacy: .public)")
+    self.library = library
+    self.progress = progress
+    saveProgress()
+    vlc.stop()
+    releaseAccess()
+    let token = UUID()
+    openToken = token
+    current = video
+    nextEpisode = library.nextEpisode(after: video)
+    time = progress.resumePosition(for: video) ?? 0
+    duration = progress.entry(for: video)?.duration ?? 0
+    audioTracks = []
+    subtitleTracks = []
+    guard let access = library.access(for: video) else {
+      setPhase(
+        .failed(
+          String(localized: "This video's folder is unavailable. Reconnect it in Folders.")))
+      return
+    }
+    scopedRoot = access.root.startAccessingSecurityScopedResource() ? access.root : nil
+    pendingSubtitles = library.subtitleURLs(for: video)
+    setPhase(.downloading)
+    Task {
+      do {
+        try await Self.ensureLocal(access.file)
+      } catch {
+        guard openToken == token else { return }
+        log.error(
+          "Downloading \(access.file.path, privacy: .public) failed: \(error, privacy: .public)")
+        setPhase(
+          .failed(
+            String(
+              localized: "The video could not be downloaded. Check your connection and try again."))
+        )
+        return
+      }
+      guard openToken == token else { return }
+      start(access.file, from: time)
+    }
+  }
+
+  private func start(_ url: URL, from position: Double) {
+    do {
+      try AVAudioSession.sharedInstance().setCategory(.playback, mode: .moviePlayback)
+      try AVAudioSession.sharedInstance().setActive(true)
+    } catch {
+      log.warning("Activating the audio session failed: \(error, privacy: .public)")
+    }
+    let media = VLCMedia(url: url)
+    if position > 0 { media.addOption(":start-time=\(position)") }
+    vlc.media = media
+    lastSaved = position
+    setPhase(.opening)
+    vlc.play()
+  }
+
+  /// A file in iCloud that is not on the device yet downloads through a coordinated read, which
+  /// returns once the whole file is local; VLC then reads it in place.
+  nonisolated private static func ensureLocal(_ url: URL) async throws {
+    try await Task.detached(priority: .userInitiated) {
+      let values = try url.resourceValues(forKeys: [
+        .isUbiquitousItemKey, .ubiquitousItemDownloadingStatusKey,
+      ])
+      guard values.isUbiquitousItem == true, values.ubiquitousItemDownloadingStatus != .current
+      else { return }
+      var coordinationError: NSError?
+      NSFileCoordinator().coordinate(readingItemAt: url, options: [], error: &coordinationError) {
+        _ in
+      }
+      if let coordinationError { throw coordinationError }
+    }.value
+  }
+
+  // MARK: - Controls
+
+  func togglePlayback() {
+    switch phase {
+    case .playing: pause()
+    case .paused: resume()
+    default: break
+    }
+  }
+
+  func pause() {
+    guard vlc.canPause else { return }
+    vlc.pause()
+    saveProgress()
+  }
+
+  func resume() {
+    guard current != nil, phase == .paused else { return }
+    vlc.play()
+  }
+
+  func seek(to seconds: Double) {
+    guard duration > 0 else { return }
+    let clamped = min(max(seconds, 0), duration)
+    vlc.time = VLCTime(int: Int32(clamped * 1000))
+    time = clamped
+    updateNowPlaying()
+  }
+
+  func skip(_ seconds: Double) { seek(to: time + seconds) }
+
+  func selectAudioTrack(_ id: Int32) {
+    vlc.currentAudioTrackIndex = id
+    audioTrack = id
+  }
+
+  func selectSubtitleTrack(_ id: Int32) {
+    vlc.currentVideoSubTitleIndex = id
+    subtitleTrack = id
+  }
+
+  func playNext() {
+    guard let next = nextEpisode, let library, let progress else { return }
+    if let current { progress.setWatched(current, true) }
+    play(next, library: library, progress: progress)
+  }
+
+  func close() {
+    log.info("Closing \(self.current?.relativePath ?? "", privacy: .public)")
+    saveProgress()
+    openToken = UUID()
+    vlc.stop()
+    vlc.media = nil
+    releaseAccess()
+    current = nil
+    nextEpisode = nil
+    phase = .idle
+    MPNowPlayingInfoCenter.default().nowPlayingInfo = nil
+    do {
+      try AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+    } catch {
+      log.warning("Deactivating the audio session failed: \(error, privacy: .public)")
+    }
+  }
+
+  private func releaseAccess() {
+    scopedRoot?.stopAccessingSecurityScopedResource()
+    scopedRoot = nil
+  }
+
+  private func saveProgress() {
+    guard let current, let progress, duration > 0, time > 0 else { return }
+    progress.record(current, position: time, duration: duration)
+    lastSaved = time
+  }
+
+  // MARK: - VLC events
+
+  /// VLC reports buffering many times a second; only a real change reaches the view and the Now
+  /// Playing center, so the main thread stays free.
+  private func setPhase(_ new: Phase) {
+    guard new != phase else { return }
+    phase = new
+    updateNowPlaying()
+  }
+
+  fileprivate func stateChanged() {
+    switch vlc.state {
+    case .playing:
+      refreshDuration()
+      setPhase(.playing)
+      refreshTracks()
+    case .paused:
+      setPhase(.paused)
+    case .opening, .buffering:
+      if phase != .playing && phase != .paused { setPhase(.opening) }
+    case .esAdded:
+      refreshTracks()
+    case .ended:
+      finished()
+    case .error:
+      log.error("VLC failed to play \(self.current?.relativePath ?? "", privacy: .public)")
+      setPhase(.failed(String(localized: "This video could not be played.")))
+    case .stopped:
+      break
+    @unknown default:
+      break
+    }
+  }
+
+  fileprivate func timeChanged() {
+    time = Double(vlc.time.intValue) / 1000
+    refreshDuration()
+    if phase == .opening { setPhase(.playing) }
+    // Saving every half minute keeps the position if the app is closed from the switcher.
+    if abs(time - lastSaved) >= 30 { saveProgress() }
+  }
+
+  /// VLC learns the length while opening; reading it on both state and time events shows the
+  /// timeline as soon as it is known, not only after the first time tick.
+  private func refreshDuration() {
+    if let length = vlc.media?.length.value?.doubleValue, length > 0, length / 1000 != duration {
+      duration = length / 1000
+    }
+  }
+
+  private func finished() {
+    log.info("Finished \(self.current?.relativePath ?? "", privacy: .public)")
+    if nextEpisode != nil {
+      playNext()
+    } else {
+      if let current { progress?.setWatched(current, true) }
+      close()
+    }
+  }
+
+  private func refreshTracks() {
+    if !pendingSubtitles.isEmpty {
+      for url in pendingSubtitles { vlc.addPlaybackSlave(url, type: .subtitle, enforce: false) }
+      pendingSubtitles = []
+    }
+    let audio = Self.tracks(names: vlc.audioTrackNames, ids: vlc.audioTrackIndexes)
+    let subtitles = Self.tracks(names: vlc.videoSubTitlesNames, ids: vlc.videoSubTitlesIndexes)
+    if audio != audioTracks { audioTracks = audio }
+    if subtitles != subtitleTracks { subtitleTracks = subtitles }
+    if vlc.currentAudioTrackIndex != audioTrack { audioTrack = vlc.currentAudioTrackIndex }
+    if vlc.currentVideoSubTitleIndex != subtitleTrack {
+      subtitleTrack = vlc.currentVideoSubTitleIndex
+    }
+  }
+
+  private static func tracks(names: [Any], ids: [Any]) -> [MediaTrack] {
+    zip(names, ids).compactMap { name, id in
+      guard let name = name as? String, let id = (id as? NSNumber)?.int32Value else { return nil }
+      // VLC lists "Disable" as track -1; the menus offer their own Off choice.
+      return id < 0 ? nil : MediaTrack(id: id, name: name)
+    }
+  }
+
+  // MARK: - Now Playing
+
+  private func updateNowPlaying() {
+    guard let current else { return }
+    MPNowPlayingInfoCenter.default().nowPlayingInfo = [
+      MPMediaItemPropertyTitle: current.playerTitle,
+      MPMediaItemPropertyPlaybackDuration: duration,
+      MPNowPlayingInfoPropertyElapsedPlaybackTime: time,
+      MPNowPlayingInfoPropertyPlaybackRate: isPlaying ? 1.0 : 0.0,
+      MPNowPlayingInfoPropertyMediaType: MPNowPlayingInfoMediaType.video.rawValue,
+    ]
+  }
+
+  private func configureRemoteCommands() {
+    let center = MPRemoteCommandCenter.shared()
+    center.playCommand.addTarget { [weak self] _ in
+      self?.resume()
+      return .success
+    }
+    center.pauseCommand.addTarget { [weak self] _ in
+      self?.pause()
+      return .success
+    }
+    center.togglePlayPauseCommand.addTarget { [weak self] _ in
+      self?.togglePlayback()
+      return .success
+    }
+    center.skipForwardCommand.preferredIntervals = [10]
+    center.skipForwardCommand.addTarget { [weak self] _ in
+      self?.skip(10)
+      return .success
+    }
+    center.skipBackwardCommand.preferredIntervals = [10]
+    center.skipBackwardCommand.addTarget { [weak self] _ in
+      self?.skip(-10)
+      return .success
+    }
+    center.changePlaybackPositionCommand.addTarget { [weak self] event in
+      guard let event = event as? MPChangePlaybackPositionCommandEvent else {
+        return .commandFailed
+      }
+      self?.seek(to: event.positionTime)
+      return .success
+    }
+  }
+}
+
+/// Keeps the Objective-C delegate protocol off the model and delivers its events on the main
+/// actor whichever thread VLC reports them on.
+private final class DelegateBridge: NSObject, VLCMediaPlayerDelegate, @unchecked Sendable {
+  weak var owner: VideoPlayer?
+
+  func mediaPlayerStateChanged(_ aNotification: Notification) {
+    onMain { $0.stateChanged() }
+  }
+
+  func mediaPlayerTimeChanged(_ aNotification: Notification) {
+    onMain { $0.timeChanged() }
+  }
+
+  private func onMain(_ action: @escaping @MainActor (VideoPlayer) -> Void) {
+    if Thread.isMainThread {
+      MainActor.assumeIsolated { owner.map(action) }
+    } else {
+      DispatchQueue.main.async { [weak self] in
+        MainActor.assumeIsolated { self?.owner.map(action) }
+      }
+    }
+  }
+}

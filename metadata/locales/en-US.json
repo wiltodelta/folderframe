@@ -1,0 +1,6 @@
+{
+  "name": "Folderframe",
+  "subtitle": "Your folders, your shows",
+  "description": "Folderframe plays the video files you already have. Choose a folder in Files or iCloud Drive and it becomes your library: shows grouped into seasons and episodes, movies on their own, and Continue Watching at the top.\n\nAdd new episodes to the folder and they appear. Folderframe remembers where you stopped, marks what you have finished, and starts the next episode for you.\n\n- Folders from iCloud Drive, On My iPhone, and other Files locations\n- MKV, MP4, MOV, AVI, and many more formats, including HEVC video and AC-3 and DTS audio\n- Shows and seasons recognized from file names such as Show.S01E02.mkv\n- Audio track and subtitle choice, including subtitle files next to the video\n- Resume where you left off, and mark episodes watched or unwatched\n- Videos in iCloud download when you play them\n\nFolderframe only reads your videos. It never copies, changes, or deletes your files. No account, no ads, no tracking.",
+  "keywords": "video player,mkv,tv shows,series,episodes,subtitles,folder,files,icloud drive,offline,movies"
+}
