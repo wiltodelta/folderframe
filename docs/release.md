@@ -64,7 +64,7 @@ Capture them last, from the submitted build, with the synthetic library from `sc
 `scripts/release.sh` runs the release through the App Store Connect API, so no Xcode or browser sign-in is needed:
 
 1. Bump `MARKETING_VERSION` or `CURRENT_PROJECT_VERSION`, commit, and push. Wait for CI to pass on that commit.
-2. Tag it: `git tag -a vX.Y.Z` with "Folderframe X.Y.Z" as the subject and the What's New text as the body, then push the tag. Translate that text into every locale of `metadata/whats-new.json` and set its `version` to X.Y.Z in the commit being tagged; the release refuses notes written for another version. A first version has no What's New, so its notes are not sent.
+2. Tag it: `git tag -a vX.Y.Z` with "Folderframe X.Y.Z" as the subject and the What's New text as the body, then push the tag. Translate that text into every locale of `metadata/whats-new.json` and set its `version` to X.Y.Z in the commit being tagged; the release refuses notes written for another version. A first version has no What's New, so its notes are not sent; that holds while every other version is unreleased, such as the 1.0 App Store Connect creates with the app record, which the release renames.
 3. Run `scripts/release.sh --dry-run`. It refuses a dirty tree, a tag that is not on HEAD or not annotated, and a commit without passing CI; it first reads App Store Connect and logs every write it would make, then fetches MobileVLCKit, archives and checks the archive.
 4. Run `scripts/release.sh` to upload, create or reuse the App Store version, write the page of every locale in `metadata/`, write the name and subtitle of every locale into the new version's app information, wait for processing, attach the build and prepare the review submission. Add `--submit` to send it.
 

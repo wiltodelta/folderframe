@@ -102,6 +102,10 @@ def check(client: Client) -> None:
     log.info("The API key can read app %s", app)
 
 
+def editable(attributes: dict) -> bool:
+    return (attributes.get("appVersionState") or attributes.get("appStoreState")) in EDITABLE_VERSION
+
+
 def find_or_create_version(client: Client, app: str, version: str) -> str:
     versions = client.get(f"/v1/apps/{app}/appStoreVersions", **{"filter[platform]": "IOS"})["data"]
     for existing in versions:
@@ -116,7 +120,7 @@ def find_or_create_version(client: Client, app: str, version: str) -> str:
     # takes the new number instead of a new version being created.
     for other in versions:
         attributes = other["attributes"]
-        if (attributes.get("appVersionState") or attributes.get("appStoreState")) in EDITABLE_VERSION:
+        if editable(attributes):
             log.info("Renaming unreleased version %s to %s", attributes["versionString"], version)
             client.request(
                 "PATCH",
@@ -139,8 +143,9 @@ def find_or_create_version(client: Client, app: str, version: str) -> str:
 
 
 def first_version(client: Client, app: str, version: str) -> bool:
+    """True while no other version left the editable states, like the 1.0 the app record starts with."""
     versions = client.get(f"/v1/apps/{app}/appStoreVersions", **{"filter[platform]": "IOS"})["data"]
-    return all(v["attributes"]["versionString"] == version for v in versions)
+    return all(v["attributes"]["versionString"] == version or editable(v["attributes"]) for v in versions)
 
 
 def load_pages(directory: Path, version: str, whats_new: str | None) -> dict[str, dict]:

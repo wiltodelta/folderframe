@@ -27,7 +27,9 @@ class FakeResponse(io.BytesIO):
         return False
 
 
-def fake_api(calls, existing_version, earlier_versions=True, open_items=None, bodies=None, current=None, pulled=False):
+def fake_api(
+    calls, existing_version, earlier_versions=True, open_items=None, bodies=None, current=None, pulled=False, placeholder=False
+):
     def urlopen(request, timeout):
         path = request.full_url.removeprefix(asc.API)
         calls.append((request.get_method(), path))
@@ -42,6 +44,8 @@ def fake_api(calls, existing_version, earlier_versions=True, open_items=None, bo
             if earlier_versions and "versionString" not in path:
                 earlier = {"id": "ver0", "attributes": {"versionString": "1.1.1", "appStoreState": "READY_FOR_SALE"}}
                 body["data"].append(earlier)
+            if placeholder and "versionString" not in path:
+                body["data"].append({"id": "ver8", "attributes": {"versionString": "1.0", "appStoreState": "PREPARE_FOR_SUBMISSION"}})
             if pulled and "versionString" not in path:
                 body["data"].append({"id": "ver9", "attributes": {"versionString": "1.1.9", "appVersionState": "DEVELOPER_REJECTED"}})
         elif "appStoreVersionLocalizations?" in path:
@@ -105,10 +109,12 @@ def test_submit_flag_controls_sending(monkeypatch, metadata, client_factory):
         assert ("PATCH", "/v1/appStoreVersions/ver1/relationships/build") in calls
 
 
-@pytest.mark.parametrize("earlier_versions", [True, False])
-def test_whats_new_only_after_first_version(monkeypatch, metadata, client_factory, earlier_versions):
+@pytest.mark.parametrize(("earlier_versions", "placeholder"), [(True, False), (False, False), (False, True)])
+def test_whats_new_only_after_first_version(monkeypatch, metadata, client_factory, earlier_versions, placeholder):
+    # The placeholder is the unreleased 1.0 App Store Connect creates with the app record.
     calls, bodies = [], []
-    monkeypatch.setattr(asc.urllib.request, "urlopen", fake_api(calls, True, earlier_versions, bodies=bodies))
+    api = fake_api(calls, True, earlier_versions, bodies=bodies, placeholder=placeholder)
+    monkeypatch.setattr(asc.urllib.request, "urlopen", api)
     asc.release(client_factory(False), "1.2.0", "4", "Notes", submit=False, timeout=1)
     pages = {
         body["data"]["attributes"].get("locale", "en-US"): body["data"]["attributes"]
