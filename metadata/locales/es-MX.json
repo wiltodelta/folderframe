@@ -1,0 +1,6 @@
+{
+  "name": "Folderframe",
+  "subtitle": "Tus carpetas, tus series",
+  "description": "Folderframe reproduce los archivos de video que ya tienes. Elige una carpeta en Archivos o iCloud Drive y se convierte en tu biblioteca: series agrupadas por temporadas y episodios, películas aparte y Seguir viendo arriba del todo.\n\nAgrega nuevos episodios a la carpeta y aparecen. Folderframe recuerda dónde te quedaste, marca lo que has terminado y pone el siguiente episodio por ti.\n\n- Carpetas de iCloud Drive, En mi iPhone y otras ubicaciones de Archivos\n- MKV, MP4, MOV, AVI y muchos otros formatos, incluidos video HEVC y audio AC-3 y DTS\n- Series y temporadas reconocidas a partir de nombres de archivo como Show.S01E02.mkv\n- Elección de pista de audio y subtítulos, incluidos los archivos de subtítulos junto al video\n- Retoma donde lo dejaste y marca episodios como vistos o no vistos\n- Los videos de iCloud se descargan al reproducirlos\n\nFolderframe solo lee tus videos. Nunca copia, modifica ni borra tus archivos. Sin cuenta, sin anuncios, sin rastreo.",
+  "keywords": "reproductor,video,mkv,series,temporadas,capítulos,subtítulos,archivos,icloud,sin internet,películas"
+}

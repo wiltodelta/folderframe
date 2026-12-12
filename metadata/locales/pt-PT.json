@@ -1,0 +1,6 @@
+{
+  "name": "Folderframe",
+  "subtitle": "As suas pastas, as suas séries",
+  "description": "O Folderframe reproduz os ficheiros de vídeo que já tem. Escolha uma pasta na app Ficheiros ou no iCloud Drive e ela torna-se a sua biblioteca: séries agrupadas em temporadas e episódios, filmes à parte e Continuar a ver no topo.\n\nAdicione novos episódios à pasta e eles aparecem. O Folderframe lembra-se de onde parou, marca o que terminou e inicia o episódio seguinte por si.\n\n- Pastas do iCloud Drive, No meu iPhone e outras localizações da app Ficheiros\n- MKV, MP4, MOV, AVI e muitos outros formatos, incluindo vídeo HEVC e áudio AC-3 e DTS\n- Séries e temporadas reconhecidas a partir de nomes de ficheiro como Show.S01E02.mkv\n- Escolha da faixa de áudio e das legendas, incluindo ficheiros de legendas junto ao vídeo\n- Retome onde parou e marque episódios como vistos ou não vistos\n- Os vídeos no iCloud são descarregados quando os reproduz\n\nO Folderframe apenas lê os seus vídeos. Nunca copia, altera nem apaga os seus ficheiros. Sem conta, sem anúncios, sem rastreio.",
+  "keywords": "leitor de vídeo,mkv,séries,temporadas,episódios,legendas,pasta,ficheiros,icloud,offline,filmes"
+}

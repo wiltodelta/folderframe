@@ -1,0 +1,6 @@
+{
+  "name": "Folderframe",
+  "subtitle": "Twoje foldery, twoje seriale",
+  "description": "Folderframe odtwarza pliki wideo, które już masz. Wybierz folder w aplikacji Pliki lub w iCloud Drive, a stanie się Twoją biblioteką: seriale podzielone na sezony i odcinki, filmy osobno, a na górze „Oglądaj dalej”.\n\nDodaj nowe odcinki do folderu, a od razu się pojawią. Folderframe pamięta, gdzie skończyłeś, oznacza to, co już obejrzałeś, i włącza za Ciebie kolejny odcinek.\n\n- Foldery z iCloud Drive, „Na moim iPhonie” i innych miejsc w Plikach\n- MKV, MP4, MOV, AVI i wiele innych formatów, w tym wideo HEVC oraz dźwięk AC-3 i DTS\n- Seriale i sezony rozpoznawane po nazwach plików, takich jak Show.S01E02.mkv\n- Wybór ścieżki dźwiękowej i napisów, także z plików napisów obok wideo\n- Wznawianie od miejsca, w którym skończyłeś, oraz oznaczanie odcinków jako obejrzane lub nieobejrzane\n- Wideo z iCloud pobiera się podczas odtwarzania\n\nFolderframe tylko odczytuje Twoje wideo. Nigdy nie kopiuje, nie zmienia ani nie usuwa Twoich plików. Bez konta, bez reklam, bez śledzenia.",
+  "keywords": "odtwarzacz wideo,mkv,seriale,odcinki,napisy,folder,pliki,icloud drive,offline,filmy,mp4,odtwarzacz"
+}

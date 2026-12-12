@@ -1,0 +1,6 @@
+{
+  "name": "Folderframe",
+  "subtitle": "Mappáid, sorozataid",
+  "description": "A Folderframe lejátssza a már meglévő videófájljaidat. Válassz ki egy mappát a Fájlok appban vagy az iCloud Drive-on, és az lesz a könyvtárad: a sorozatok évadokba és epizódokba rendezve, a filmek külön, a Megtekintés folytatása pedig legfelül.\n\nAdj új epizódokat a mappához, és megjelennek. A Folderframe megjegyzi, hol hagytad abba, megjelöli, amit befejeztél, és elindítja helyetted a következő epizódot.\n\n- Mappák innen: iCloud Drive, Az iPhone-omon és a Fájlok más helyei\n- MKV, MP4, MOV, AVI és sok más formátum, köztük HEVC videó, valamint AC-3 és DTS hang\n- Sorozatok és évadok felismerése olyan fájlnevekből, mint a Show.S01E02.mkv\n- Hangsáv és felirat kiválasztása, a videó mellett lévő feliratfájlokkal együtt\n- Folytatás onnan, ahol abbahagytad, és az epizódok megjelölése megtekintettként vagy nem megtekintettként\n- Az iCloudban lévő videók lejátszáskor töltődnek le\n\nA Folderframe csak olvassa a videóidat. Soha nem másolja, nem módosítja és nem törli a fájljaidat. Nincs fiók, nincsenek hirdetések, nincs követés.",
+  "keywords": "videolejátszó,mkv,sorozatok,epizódok,filmek,feliratok,felirat,mappa,fájlok,icloud drive,offline,mp4"
+}

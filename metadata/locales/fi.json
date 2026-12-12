@@ -1,0 +1,6 @@
+{
+  "name": "Folderframe",
+  "subtitle": "Kansiosi, sarjasi",
+  "description": "Folderframe toistaa videotiedostot, jotka sinulla jo on. Valitse kansio Tiedostot-apissa tai iCloud Drivessa, niin siitä tulee kirjastosi: sarjat kausiksi ja jaksoiksi ryhmiteltyinä, elokuvat omanaan ja Jatka katsomista ylimpänä.\n\nLisää kansioon uusia jaksoja, niin ne ilmestyvät näkyviin. Folderframe muistaa, mihin jäit, merkitsee loppuun katsomasi ja aloittaa seuraavan jakson puolestasi.\n\n- Kansiot iCloud Drivesta, Omalta iPhonelta ja muista Tiedostot-sijainneista\n- MKV, MP4, MOV, AVI ja monta muuta muotoa, mukaan lukien HEVC-video sekä AC-3- ja DTS-ääni\n- Sarjat ja kaudet tunnistetaan tiedostonimistä, kuten Show.S01E02.mkv\n- Ääniraidan ja tekstityksen valinta, myös videon vieressä olevat tekstitystiedostot\n- Jatka siitä, mihin jäit, ja merkitse jaksot katsotuiksi tai katsomattomiksi\n- iCloudissa olevat videot ladataan, kun toistat ne\n\nFolderframe vain lukee videoitasi. Se ei koskaan kopioi, muuta tai poista tiedostojasi. Ei tiliä, ei mainoksia, ei seurantaa.",
+  "keywords": "videosoitin,mkv,tv-sarjat,sarjat,jaksot,tekstitykset,kansio,tiedostot,icloud drive,offline,elokuvat"
+}

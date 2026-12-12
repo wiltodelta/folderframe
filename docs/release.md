@@ -33,7 +33,7 @@ An Account Holder or Admin completes these once:
 
 ## Listing
 
-The App Store page lives in `metadata/`: `metadata/locales/<locale>.json` holds the name, subtitle, description and keywords of each App Store Connect locale, with `en-US.json` as the source the translations follow, and `metadata/whats-new.json` holds the release notes of every locale but en-US, whose notes come from the tag. `scripts/asc.py` writes all of them at release. The app ships in English and Russian; the English storefronts other than the U.S. show `en-US`.
+The App Store page lives in `metadata/`: `metadata/locales/<locale>.json` holds the name, subtitle, description and keywords of each App Store Connect locale, with `en-US.json` as the source the translations follow, and `metadata/whats-new.json` holds the release notes of every locale but en-US, whose notes come from the tag. `scripts/asc.py` writes all of them at release. The app ships in every language of `knownRegions`, the same set as Foldertone, and the page covers every App Store Connect locale; the English storefronts other than the U.S. show `en-US`, and the app languages without an App Store locale (Bulgarian, Kazakh, Lithuanian, Hong Kong Chinese) show the page of their storefront's locale.
 
 - **Category:** Entertainment; secondary Photo & Video
 - **Support, marketing and privacy URLs:** the constants at the top of `scripts/asc.py`, the same in every locale.

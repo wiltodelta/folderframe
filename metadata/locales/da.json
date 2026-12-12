@@ -1,0 +1,6 @@
+{
+  "name": "Folderframe",
+  "subtitle": "Dine mapper, dine serier",
+  "description": "Folderframe afspiller de videofiler, du allerede har. Vælg en mappe i Filer eller iCloud Drive, og den bliver til dit bibliotek: serier opdelt i sæsoner og afsnit, film for sig og Fortsæt med at se øverst.\n\nLæg nye afsnit i mappen, og de dukker op. Folderframe husker, hvor du stoppede, markerer det, du har set færdigt, og starter det næste afsnit for dig.\n\n- Mapper fra iCloud Drive, På min iPhone og andre steder i Filer\n- MKV, MP4, MOV, AVI og mange andre formater, herunder HEVC-video og AC-3- og DTS-lyd\n- Serier og sæsoner genkendes ud fra filnavne som Show.S01E02.mkv\n- Valg af lydspor og undertekster, også undertekstfiler ved siden af videoen\n- Fortsæt, hvor du slap, og marker afsnit som set eller ikke set\n- Videoer i iCloud hentes, når du afspiller dem\n\nFolderframe læser kun dine videoer. Appen kopierer, ændrer eller sletter aldrig dine filer. Ingen konto, ingen reklamer, ingen sporing.",
+  "keywords": "videoafspiller,mkv,tv-serier,serier,afsnit,undertekster,mappe,filer,icloud drive,offline,film,mp4"
+}

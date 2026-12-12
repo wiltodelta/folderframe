@@ -1,0 +1,6 @@
+{
+  "name": "Folderframe",
+  "subtitle": "Deine Ordner, deine Serien",
+  "description": "Folderframe spielt die Videodateien ab, die du bereits besitzt. Wähle einen Ordner in „Dateien“ oder iCloud Drive, und er wird zu deiner Mediathek: Serien nach Staffeln und Folgen geordnet, Filme für sich und „Weiterschauen“ ganz oben.\n\nFüge neue Folgen in den Ordner ein, und sie erscheinen. Folderframe merkt sich, wo du aufgehört hast, markiert, was du zu Ende gesehen hast, und startet die nächste Folge für dich.\n\n- Ordner aus iCloud Drive, „Auf meinem iPhone“ und anderen Orten in „Dateien“\n- MKV, MP4, MOV, AVI und viele weitere Formate, darunter HEVC-Video sowie AC-3- und DTS-Audio\n- Serien und Staffeln werden an Dateinamen wie Show.S01E02.mkv erkannt\n- Auswahl von Tonspur und Untertiteln, auch aus Untertiteldateien neben dem Video\n- Weiterschauen, wo du aufgehört hast, und Folgen als gesehen oder ungesehen markieren\n- Videos in iCloud werden beim Abspielen geladen\n\nFolderframe liest deine Videos nur. Es kopiert, ändert oder löscht nie deine Dateien. Kein Account, keine Werbung, kein Tracking.",
+  "keywords": "videoplayer,mkv,serien,staffeln,folgen,untertitel,ordner,dateien,icloud drive,offline,filme"
+}

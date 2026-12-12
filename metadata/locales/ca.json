@@ -1,0 +1,6 @@
+{
+  "name": "Folderframe",
+  "subtitle": "Les teves carpetes i sèries",
+  "description": "Folderframe reprodueix els fitxers de vídeo que ja tens. Tria una carpeta a Fitxers o a l'iCloud Drive i es converteix en la teva biblioteca: sèries agrupades per temporades i episodis, pel·lícules a part i «Continuar mirant» a dalt de tot.\n\nAfegeix episodis nous a la carpeta i apareixen. Folderframe recorda on t'has quedat, marca el que has acabat i posa l'episodi següent per tu.\n\n- Carpetes de l'iCloud Drive, Al meu iPhone i altres ubicacions de Fitxers\n- MKV, MP4, MOV, AVI i molts altres formats, inclòs vídeo HEVC i àudio AC-3 i DTS\n- Sèries i temporades reconegudes a partir de noms de fitxer com Show.S01E02.mkv\n- Tria de la pista d'àudio i dels subtítols, inclosos els fitxers de subtítols al costat del vídeo\n- Continua on ho havies deixat i marca episodis com a vistos o no vistos\n- Els vídeos de l'iCloud es descarreguen quan els reprodueixes\n\nFolderframe només llegeix els teus vídeos. Mai no copia, modifica ni elimina els teus fitxers. Sense compte, sense anuncis, sense seguiment.",
+  "keywords": "reproductor,vídeo,mkv,sèries,temporades,episodis,subtítols,carpeta,fitxers,icloud,pel·lícules"
+}
