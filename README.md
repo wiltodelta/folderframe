@@ -9,7 +9,8 @@ seasons and episodes, movies on their own, and Continue Watching at the top.
 Add new episodes to the folder and they appear. Your original files are only
 read, never copied or changed.
 
-iOS 17+ · iPhone · not yet on the App Store
+[**Download on the App Store**](https://apps.apple.com/app/folderframe/id6846177929)
+ · iOS 17+ · iPhone
 
 ## How it works
 
