@@ -10,6 +10,8 @@ enum Palette {
     })
   /// Filled buttons keep the deeper red in both appearances so their white label stays legible.
   static let button = Color(red: 0.80, green: 0.25, blue: 0.18)
+  static let background = Color(uiColor: .systemGroupedBackground)
+  static let secondaryText = Color(uiColor: .label).opacity(0.72)
 }
 
 extension View {
@@ -72,19 +74,12 @@ struct LibraryView: View {
       .navigationTitle("Folderframe")
       .toolbar {
         ToolbarItem(placement: .topBarLeading) {
-          Button {
-            showingFolders = true
-          } label: {
-            Label("Folders", systemImage: "folder")
+          if !library.connections.isEmpty {
+            Button("Folders", systemImage: "folder") { showingFolders = true }
           }
-          .disabled(library.connections.isEmpty)
         }
         ToolbarItem(placement: .topBarTrailing) {
-          Button {
-            importing = true
-          } label: {
-            Label("Add Folder", systemImage: "plus")
-          }
+          Button("Add from Files", systemImage: "plus") { importing = true }
         }
       }
       .navigationDestination(for: String.self) { id in
@@ -121,30 +116,28 @@ struct LibraryView: View {
     }
   }
 
-  /// Scrolls at accessibility text sizes, where the message pushes Add Folder off screen.
+  /// Scrolls at accessibility text sizes, where the message pushes the button off screen.
   private var emptyState: some View {
-    GeometryReader { geometry in
-      ScrollView {
-        emptyMessage.frame(minHeight: geometry.size.height)
+    ScrollView {
+      VStack(spacing: 22) {
+        FilmArtwork().frame(width: 168, height: 168).padding(.top, 30)
+        VStack(spacing: 10) {
+          Text("A home for your videos.")
+            .font(.title2.weight(.semibold)).multilineTextAlignment(.center)
+          Text(
+            "Shows and seasons are recognized from file names, and new episodes appear as you add them."
+          )
+          .foregroundStyle(Palette.secondaryText).multilineTextAlignment(.center)
+        }
+        Button("Choose files or folders", systemImage: "folder") { importing = true }
+          .font(.headline).frameGlassButton(prominent: true).buttonBorderShape(.capsule)
+          .controlSize(.large)
+        Link("Privacy Policy", destination: AppLinks.privacy).font(.footnote).tint(.primary)
       }
-      .scrollBounceBehavior(.basedOnSize)
+      .frame(maxWidth: 680).frame(maxWidth: .infinity).padding(.horizontal, 24).padding(.bottom, 24)
     }
-  }
-
-  private var emptyMessage: some View {
-    ContentUnavailableView {
-      Label("Your videos, from your folders", systemImage: "film.stack")
-    } description: {
-      Text(
-        "Add a folder from Files or iCloud Drive. Shows and seasons are recognized from file names, and new episodes appear as you add them."
-      )
-    } actions: {
-      VStack(spacing: 16) {
-        Button("Add Folder") { importing = true }
-          .frameGlassButton(prominent: true)
-        Link("Privacy Policy", destination: AppLinks.privacy).font(.footnote)
-      }
-    }
+    .scrollBounceBehavior(.basedOnSize)
+    .background(Palette.background)
   }
 
   private var list: some View {
@@ -197,6 +190,42 @@ struct LibraryView: View {
     }
     .searchable(text: $search, prompt: Text("Shows and movies"))
     .refreshable { await library.refresh() }
+  }
+}
+
+/// A film strip on a coral tile, drawn for the empty library as Foldertone draws a record.
+struct FilmArtwork: View {
+  /// The side the drawing is laid out in, scaled to the view's size.
+  private static let side = 168.0
+
+  var body: some View {
+    Canvas { context, size in
+      context.scaleBy(x: size.width / Self.side, y: size.height / Self.side)
+      context.fill(
+        Path(
+          roundedRect: CGRect(x: 0, y: 0, width: Self.side, height: Self.side), cornerRadius: 36),
+        with: .linearGradient(
+          Gradient(colors: [
+            Color(red: 1, green: 0.72, blue: 0.64), Color(red: 0.86, green: 0.42, blue: 0.34),
+          ]),
+          startPoint: .zero, endPoint: CGPoint(x: Self.side, y: Self.side)))
+      context.fill(
+        Path(roundedRect: CGRect(x: 18, y: 42, width: 132, height: 84), cornerRadius: 10),
+        with: .color(Color(white: 0.13)))
+      for y in [48.0, 113.0] {
+        for index in 0..<6 {
+          let hole = CGRect(x: 26 + Double(index) * 21.2, y: y, width: 10, height: 7)
+          context.fill(Path(roundedRect: hole, cornerRadius: 2), with: .color(.white.opacity(0.85)))
+        }
+      }
+      for index in 0..<3 {
+        let frame = CGRect(x: 26 + Double(index) * 40, y: 61, width: 36, height: 46)
+        context.fill(
+          Path(roundedRect: frame, cornerRadius: 5),
+          with: .color(Color(red: 1, green: 0.80, blue: 0.76)))
+      }
+    }
+    .accessibilityHidden(true)
   }
 }
 

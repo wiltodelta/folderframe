@@ -9,7 +9,7 @@ Act as a principal iOS engineer building Folderframe, a video player for files a
 - Keep `EpisodeParser` network-free and cover every new naming pattern with a test in `FolderframeTests`.
 - Follow `~/Documents/GitHub/claude-config/docs/ios-apps.md` for the shared native iOS appearance and accessibility conventions. The bundle id is `com.wiltodelta.folderframe`.
 - Keep `Folderframe/PrivacyInfo.xcprivacy` and `docs/privacy.md` true to the code.
-- Every user-visible string ships translated into each language in `knownRegions`, in `Folderframe/Localizable.xcstrings`; text built outside SwiftUI views uses `String(localized:)`.
+- Every user-visible string ships translated into each language in `knownRegions`, in `Folderframe/Localizable.xcstrings`; text built outside SwiftUI views uses `String(localized:)`. Compare the catalog with the keys `xcodebuild -exportLocalizations -scheme Folderframe` extracts; with `-derivedDataPath` the scheme is required.
 - There is no `maintain.sh`; the pre-commit gate is `xcrun swift-format lint --strict` over `Folderframe FolderframeTests FolderframeUITests`, as CI runs it, and the `FolderframeTests` suite.
 - UI tests launch the app with `--isolated-storage`, which wipes its storage on every launch, and `--keep-controls`, which stops the player controls from hiding; both are Debug-only and `scripts/release.sh` refuses a build that contains them. `scripts/check-ui.sh` generates synthetic MKV fixtures with `scripts/make-fixtures.sh` (ffmpeg) and runs the shared runner through `uv`, which drives `FolderframeUITests` on a disposable headless Simulator; first boot can take minutes, so run it detached.
 - Keep file presenters active only in the foreground; use events and foreground reconciliation rather than periodic polling.
@@ -19,4 +19,5 @@ Act as a principal iOS engineer building Folderframe, a video player for files a
 - `scripts/draw-icon.py` generates `Folderframe/AppIcon.icon`; change its geometry and appearance in the generator, never in the generated layers.
 - The privacy and support links (`AppLinks` in `LibraryView.swift`, and `scripts/asc.py`) point at `wiltodelta.com/projects/folderframe/`; those pages live in the `wiltodelta-app` repository.
 - VLC fires state and time callbacks many times a second: change observable player state only through guarded setters such as `setPhase`, and resolve per-video values (like `nextEpisode`) once in `play()`, never in a view body.
+- Foldertone (`~/Documents/GitHub/foldertone`) is the design reference: port its screen patterns, such as the empty library's drawn artwork, headline and capsule button, rather than inventing new ones or falling back to stock `ContentUnavailableView`.
 - Check UI at the largest accessibility text size and in dark mode too; an XCUITest screenshot taken in landscape on the Simulator shows the frame unrotated, so judge landscape layout by hittability, not by that image.

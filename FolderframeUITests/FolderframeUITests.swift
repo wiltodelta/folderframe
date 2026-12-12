@@ -31,11 +31,12 @@ final class FolderframeUITests: XCTestCase {
 
   func testEmptyLibraryOffersFolderAndPrivacyPolicy() {
     launch()
-    let add = app.scrollViews.buttons["Add Folder"]
+    let add = app.scrollViews.buttons["Choose files or folders"]
     XCTAssertTrue(add.waitForExistence(timeout: 10))
+    XCTAssertFalse(app.buttons["Folders"].exists, "Folders shows before any source is connected")
     keep("empty")
     reveal(add)
-    XCTAssertTrue(add.isHittable, "Add Folder cannot be reached")
+    XCTAssertTrue(add.isHittable, "the file picker button cannot be reached")
     let privacy = app.links["Privacy Policy"]
     reveal(privacy)
     XCTAssertTrue(privacy.isHittable, "the privacy policy link cannot be reached")

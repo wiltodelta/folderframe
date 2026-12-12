@@ -4,7 +4,7 @@ Folderframe plays the video files a person already keeps in Files: a folder on t
 
 ## Library
 
-One screen, with a native navigation title, toolbar, and search. Add Folder opens the system picker for folders and individual videos, with multiple selection. Folders opens the connected sources, where a folder can be disconnected after confirmation; disconnecting never touches its files.
+One screen, with a native navigation title, toolbar, and search. Add from Files opens the system picker for folders and individual videos, with multiple selection. An empty library shows the film-strip artwork and the same picker behind Choose files or folders, as Foldertone's empty library does. Folders appears once a source is connected and opens the connected sources, where a folder can be disconnected after confirmation; disconnecting never touches its files.
 
 The library has three sections:
 

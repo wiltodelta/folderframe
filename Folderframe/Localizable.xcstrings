@@ -3407,610 +3407,610 @@
         }
       }
     },
-    "Add Folder": {
+    "A home for your videos.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "إضافة مجلد"
+            "value": "موطن لفيديوهاتك."
           }
         },
         "bg": {
           "stringUnit": {
             "state": "translated",
-            "value": "Добави папка"
+            "value": "Дом за вашите видеоклипове."
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "ফোল্ডার যোগ করুন"
+            "value": "আপনার ভিডিওর একটি ঘর।"
           }
         },
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "Afegir carpeta"
+            "value": "Una llar per als teus vídeos."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Přidat složku"
+            "value": "Domov pro vaše videa."
           }
         },
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tilføj mappe"
+            "value": "Et hjem til dine videoer."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ordner hinzufügen"
+            "value": "Ein Zuhause für deine Videos."
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Προσθήκη φακέλου"
+            "value": "Ένα σπίτι για τα βίντεό σας."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Añadir carpeta"
+            "value": "Un hogar para tus vídeos."
           }
         },
         "es-419": {
           "stringUnit": {
             "state": "translated",
-            "value": "Agregar carpeta"
+            "value": "Un hogar para tus videos."
           }
         },
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lisää kansio"
+            "value": "Koti videoillesi."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ajouter un dossier"
+            "value": "Un lieu pour vos vidéos."
           }
         },
         "fr-CA": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ajouter un dossier"
+            "value": "Un chez-soi pour vos vidéos."
           }
         },
         "gu": {
           "stringUnit": {
             "state": "translated",
-            "value": "ફોલ્ડર ઉમેરો"
+            "value": "તમારા વીડિયોનું ઘર."
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "הוספת תיקייה"
+            "value": "בית לסרטונים שלך."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "फ़ोल्डर जोड़ें"
+            "value": "आपके वीडियो का घर।"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dodaj mapu"
+            "value": "Dom za vaše videozapise."
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mappa hozzáadása"
+            "value": "Otthon a videóidnak."
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tambah Folder"
+            "value": "Rumah untuk video Anda."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aggiungi cartella"
+            "value": "Una casa per i tuoi video."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "フォルダを追加"
+            "value": "ビデオの居場所。"
           }
         },
         "kk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Қалта қосу"
+            "value": "Бейнелеріңізге арналған орын."
           }
         },
         "kn": {
           "stringUnit": {
             "state": "translated",
-            "value": "ಫೋಲ್ಡರ್ ಸೇರಿಸಿ"
+            "value": "ನಿಮ್ಮ ವೀಡಿಯೊಗಳಿಗೊಂದು ನೆಲೆ."
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "폴더 추가"
+            "value": "비디오를 위한 공간."
           }
         },
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pridėti aplanką"
+            "value": "Namai jūsų vaizdo įrašams."
           }
         },
         "ml": {
           "stringUnit": {
             "state": "translated",
-            "value": "ഫോൾഡർ ചേർക്കുക"
+            "value": "നിങ്ങളുടെ വീഡിയോകൾക്കൊരു ഇടം."
           }
         },
         "mr": {
           "stringUnit": {
             "state": "translated",
-            "value": "फोल्डर जोडा"
+            "value": "तुमच्या व्हिडिओंसाठी एक घर."
           }
         },
         "ms": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tambah Folder"
+            "value": "Rumah untuk video anda."
           }
         },
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Legg til mappe"
+            "value": "Et hjem for videoene dine."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Voeg map toe"
+            "value": "Een thuis voor je video’s."
           }
         },
         "or": {
           "stringUnit": {
             "state": "translated",
-            "value": "ଫୋଲ୍ଡର ଯୋଗ କରନ୍ତୁ"
+            "value": "ଆପଣଙ୍କ ଭିଡିଓ ପାଇଁ ଏକ ଘର।"
           }
         },
         "pa": {
           "stringUnit": {
             "state": "translated",
-            "value": "ਫੋਲਡਰ ਸ਼ਾਮਲ ਕਰੋ"
+            "value": "ਤੁਹਾਡੀਆਂ ਵੀਡੀਓਜ਼ ਲਈ ਇੱਕ ਘਰ।"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dodaj folder"
+            "value": "Dom dla Twoich wideo."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Adicionar pasta"
+            "value": "Um lar para seus vídeos."
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Adicionar pasta"
+            "value": "Uma casa para os seus vídeos."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Adaugă dosar"
+            "value": "O casă pentru videoclipurile tale."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Добавить папку"
+            "value": "Дом для ваших видео."
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pridať priečinok"
+            "value": "Domov pre vaše videá."
           }
         },
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dodaj mapo"
+            "value": "Dom za vaše videoposnetke."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lägg till mapp"
+            "value": "Ett hem för dina videor."
           }
         },
         "ta": {
           "stringUnit": {
             "state": "translated",
-            "value": "ஃபோல்டரைச் சேர்"
+            "value": "உங்கள் வீடியோக்களுக்கான இல்லம்."
           }
         },
         "te": {
           "stringUnit": {
             "state": "translated",
-            "value": "ఫోల్డర్‌ను జోడించు"
+            "value": "మీ వీడియోలకు ఒక నెలవు."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "เพิ่มโฟลเดอร์"
+            "value": "บ้านสำหรับวิดีโอของคุณ"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Klasör Ekle"
+            "value": "Videolarınız için bir yuva."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Додати папку"
+            "value": "Дім для ваших відео."
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "فولڈر شامل کریں"
+            "value": "آپ کی ویڈیوز کا گھر۔"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Thêm thư mục"
+            "value": "Ngôi nhà cho video của bạn."
           }
         },
         "zh-HK": {
           "stringUnit": {
             "state": "translated",
-            "value": "加入檔案夾"
+            "value": "為你的影片安個家。"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "添加文件夹"
+            "value": "为你的视频安个家。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "加入檔案夾"
+            "value": "為你的影片安個家。"
           }
         }
       }
     },
-    "Add a folder from Files or iCloud Drive. Shows and seasons are recognized from file names, and new episodes appear as you add them.": {
+    "Add from Files": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "أضف مجلدًا من الملفات أو iCloud Drive. يتم التعرف على المسلسلات والمواسم من أسماء الملفات، وتظهر الحلقات الجديدة فور إضافتها."
+            "value": "إضافة من الملفات"
           }
         },
         "bg": {
           "stringUnit": {
             "state": "translated",
-            "value": "Добавете папка от Файлове или iCloud Drive. Сериалите и сезоните се разпознават по имената на файловете, а новите епизоди се появяват веднага щом ги добавите."
+            "value": "Добавяне от Файлове"
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "ফাইল অ্যাপ বা iCloud Drive থেকে একটি ফোল্ডার যোগ করুন। ফাইলের নাম থেকে শো ও সিজন চেনা হয়, আর নতুন পর্ব যোগ করলেই সেগুলো দেখা যায়।"
+            "value": "ফাইল থেকে যোগ করুন"
           }
         },
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "Afegeix una carpeta de Fitxers o de l’iCloud Drive. Les sèries i les temporades es reconeixen pel nom dels fitxers, i els episodis nous apareixen tan bon punt els afegeixes."
+            "value": "Afegir des de Fitxers"
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Přidejte složku ze Souborů nebo z iCloud Drive. Seriály a řady se rozpoznají podle názvů souborů a nové díly se objeví, jakmile je přidáte."
+            "value": "Přidat ze Souborů"
           }
         },
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tilføj en mappe fra Filer eller iCloud Drive. Serier og sæsoner genkendes ud fra filnavnene, og nye afsnit vises, så snart du tilføjer dem."
+            "value": "Tilføj fra Filer"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Füge einen Ordner aus „Dateien“ oder iCloud Drive hinzu. Serien und Staffeln werden anhand der Dateinamen erkannt, und neue Folgen erscheinen, sobald du sie hinzufügst."
+            "value": "Aus „Dateien“ hinzufügen"
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Προσθέστε έναν φάκελο από τα Αρχεία ή το iCloud Drive. Οι σειρές και οι σεζόν αναγνωρίζονται από τα ονόματα αρχείων, και τα νέα επεισόδια εμφανίζονται μόλις τα προσθέσετε."
+            "value": "Προσθήκη από Αρχεία"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Añade una carpeta de Archivos o iCloud Drive. Las series y temporadas se reconocen por el nombre de los archivos, y los nuevos episodios aparecen en cuanto los añades."
+            "value": "Añadir desde Archivos"
           }
         },
         "es-419": {
           "stringUnit": {
             "state": "translated",
-            "value": "Agrega una carpeta de Archivos o iCloud Drive. Las series y temporadas se reconocen por el nombre de los archivos, y los nuevos episodios aparecen en cuanto los agregas."
+            "value": "Agregar desde Archivos"
           }
         },
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lisää kansio Tiedostoista tai iCloud Drivesta. Sarjat ja kaudet tunnistetaan tiedostonimistä, ja uudet jaksot näkyvät heti, kun lisäät ne."
+            "value": "Lisää Tiedostoista"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ajoutez un dossier depuis Fichiers ou iCloud Drive. Les séries et les saisons sont reconnues d’après les noms de fichiers, et les nouveaux épisodes apparaissent dès que vous les ajoutez."
+            "value": "Ajouter depuis Fichiers"
           }
         },
         "fr-CA": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ajoutez un dossier à partir de Fichiers ou iCloud Drive. Les séries et les saisons sont reconnues d’après les noms de fichiers, et les nouveaux épisodes apparaissent dès que vous les ajoutez."
+            "value": "Ajouter à partir de Fichiers"
           }
         },
         "gu": {
           "stringUnit": {
             "state": "translated",
-            "value": "ફાઇલ્સ અથવા iCloud Driveમાંથી ફોલ્ડર ઉમેરો. શો અને સીઝન ફાઇલનામ પરથી ઓળખાય છે, અને નવા એપિસોડ ઉમેરતાં જ દેખાય છે."
+            "value": "ફાઇલ્સમાંથી ઉમેરો"
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "אפשר להוסיף תיקייה מ״קבצים״ או מ‑iCloud Drive. סדרות ועונות מזוהות לפי שמות הקבצים, ופרקים חדשים מופיעים ברגע שמוסיפים אותם."
+            "value": "הוספה מתוך ״קבצים״"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "फ़ाइलें ऐप या iCloud Drive से कोई फ़ोल्डर जोड़ें। शो और सीज़न फ़ाइल नामों से पहचाने जाते हैं, और नए एपिसोड जोड़ते ही दिखने लगते हैं।"
+            "value": "फ़ाइलें ऐप से जोड़ें"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dodajte mapu iz aplikacije Datoteke ili s iCloud Drivea. Serije i sezone prepoznaju se iz naziva datoteka, a nove epizode pojavljuju se čim ih dodate."
+            "value": "Dodaj iz Datoteka"
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Adj hozzá egy mappát a Fájlokból vagy az iCloud Drive-ról. A sorozatokat és az évadokat a fájlnevekből ismeri fel, az új epizódok pedig azonnal megjelennek, amint hozzáadod őket."
+            "value": "Hozzáadás a Fájlokból"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tambahkan folder dari File atau iCloud Drive. Acara dan musim dikenali dari nama file, dan episode baru muncul saat Anda menambahkannya."
+            "value": "Tambah dari File"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aggiungi una cartella da File o iCloud Drive. Serie e stagioni vengono riconosciute dai nomi dei file, e i nuovi episodi compaiono non appena li aggiungi."
+            "value": "Aggiungi da File"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "「ファイル」またはiCloud Driveからフォルダを追加してください。番組とシーズンはファイル名から認識され、新しいエピソードは追加するとすぐに表示されます。"
+            "value": "「ファイル」から追加"
           }
         },
         "kk": {
           "stringUnit": {
             "state": "translated",
-            "value": "«Файлдар» немесе iCloud Drive ішінен қалта қосыңыз. Телехикаялар мен маусымдар файл атауларынан танылады, ал жаңа бөлімдер қосқан бойда пайда болады."
+            "value": "«Файлдар» ішінен қосу"
           }
         },
         "kn": {
           "stringUnit": {
             "state": "translated",
-            "value": "ಫೈಲ್‌ಗಳು ಆ್ಯಪ್ ಅಥವಾ iCloud Drive ನಿಂದ ಫೋಲ್ಡರ್ ಸೇರಿಸಿ. ಫೈಲ್ ಹೆಸರುಗಳಿಂದ ಶೋಗಳು ಮತ್ತು ಸೀಸನ್‌ಗಳನ್ನು ಗುರುತಿಸಲಾಗುತ್ತದೆ, ಮತ್ತು ಹೊಸ ಸಂಚಿಕೆಗಳನ್ನು ಸೇರಿಸಿದ ತಕ್ಷಣ ಅವು ಕಾಣಿಸುತ್ತವೆ."
+            "value": "ಫೈಲ್‌ಗಳು ಆ್ಯಪ್‌ನಿಂದ ಸೇರಿಸಿ"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "파일 앱 또는 iCloud Drive에서 폴더를 추가하십시오. TV 프로그램과 시즌은 파일 이름으로 인식되며, 새 에피소드는 추가하는 즉시 나타납니다."
+            "value": "파일 앱에서 추가"
           }
         },
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pridėkite aplanką iš programos „Failai“ arba „iCloud Drive“. Serialai ir sezonai atpažįstami iš failų pavadinimų, o naujos serijos atsiranda vos jas pridėjus."
+            "value": "Pridėti iš „Failai“"
           }
         },
         "ml": {
           "stringUnit": {
             "state": "translated",
-            "value": "ഫയലുകൾ ആപ്പിൽ നിന്നോ iCloud Drive-ൽ നിന്നോ ഒരു ഫോൾഡർ ചേർക്കുക. ഫയൽ പേരുകളിൽ നിന്ന് ഷോകളും സീസണുകളും തിരിച്ചറിയും, പുതിയ എപ്പിസോഡുകൾ ചേർക്കുമ്പോൾ തന്നെ ദൃശ്യമാകും."
+            "value": "ഫയലുകൾ ആപ്പിൽ നിന്ന് ചേർക്കുക"
           }
         },
         "mr": {
           "stringUnit": {
             "state": "translated",
-            "value": "फाइल्स ॲप किंवा iCloud Drive मधून फोल्डर जोडा. शो आणि सीझन फाइलनावांवरून ओळखले जातात, आणि नवीन भाग जोडताच दिसतात."
+            "value": "फाइल्स ॲपमधून जोडा"
           }
         },
         "ms": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tambahkan folder daripada Fail atau iCloud Drive. Rancangan dan musim dikenal pasti daripada nama fail, dan episod baharu muncul sebaik sahaja anda menambahkannya."
+            "value": "Tambah daripada Fail"
           }
         },
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Legg til en mappe fra Filer eller iCloud Drive. Serier og sesonger gjenkjennes ut fra filnavnene, og nye episoder vises så snart du legger dem til."
+            "value": "Legg til fra Filer"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Voeg een map toe uit Bestanden of iCloud Drive. Series en seizoenen worden herkend aan de bestandsnamen, en nieuwe afleveringen verschijnen zodra je ze toevoegt."
+            "value": "Voeg toe uit Bestanden"
           }
         },
         "or": {
           "stringUnit": {
             "state": "translated",
-            "value": "ଫାଇଲ୍‌ସ କିମ୍ବା iCloud Driveରୁ ଏକ ଫୋଲ୍ଡର ଯୋଗ କରନ୍ତୁ। ଫାଇଲ୍ ନାମରୁ ସୋ ଓ ସିଜନ୍ ଚିହ୍ନଟ ହୁଏ, ଏବଂ ନୂଆ ଏପିସୋଡ୍ ଯୋଗ କରିବା ମାତ୍ରେ ଦେଖାଯାଏ।"
+            "value": "ଫାଇଲ୍‌ସରୁ ଯୋଗ କରନ୍ତୁ"
           }
         },
         "pa": {
           "stringUnit": {
             "state": "translated",
-            "value": "ਫ਼ਾਈਲਾਂ ਐਪ ਜਾਂ iCloud Drive ਤੋਂ ਕੋਈ ਫੋਲਡਰ ਸ਼ਾਮਲ ਕਰੋ। ਸ਼ੋਅ ਅਤੇ ਸੀਜ਼ਨ ਫ਼ਾਈਲਾਂ ਦੇ ਨਾਮਾਂ ਤੋਂ ਪਛਾਣੇ ਜਾਂਦੇ ਹਨ, ਅਤੇ ਨਵੇਂ ਐਪੀਸੋਡ ਸ਼ਾਮਲ ਕਰਦੇ ਹੀ ਦਿਖਾਈ ਦਿੰਦੇ ਹਨ।"
+            "value": "ਫ਼ਾਈਲਾਂ ਤੋਂ ਸ਼ਾਮਲ ਕਰੋ"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dodaj folder z aplikacji Pliki lub iCloud Drive. Seriale i sezony są rozpoznawane po nazwach plików, a nowe odcinki pojawiają się zaraz po dodaniu."
+            "value": "Dodaj z Plików"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Adicione uma pasta do app Arquivos ou do iCloud Drive. Séries e temporadas são reconhecidas pelo nome dos arquivos, e novos episódios aparecem assim que você os adiciona."
+            "value": "Adicionar do app Arquivos"
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Adicione uma pasta da app Ficheiros ou do iCloud Drive. As séries e temporadas são reconhecidas pelo nome dos ficheiros, e os novos episódios aparecem assim que os adicionar."
+            "value": "Adicionar da app Ficheiros"
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Adaugă un dosar din Fișiere sau iCloud Drive. Serialele și sezoanele sunt recunoscute după numele fișierelor, iar episoadele noi apar imediat ce le adaugi."
+            "value": "Adaugă din Fișiere"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Добавьте папку из «Файлов» или iCloud Drive. Сериалы и сезоны распознаются по именам файлов, а новые серии появляются, как только вы их добавите."
+            "value": "Добавить из Файлов"
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pridajte priečinok zo Súborov alebo z iCloud Drive. Seriály a série sa rozpoznajú podľa názvov súborov a nové diely sa zobrazia hneď, ako ich pridáte."
+            "value": "Pridať zo Súborov"
           }
         },
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dodajte mapo iz aplikacije Datoteke ali iCloud Drive. Serije in sezone se prepoznajo po imenih datotek, nove epizode pa se prikažejo takoj, ko jih dodate."
+            "value": "Dodaj iz Datotek"
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lägg till en mapp från Filer eller iCloud Drive. Serier och säsonger känns igen på filnamnen, och nya avsnitt visas så fort du lägger till dem."
+            "value": "Lägg till från Filer"
           }
         },
         "ta": {
           "stringUnit": {
             "state": "translated",
-            "value": "ஃபைல்கள் அல்லது iCloud Drive இலிருந்து ஒரு ஃபோல்டரைச் சேர்க்கவும். ஃபைல் பெயர்களிலிருந்து நிகழ்ச்சிகளும் சீசன்களும் அடையாளம் காணப்படும், புதிய எபிசோடுகளைச் சேர்த்தவுடன் அவை தோன்றும்."
+            "value": "ஃபைல்களிலிருந்து சேர்"
           }
         },
         "te": {
           "stringUnit": {
             "state": "translated",
-            "value": "ఫైల్స్ లేదా iCloud Drive నుండి ఫోల్డర్‌ను జోడించండి. ఫైల్ పేర్ల నుండి షోలు, సీజన్‌లు గుర్తించబడతాయి, కొత్త ఎపిసోడ్‌లను జోడించగానే అవి కనిపిస్తాయి."
+            "value": "ఫైల్స్ నుండి జోడించు"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "เพิ่มโฟลเดอร์จากแอปไฟล์หรือ iCloud Drive ระบบจะจดจำซีรีส์และซีซั่นจากชื่อไฟล์ และตอนใหม่จะแสดงขึ้นทันทีที่คุณเพิ่ม"
+            "value": "เพิ่มจากไฟล์"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dosyalar'dan veya iCloud Drive'dan bir klasör ekleyin. Diziler ve sezonlar dosya adlarından tanınır, yeni bölümler eklediğiniz anda görünür."
+            "value": "Dosyalar’dan Ekle"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Додайте папку з «Файлів» або iCloud Drive. Серіали й сезони розпізнаються за назвами файлів, а нові серії зʼявляються, щойно ви їх додасте."
+            "value": "Додати з «Файлів»"
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "فائلز یا iCloud Drive سے کوئی فولڈر شامل کریں۔ شوز اور سیزنز فائلوں کے ناموں سے پہچانے جاتے ہیں، اور نئی اقساط شامل کرتے ہی نظر آنے لگتی ہیں۔"
+            "value": "فائلز سے شامل کریں"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Thêm thư mục từ Tệp hoặc iCloud Drive. Chương trình và mùa được nhận diện từ tên tệp, tập mới sẽ xuất hiện ngay khi bạn thêm vào."
+            "value": "Thêm từ Tệp"
           }
         },
         "zh-HK": {
           "stringUnit": {
             "state": "translated",
-            "value": "從「檔案」或 iCloud 雲碟加入檔案夾。劇集和季會根據檔案名稱識別，新加入的集數會隨即顯示。"
+            "value": "從「檔案」加入"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "从“文件”或 iCloud 云盘添加文件夹。剧集和季会根据文件名识别，新添加的剧集会随即出现。"
+            "value": "从“文件”添加"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "從「檔案」或 iCloud 雲碟加入檔案夾。影集和季會依檔案名稱辨識，新加入的集數會隨即顯示。"
+            "value": "從「檔案」加入"
           }
         }
       }
@@ -5227,6 +5227,310 @@
           "stringUnit": {
             "state": "translated",
             "value": "無法播放此影片"
+          }
+        }
+      }
+    },
+    "Choose files or folders": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اختيار ملفات أو مجلدات"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Избор на файлове или папки"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ফাইল বা ফোল্ডার বেছে নিন"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Triar fitxers o carpetes"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vybrat soubory nebo složky"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vælg filer eller mapper"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dateien oder Ordner auswählen"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Επιλογή αρχείων ή φακέλων"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elegir archivos o carpetas"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elegir archivos o carpetas"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Valitse tiedostoja tai kansioita"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisir des fichiers ou des dossiers"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisir des fichiers ou des dossiers"
+          }
+        },
+        "gu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ફાઇલો અથવા ફોલ્ડર પસંદ કરો"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "בחירת קבצים או תיקיות"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "फ़ाइलें या फ़ोल्डर चुनें"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odaberite datoteke ili mape"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fájlok vagy mappák kiválasztása"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pilih file atau folder"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scegli file o cartelle"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ファイルまたはフォルダを選択"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Файлдарды не қалталарды таңдау"
+          }
+        },
+        "kn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಫೈಲ್‌ಗಳು ಅಥವಾ ಫೋಲ್ಡರ್‌ಗಳನ್ನು ಆಯ್ಕೆಮಾಡಿ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "파일 또는 폴더 선택"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pasirinkite failus arba aplankus"
+          }
+        },
+        "ml": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ഫയലുകളോ ഫോൾഡറുകളോ തിരഞ്ഞെടുക്കുക"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "फाइल्स किंवा फोल्डर्स निवडा"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pilih fail atau folder"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Velg filer eller mapper"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kies bestanden of mappen"
+          }
+        },
+        "or": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ଫାଇଲ୍ କିମ୍ବା ଫୋଲ୍ଡର ବାଛନ୍ତୁ"
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ਫ਼ਾਈਲਾਂ ਜਾਂ ਫੋਲਡਰ ਚੁਣੋ"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wybierz pliki lub foldery"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escolha arquivos ou pastas"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escolha ficheiros ou pastas"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alege fișiere sau dosare"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выберите файлы или папки"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vyberte súbory alebo priečinky"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Izberite datoteke ali mape"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Välj filer eller mappar"
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ஃபைல்கள் அல்லது ஃபோல்டர்களைத் தேர்வுசெய்யவும்"
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ఫైల్‌లు లేదా ఫోల్డర్‌లను ఎంచుకోండి"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เลือกไฟล์หรือโฟลเดอร์"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dosya veya klasör seçin"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Виберіть файли або папки"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "فائلز یا فولڈرز منتخب کریں"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chọn tệp hoặc thư mục"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "選擇檔案或檔案夾"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "选择文件或文件夹"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "選擇檔案或檔案夾"
           }
         }
       }
@@ -14051,6 +14355,310 @@
         }
       }
     },
+    "Shows and seasons are recognized from file names, and new episodes appear as you add them.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يتم التعرف على المسلسلات والمواسم من أسماء الملفات، وتظهر الحلقات الجديدة فور إضافتها."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сериалите и сезоните се разпознават по имената на файловете, а новите епизоди се появяват веднага щом ги добавите."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ফাইলের নাম থেকে শো ও সিজন চেনা হয়, আর নতুন পর্ব যোগ করলেই সেগুলো দেখা যায়।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les sèries i les temporades es reconeixen pel nom dels fitxers, i els episodis nous apareixen tan bon punt els afegeixes."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seriály a řady se rozpoznají podle názvů souborů a nové díly se objeví, jakmile je přidáte."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serier og sæsoner genkendes ud fra filnavnene, og nye afsnit vises, så snart du tilføjer dem."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serien und Staffeln werden anhand der Dateinamen erkannt, und neue Folgen erscheinen, sobald du sie hinzufügst."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Οι σειρές και οι σεζόν αναγνωρίζονται από τα ονόματα αρχείων, και τα νέα επεισόδια εμφανίζονται μόλις τα προσθέσετε."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las series y temporadas se reconocen por el nombre de los archivos, y los nuevos episodios aparecen en cuanto los añades."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las series y temporadas se reconocen por el nombre de los archivos, y los nuevos episodios aparecen en cuanto los agregas."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sarjat ja kaudet tunnistetaan tiedostonimistä, ja uudet jaksot näkyvät heti, kun lisäät ne."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les séries et les saisons sont reconnues d’après les noms de fichiers, et les nouveaux épisodes apparaissent dès que vous les ajoutez."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les séries et les saisons sont reconnues d’après les noms de fichiers, et les nouveaux épisodes apparaissent dès que vous les ajoutez."
+          }
+        },
+        "gu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "શો અને સીઝન ફાઇલનામ પરથી ઓળખાય છે, અને નવા એપિસોડ ઉમેરતાં જ દેખાય છે."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "סדרות ועונות מזוהות לפי שמות הקבצים, ופרקים חדשים מופיעים ברגע שמוסיפים אותם."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "शो और सीज़न फ़ाइल नामों से पहचाने जाते हैं, और नए एपिसोड जोड़ते ही दिखने लगते हैं।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serije i sezone prepoznaju se iz naziva datoteka, a nove epizode pojavljuju se čim ih dodate."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A sorozatokat és az évadokat a fájlnevekből ismeri fel, az új epizódok pedig azonnal megjelennek, amint hozzáadod őket."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acara dan musim dikenali dari nama file, dan episode baru muncul saat Anda menambahkannya."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serie e stagioni vengono riconosciute dai nomi dei file, e i nuovi episodi compaiono non appena li aggiungi."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "番組とシーズンはファイル名から認識され、新しいエピソードは追加するとすぐに表示されます。"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Телехикаялар мен маусымдар файл атауларынан танылады, ал жаңа бөлімдер қосқан бойда пайда болады."
+          }
+        },
+        "kn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಫೈಲ್ ಹೆಸರುಗಳಿಂದ ಶೋಗಳು ಮತ್ತು ಸೀಸನ್‌ಗಳನ್ನು ಗುರುತಿಸಲಾಗುತ್ತದೆ, ಮತ್ತು ಹೊಸ ಸಂಚಿಕೆಗಳನ್ನು ಸೇರಿಸಿದ ತಕ್ಷಣ ಅವು ಕಾಣಿಸುತ್ತವೆ."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TV 프로그램과 시즌은 파일 이름으로 인식되며, 새 에피소드는 추가하는 즉시 나타납니다."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serialai ir sezonai atpažįstami iš failų pavadinimų, o naujos serijos atsiranda vos jas pridėjus."
+          }
+        },
+        "ml": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ഫയൽ പേരുകളിൽ നിന്ന് ഷോകളും സീസണുകളും തിരിച്ചറിയും, പുതിയ എപ്പിസോഡുകൾ ചേർക്കുമ്പോൾ തന്നെ ദൃശ്യമാകും."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "शो आणि सीझन फाइलनावांवरून ओळखले जातात, आणि नवीन भाग जोडताच दिसतात."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rancangan dan musim dikenal pasti daripada nama fail, dan episod baharu muncul sebaik sahaja anda menambahkannya."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serier og sesonger gjenkjennes ut fra filnavnene, og nye episoder vises så snart du legger dem til."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Series en seizoenen worden herkend aan de bestandsnamen, en nieuwe afleveringen verschijnen zodra je ze toevoegt."
+          }
+        },
+        "or": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ଫାଇଲ୍ ନାମରୁ ସୋ ଓ ସିଜନ୍ ଚିହ୍ନଟ ହୁଏ, ଏବଂ ନୂଆ ଏପିସୋଡ୍ ଯୋଗ କରିବା ମାତ୍ରେ ଦେଖାଯାଏ।"
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ਸ਼ੋਅ ਅਤੇ ਸੀਜ਼ਨ ਫ਼ਾਈਲਾਂ ਦੇ ਨਾਮਾਂ ਤੋਂ ਪਛਾਣੇ ਜਾਂਦੇ ਹਨ, ਅਤੇ ਨਵੇਂ ਐਪੀਸੋਡ ਸ਼ਾਮਲ ਕਰਦੇ ਹੀ ਦਿਖਾਈ ਦਿੰਦੇ ਹਨ।"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seriale i sezony są rozpoznawane po nazwach plików, a nowe odcinki pojawiają się zaraz po dodaniu."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Séries e temporadas são reconhecidas pelo nome dos arquivos, e novos episódios aparecem assim que você os adiciona."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As séries e temporadas são reconhecidas pelo nome dos ficheiros, e os novos episódios aparecem assim que os adicionar."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serialele și sezoanele sunt recunoscute după numele fișierelor, iar episoadele noi apar imediat ce le adaugi."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сериалы и сезоны распознаются по именам файлов, а новые серии появляются, как только вы их добавите."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seriály a série sa rozpoznajú podľa názvov súborov a nové diely sa zobrazia hneď, ako ich pridáte."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serije in sezone se prepoznajo po imenih datotek, nove epizode pa se prikažejo takoj, ko jih dodate."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serier och säsonger känns igen på filnamnen, och nya avsnitt visas så fort du lägger till dem."
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ஃபைல் பெயர்களிலிருந்து நிகழ்ச்சிகளும் சீசன்களும் அடையாளம் காணப்படும், புதிய எபிசோடுகளைச் சேர்த்தவுடன் அவை தோன்றும்."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ఫైల్ పేర్ల నుండి షోలు, సీజన్‌లు గుర్తించబడతాయి, కొత్త ఎపిసోడ్‌లను జోడించగానే అవి కనిపిస్తాయి."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ระบบจะจดจำซีรีส์และซีซั่นจากชื่อไฟล์ และตอนใหม่จะแสดงขึ้นทันทีที่คุณเพิ่ม"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diziler ve sezonlar dosya adlarından tanınır, yeni bölümler eklediğiniz anda görünür."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Серіали й сезони розпізнаються за назвами файлів, а нові серії зʼявляються, щойно ви їх додасте."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شوز اور سیزنز فائلوں کے ناموں سے پہچانے جاتے ہیں، اور نئی اقساط شامل کرتے ہی نظر آنے لگتی ہیں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chương trình và mùa được nhận diện từ tên tệp, tập mới sẽ xuất hiện ngay khi bạn thêm vào."
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "劇集和季會根據檔案名稱識別，新加入的集數會隨即顯示。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "剧集和季会根据文件名识别，新添加的剧集会随即出现。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "影集和季會依檔案名稱辨識，新加入的集數會隨即顯示。"
+          }
+        }
+      }
+    },
     "Some folders are unavailable. Pull to retry.": {
       "localizations": {
         "ar": {
@@ -17695,310 +18303,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "已觀看 %lld%%"
-          }
-        }
-      }
-    },
-    "Your videos, from your folders": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "مقاطع الفيديو الخاصة بك، من مجلداتك"
-          }
-        },
-        "bg": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Вашите видеа от вашите папки"
-          }
-        },
-        "bn": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "আপনার ভিডিও, আপনার ফোল্ডার থেকে"
-          }
-        },
-        "ca": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Els teus vídeos, de les teves carpetes"
-          }
-        },
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vaše videa z vašich složek"
-          }
-        },
-        "da": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dine videoer fra dine mapper"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Deine Videos aus deinen Ordnern"
-          }
-        },
-        "el": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Τα βίντεό σας, από τους φακέλους σας"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tus vídeos, desde tus carpetas"
-          }
-        },
-        "es-419": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tus videos, desde tus carpetas"
-          }
-        },
-        "fi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Videosi omista kansioistasi"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vos vidéos, depuis vos dossiers"
-          }
-        },
-        "fr-CA": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vos vidéos, depuis vos dossiers"
-          }
-        },
-        "gu": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "તમારા વીડિયો, તમારા ફોલ્ડરમાંથી"
-          }
-        },
-        "he": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "הסרטונים שלך, מהתיקיות שלך"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "आपके वीडियो, आपके फ़ोल्डर से"
-          }
-        },
-        "hr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vaši videozapisi iz vaših mapa"
-          }
-        },
-        "hu": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Videóid, a saját mappáidból"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Video Anda, dari folder Anda"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "I tuoi video, dalle tue cartelle"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "あなたのフォルダの、あなたのビデオ"
-          }
-        },
-        "kk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Қалталарыңыздағы бейнелеріңіз"
-          }
-        },
-        "kn": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ನಿಮ್ಮ ವೀಡಿಯೊಗಳು, ನಿಮ್ಮ ಫೋಲ್ಡರ್‌ಗಳಿಂದ"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "내 폴더 속 나의 비디오"
-          }
-        },
-        "lt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Jūsų vaizdo įrašai iš jūsų aplankų"
-          }
-        },
-        "ml": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "നിങ്ങളുടെ വീഡിയോകൾ, നിങ്ങളുടെ ഫോൾഡറുകളിൽ നിന്ന്"
-          }
-        },
-        "mr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "तुमचे व्हिडिओ, तुमच्या फोल्डर्समधून"
-          }
-        },
-        "ms": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Video anda, daripada folder anda"
-          }
-        },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Videoene dine, fra mappene dine"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Jouw video's, uit jouw mappen"
-          }
-        },
-        "or": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ଆପଣଙ୍କ ଭିଡିଓ, ଆପଣଙ୍କ ଫୋଲ୍ଡରରୁ"
-          }
-        },
-        "pa": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ਤੁਹਾਡੇ ਵੀਡੀਓ, ਤੁਹਾਡੇ ਫੋਲਡਰਾਂ ਤੋਂ"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Twoje wideo z Twoich folderów"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Seus vídeos, das suas pastas"
-          }
-        },
-        "pt-PT": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Os seus vídeos, das suas pastas"
-          }
-        },
-        "ro": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Videoclipurile tale, din dosarele tale"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ваши видео из ваших папок"
-          }
-        },
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vaše videá z vašich priečinkov"
-          }
-        },
-        "sl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vaši videoposnetki iz vaših map"
-          }
-        },
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dina videor, från dina mappar"
-          }
-        },
-        "ta": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "உங்கள் வீடியோக்கள், உங்கள் ஃபோல்டர்களிலிருந்து"
-          }
-        },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "మీ వీడియోలు, మీ ఫోల్డర్‌ల నుండి"
-          }
-        },
-        "th": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "วิดีโอของคุณ จากโฟลเดอร์ของคุณ"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Klasörlerinizdeki videolarınız"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ваші відео з ваших папок"
-          }
-        },
-        "ur": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "آپ کی ویڈیوز، آپ کے فولڈرز سے"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Video của bạn, từ thư mục của bạn"
-          }
-        },
-        "zh-HK": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "你的影片，來自你的檔案夾"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "你的视频，来自你的文件夹"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "你的影片，來自你的檔案夾"
           }
         }
       }
