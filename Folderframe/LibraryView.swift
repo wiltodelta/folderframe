@@ -29,6 +29,12 @@ extension View {
       buttonStyle(.bordered)
     }
   }
+
+  /// The one filled call to action on a screen.
+  func framePrimaryButton() -> some View {
+    font(.headline).frameGlassButton(prominent: true).buttonBorderShape(.capsule)
+      .controlSize(.large)
+  }
 }
 
 /// Served by the personal website, as App Review Guideline 5.1.1 requires.
@@ -130,8 +136,7 @@ struct LibraryView: View {
           .foregroundStyle(Palette.secondaryText).multilineTextAlignment(.center)
         }
         Button("Choose files or folders", systemImage: "folder") { importing = true }
-          .font(.headline).frameGlassButton(prominent: true).buttonBorderShape(.capsule)
-          .controlSize(.large)
+          .framePrimaryButton()
         Link("Privacy Policy", destination: AppLinks.privacy).font(.footnote).tint(.primary)
       }
       .frame(maxWidth: 680).frame(maxWidth: .infinity).padding(.horizontal, 24).padding(.bottom, 24)
@@ -155,6 +160,7 @@ struct LibraryView: View {
               VideoRow(video: video, progress: progress, showContext: true)
             }
             .buttonStyle(.plain)
+            .modifier(WatchedActions(video: video, progress: progress))
           }
         }
       }
@@ -180,12 +186,14 @@ struct LibraryView: View {
           }
         }
       }
-      if shows.isEmpty && movies.isEmpty && !library.isRefreshing {
-        if query.isEmpty {
-          Text("No videos in the connected folders yet.").foregroundStyle(.secondary)
-        } else {
-          ContentUnavailableView.search(text: query)
-        }
+      if query.isEmpty, shows.isEmpty, movies.isEmpty, !library.isRefreshing {
+        Text("No videos in the connected folders yet.").foregroundStyle(.secondary)
+      }
+    }
+    // Over the list rather than in a row, so it reads as the system's full-screen search state.
+    .overlay {
+      if !query.isEmpty, shows.isEmpty, movies.isEmpty {
+        ContentUnavailableView.search(text: query)
       }
     }
     .searchable(text: $search, prompt: Text("Shows and movies"))
@@ -246,7 +254,7 @@ struct ShowRow: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 2) {
-      Text(show.name).font(.headline)
+      Text(show.name).font(.body)
       Text(details).font(.subheadline).foregroundStyle(.secondary)
     }
     .padding(.vertical, 2)
@@ -299,7 +307,8 @@ struct WatchedActions: ViewModifier {
   func body(content: Content) -> some View {
     let watched = progress.isWatched(video)
     content
-      .swipeActions(edge: .leading) { toggle(watched).tint(Palette.button) }
+      // Blue, as Mail marks messages read; red would read as deleting.
+      .swipeActions(edge: .leading) { toggle(watched).tint(.blue) }
       .contextMenu { toggle(watched) }
   }
 
@@ -308,8 +317,8 @@ struct WatchedActions: ViewModifier {
       progress.setWatched(video, !watched)
     } label: {
       watched
-        ? Label("Mark Unwatched", systemImage: "eye.slash")
-        : Label("Mark Watched", systemImage: "eye")
+        ? Label("Mark Unwatched", systemImage: "arrow.uturn.backward.circle")
+        : Label("Mark Watched", systemImage: "checkmark.circle")
     }
   }
 }
@@ -355,10 +364,11 @@ struct ShowView: View {
     return Button {
       player.play(video, library: library, progress: progress)
     } label: {
-      Label(title, systemImage: "play.fill").frame(maxWidth: .infinity)
+      // A List row tints a label's icon with the accent, which vanishes on the filled button.
+      Label(title, systemImage: "play.fill").labelStyle(.titleAndIcon)
+        .foregroundStyle(.white).frame(maxWidth: .infinity)
     }
-    .frameGlassButton(prominent: true)
-    .controlSize(.large)
+    .framePrimaryButton()
     .listRowInsets(EdgeInsets())
     .listRowBackground(Color.clear)
   }
@@ -412,11 +422,17 @@ struct FoldersView: View {
           Link("Support", destination: AppLinks.support)
         }
       }
+      // A sheet does not inherit the library's tint; the toolbar's Close keeps the system color.
+      .tint(Palette.accent)
       .navigationTitle("Folders")
       .navigationBarTitleDisplayMode(.inline)
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {
-          Button("Done") { dismiss() }
+          if #available(iOS 26, *) {
+            Button(role: .close) { dismiss() }
+          } else {
+            Button("Done") { dismiss() }
+          }
         }
       }
       .confirmationDialog(
@@ -433,6 +449,8 @@ struct FoldersView: View {
             }
           }
         }
+      } message: {
+        Text("Disconnecting removes a folder from Folderframe only. Its files stay in Files.")
       }
     }
   }

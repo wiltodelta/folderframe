@@ -11,6 +11,9 @@ trap 'rm -rf "$FIXTURES"' EXIT
 
 "$ROOT/scripts/fetch-vlckit.sh"
 "$ROOT/scripts/make-fixtures.sh" "$FIXTURES"
+# An unreadable "movie" for the failure test; kept out of make-fixtures.sh, whose set is also the
+# App Review sample.
+head -c 200000 /dev/urandom > "$FIXTURES/Movies/Broken Reel (2020).mkv"
 
 # xcodebuild hands TEST_RUNNER_-prefixed variables to the UI test process without the prefix.
 export TEST_RUNNER_FOLDERFRAME_FIXTURES="$FIXTURES"

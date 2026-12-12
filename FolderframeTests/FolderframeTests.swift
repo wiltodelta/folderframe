@@ -142,3 +142,17 @@ final class WatchProgressTests: XCTestCase {
     XCTAssertEqual(store.resumePosition(for: video(size: 555, path: "Renamed/new.mkv")), 120)
   }
 }
+
+final class MediaTrackTests: XCTestCase {
+  func testTrackNamesDropVLCDecoration() {
+    XCTAssertEqual(
+      MediaTrack.displayNames(["Track 1 - [English]", "Track 2 - [Русский]", "Commentary"]),
+      ["English", "Русский", "Commentary"])
+  }
+
+  func testRepeatedNamesAreNumbered() {
+    XCTAssertEqual(
+      MediaTrack.displayNames(["Track 1 - [English]", "Track 2 - [English]", "Track 3"]),
+      ["English 1", "English 2", "Track 3"])
+  }
+}

@@ -1,3 +1,4 @@
+import AVKit
 import SwiftUI
 
 /// The UIView VLC renders into.
@@ -15,6 +16,18 @@ private struct VideoSurface: UIViewRepresentable {
   func updateUIView(_ uiView: UIView, context: Context) {}
 }
 
+/// The system AirPlay button, which also lists Bluetooth and other audio outputs.
+private struct RoutePicker: UIViewRepresentable {
+  func makeUIView(context: Context) -> AVRoutePickerView {
+    let view = AVRoutePickerView()
+    view.tintColor = .white
+    view.prioritizesVideoDevices = false
+    return view
+  }
+
+  func updateUIView(_ uiView: AVRoutePickerView, context: Context) {}
+}
+
 struct PlayerView: View {
   let player: VideoPlayer
   @State private var controlsVisible = true
@@ -27,18 +40,46 @@ struct PlayerView: View {
       Color.black.ignoresSafeArea()
       VideoSurface(player: player).ignoresSafeArea()
         .accessibilityHidden(true)
+      tapZones
       status
       if controlsVisible {
         controls.transition(.opacity)
       }
     }
-    .contentShape(Rectangle())
-    .onTapGesture { setControls(!controlsVisible) }
+    // Swiping down closes the player, as it does the system one; Close stays for VoiceOver.
+    .gesture(
+      DragGesture(minimumDistance: 40).onEnded { drag in
+        if drag.translation.height > 120,
+          abs(drag.translation.width) < drag.translation.height
+        {
+          player.close()
+        }
+      }
+    )
     .statusBarHidden(!controlsVisible)
     .persistentSystemOverlays(controlsVisible ? .automatic : .hidden)
     .preferredColorScheme(.dark)
     .onAppear { scheduleHide() }
     .onChange(of: player.phase) { scheduleHide() }
+  }
+
+  /// A tap shows or hides the controls; a double tap on either half skips 10 seconds.
+  private var tapZones: some View {
+    HStack(spacing: 0) {
+      tapZone(skipping: -10)
+      tapZone(skipping: 10)
+    }
+    .ignoresSafeArea()
+    .accessibilityHidden(true)
+  }
+
+  private func tapZone(skipping seconds: Double) -> some View {
+    Color.clear.contentShape(Rectangle())
+      .onTapGesture(count: 2) {
+        player.skip(seconds)
+        scheduleHide()
+      }
+      .onTapGesture { setControls(!controlsVisible) }
   }
 
   @ViewBuilder
@@ -68,7 +109,10 @@ struct PlayerView: View {
     VStack(spacing: 0) {
       topBar
       Spacer()
-      transport
+      // While opening, downloading or failed, the status message holds the center alone.
+      if player.phase == .playing || player.phase == .paused {
+        transport
+      }
       Spacer()
       bottomBar
     }
@@ -93,40 +137,63 @@ struct PlayerView: View {
         Image(systemName: "xmark").frame(width: 44, height: 44)
       }
       .accessibilityLabel("Close")
+      .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
       Text(player.current?.playerTitle ?? "")
-        .font(.headline).lineLimit(2)
+        .font(.headline).lineLimit(2).minimumScaleFactor(0.8)
         .frame(maxWidth: .infinity, alignment: .leading)
-      if !player.audioTracks.isEmpty {
-        Menu {
-          Picker(
-            "Audio", selection: Binding(get: { player.audioTrack }, set: player.selectAudioTrack)
-          ) {
-            ForEach(player.audioTracks) { Text($0.name).tag($0.id) }
-          }
-        } label: {
-          Image(systemName: "speaker.wave.2").frame(width: 44, height: 44)
-        }
-        .accessibilityLabel("Audio")
-      }
-      if !player.subtitleTracks.isEmpty {
-        Menu {
-          Picker(
-            "Subtitles",
-            selection: Binding(get: { player.subtitleTrack }, set: player.selectSubtitleTrack)
-          ) {
-            Text("Off").tag(Int32(-1))
-            ForEach(player.subtitleTracks) { Text($0.name).tag($0.id) }
-          }
-        } label: {
-          Image(systemName: player.subtitleTrack >= 0 ? "captions.bubble.fill" : "captions.bubble")
+      Group {
+        if !player.subtitleTracks.isEmpty {
+          Menu {
+            Picker(
+              "Subtitles",
+              selection: Binding(get: { player.subtitleTrack }, set: player.selectSubtitleTrack)
+            ) {
+              Text("Off").tag(Int32(-1))
+              ForEach(player.subtitleTracks) { Text($0.name).tag($0.id) }
+            }
+          } label: {
+            Image(
+              systemName: player.subtitleTrack >= 0 ? "captions.bubble.fill" : "captions.bubble"
+            )
             .frame(width: 44, height: 44)
+          }
+          .accessibilityLabel("Subtitles")
         }
-        .accessibilityLabel("Subtitles")
+        RoutePicker().frame(width: 44, height: 44)
+        Menu {
+          Picker(selection: Binding(get: { player.rate }, set: player.setRate)) {
+            ForEach(Self.rates, id: \.self) { rate in
+              Text(verbatim: rate.formatted(.number.precision(.fractionLength(0...2))) + "×")
+                .tag(rate)
+            }
+          } label: {
+            Label("Playback Speed", systemImage: "gauge.with.dots.needle.67percent")
+          }
+          .pickerStyle(.menu)
+          // A single audio track leaves nothing to choose.
+          if player.audioTracks.count > 1 {
+            Picker(
+              selection: Binding(get: { player.audioTrack }, set: player.selectAudioTrack)
+            ) {
+              ForEach(player.audioTracks) { Text($0.name).tag($0.id) }
+            } label: {
+              Label("Audio", systemImage: "speaker.wave.2")
+            }
+            .pickerStyle(.menu)
+          }
+        } label: {
+          Image(systemName: "ellipsis.circle").frame(width: 44, height: 44)
+        }
+        .accessibilityLabel("More")
       }
+      // Icon controls keep their size at accessibility text sizes; VoiceOver reads their names.
+      .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
     }
     .font(.title3)
     .simultaneousGesture(TapGesture().onEnded { scheduleHide() })
   }
+
+  private static let rates: [Float] = [0.5, 0.75, 1, 1.25, 1.5, 2]
 
   private var transport: some View {
     HStack(spacing: 48) {
@@ -153,28 +220,13 @@ struct PlayerView: View {
       }
       .accessibilityLabel("Forward 10 seconds")
     }
-    .disabled(player.phase != .playing && player.phase != .paused)
+    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
   }
 
   private var bottomBar: some View {
     VStack(spacing: 4) {
       if player.duration > 0 {
-        Slider(
-          value: Binding(
-            get: { scrubPosition ?? player.time }, set: { scrubPosition = $0 }),
-          in: 0...player.duration
-        ) { editing in
-          if editing {
-            hideTask?.cancel()
-          } else if let position = scrubPosition {
-            player.seek(to: position)
-            scrubPosition = nil
-            scheduleHide()
-          }
-        }
-        .tint(.white)
-        .accessibilityLabel("Playback position")
-        .accessibilityValue(Text(timestamp(scrubPosition ?? player.time)))
+        timeline
         HStack {
           Text(timestamp(scrubPosition ?? player.time))
           Spacer()
@@ -195,6 +247,44 @@ struct PlayerView: View {
           .accessibilityLabel("Next episode")
         }
       }
+    }
+  }
+
+  /// A thin bar that thickens while dragged, like the system player's, in place of a Slider.
+  private var timeline: some View {
+    let shown = scrubPosition ?? player.time
+    let fraction = min(max(shown / player.duration, 0), 1)
+    return GeometryReader { geometry in
+      ZStack(alignment: .leading) {
+        Capsule().fill(.white.opacity(0.3))
+        Capsule().fill(.white).frame(width: geometry.size.width * fraction)
+      }
+      .frame(height: scrubPosition == nil ? 6 : 12)
+      .frame(maxHeight: .infinity)
+      .contentShape(Rectangle())
+      .gesture(
+        DragGesture(minimumDistance: 0)
+          .onChanged { drag in
+            hideTask?.cancel()
+            let x = min(max(drag.location.x / geometry.size.width, 0), 1)
+            scrubPosition = x * player.duration
+          }
+          .onEnded { _ in
+            if let position = scrubPosition { player.seek(to: position) }
+            scrubPosition = nil
+            scheduleHide()
+          })
+    }
+    .frame(height: 32)
+    .animation(.easeOut(duration: 0.15), value: scrubPosition == nil)
+    .accessibilityRepresentation {
+      Slider(
+        value: Binding(get: { player.time }, set: { player.seek(to: $0) }),
+        in: 0...player.duration
+      ) {
+        Text("Playback position")
+      }
+      .accessibilityValue(Text(timestamp(shown)))
     }
   }
 

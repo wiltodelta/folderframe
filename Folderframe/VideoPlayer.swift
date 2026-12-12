@@ -8,6 +8,25 @@ import UIKit
 struct MediaTrack: Identifiable, Equatable {
   let id: Int32
   let name: String
+
+  /// VLC names tracks like "Track 1 - [English]"; the menus show "English", and number names
+  /// that repeat, as the system player does.
+  static func displayNames(_ names: [String]) -> [String] {
+    let cleaned = names.map { raw -> String in
+      var name = raw.replacing(/^Track \d+(\s+-\s+)?/, with: "")
+      name = name.replacing(/[\[\]]/, with: "")
+      name = name.trimmingCharacters(in: CharacterSet(charactersIn: " -"))
+      return name.isEmpty ? raw : name
+    }
+    let counts = Dictionary(cleaned.map { ($0, 1) }, uniquingKeysWith: +)
+    var seen: [String: Int] = [:]
+    return cleaned.map { name in
+      guard counts[name, default: 0] > 1 else { return name }
+      let number = seen[name, default: 0] + 1
+      seen[name] = number
+      return "\(name) \(number)"
+    }
+  }
 }
 
 /// Owns the VLC player, the audio session and the system Now Playing controls.
@@ -30,6 +49,7 @@ final class VideoPlayer {
   private(set) var subtitleTracks: [MediaTrack] = []
   private(set) var audioTrack: Int32 = -1
   private(set) var subtitleTrack: Int32 = -1
+  private(set) var rate: Float = 1
   /// Resolved once per video, because the player view reads it on every time tick.
   private(set) var nextEpisode: Video?
 
@@ -41,6 +61,9 @@ final class VideoPlayer {
   @ObservationIgnored private var openToken = UUID()
   @ObservationIgnored private var lastSaved: Double = 0
   @ObservationIgnored private var pendingSubtitles: [URL] = []
+  /// VLC reports an unreadable file as ended rather than failed; a video that never advanced
+  /// did not finish.
+  @ObservationIgnored private var advanced = false
   @ObservationIgnored private let log = Logger(subsystem: Logger.subsystem, category: "Player")
 
   var isPlaying: Bool { phase == .playing }
@@ -107,7 +130,11 @@ final class VideoPlayer {
     }
     let media = VLCMedia(url: url)
     if position > 0 { media.addOption(":start-time=\(position)") }
+    // The library supplies sidecar subtitles itself; VLC's own detection would list them twice.
+    media.addOption(":no-sub-autodetect-file")
     vlc.media = media
+    vlc.rate = rate
+    advanced = false
     lastSaved = position
     setPhase(.opening)
     vlc.play()
@@ -160,6 +187,12 @@ final class VideoPlayer {
   }
 
   func skip(_ seconds: Double) { seek(to: time + seconds) }
+
+  func setRate(_ new: Float) {
+    vlc.rate = new
+    rate = new
+    updateNowPlaying()
+  }
 
   func selectAudioTrack(_ id: Int32) {
     vlc.currentAudioTrackIndex = id
@@ -232,7 +265,7 @@ final class VideoPlayer {
       finished()
     case .error:
       log.error("VLC failed to play \(self.current?.relativePath ?? "", privacy: .public)")
-      setPhase(.failed(String(localized: "This video could not be played.")))
+      setPhase(.failed(Self.unplayable))
     case .stopped:
       break
     @unknown default:
@@ -242,6 +275,8 @@ final class VideoPlayer {
 
   fileprivate func timeChanged() {
     time = Double(vlc.time.intValue) / 1000
+    if time > 0 { advanced = true }
+    syncSelectedTracks()
     refreshDuration()
     if phase == .opening { setPhase(.playing) }
     // Saving every half minute keeps the position if the app is closed from the switcher.
@@ -257,6 +292,12 @@ final class VideoPlayer {
   }
 
   private func finished() {
+    guard advanced else {
+      log.error(
+        "VLC ended \(self.current?.relativePath ?? "", privacy: .public) without playing it")
+      setPhase(.failed(Self.unplayable))
+      return
+    }
     log.info("Finished \(self.current?.relativePath ?? "", privacy: .public)")
     if nextEpisode != nil {
       playNext()
@@ -268,24 +309,38 @@ final class VideoPlayer {
 
   private func refreshTracks() {
     if !pendingSubtitles.isEmpty {
-      for url in pendingSubtitles { vlc.addPlaybackSlave(url, type: .subtitle, enforce: false) }
+      // The first sidecar file shows at once, as VLC's own detection used to select it.
+      for (index, url) in pendingSubtitles.enumerated() {
+        vlc.addPlaybackSlave(url, type: .subtitle, enforce: index == 0)
+      }
       pendingSubtitles = []
     }
     let audio = Self.tracks(names: vlc.audioTrackNames, ids: vlc.audioTrackIndexes)
     let subtitles = Self.tracks(names: vlc.videoSubTitlesNames, ids: vlc.videoSubTitlesIndexes)
     if audio != audioTracks { audioTracks = audio }
     if subtitles != subtitleTracks { subtitleTracks = subtitles }
+    syncSelectedTracks()
+  }
+
+  /// VLC selects an enforced subtitle file after announcing it, with no event of its own, so time
+  /// ticks also pick up the selection.
+  private func syncSelectedTracks() {
     if vlc.currentAudioTrackIndex != audioTrack { audioTrack = vlc.currentAudioTrackIndex }
     if vlc.currentVideoSubTitleIndex != subtitleTrack {
       subtitleTrack = vlc.currentVideoSubTitleIndex
     }
   }
 
+  private static var unplayable: String { String(localized: "This video could not be played.") }
+
   private static func tracks(names: [Any], ids: [Any]) -> [MediaTrack] {
-    zip(names, ids).compactMap { name, id in
+    let raw: [MediaTrack] = zip(names, ids).compactMap { name, id in
       guard let name = name as? String, let id = (id as? NSNumber)?.int32Value else { return nil }
       // VLC lists "Disable" as track -1; the menus offer their own Off choice.
       return id < 0 ? nil : MediaTrack(id: id, name: name)
+    }
+    return zip(raw, MediaTrack.displayNames(raw.map(\.name))).map {
+      MediaTrack(id: $0.id, name: $1)
     }
   }
 
@@ -297,7 +352,7 @@ final class VideoPlayer {
       MPMediaItemPropertyTitle: current.playerTitle,
       MPMediaItemPropertyPlaybackDuration: duration,
       MPNowPlayingInfoPropertyElapsedPlaybackTime: time,
-      MPNowPlayingInfoPropertyPlaybackRate: isPlaying ? 1.0 : 0.0,
+      MPNowPlayingInfoPropertyPlaybackRate: isPlaying ? Double(rate) : 0.0,
       MPNowPlayingInfoPropertyMediaType: MPNowPlayingInfoMediaType.video.rawValue,
     ]
   }

@@ -12,7 +12,7 @@ The library has three sections:
 - **Shows**: one row per show with its episode and unwatched counts. A show's screen lists its seasons, with Play or Resume for the first unwatched episode. Season 0 is shown as Specials.
 - **Movies**: every video that is not an episode, with its year when the name has one.
 
-Swiping a video right, or touching and holding it, marks it watched or unwatched.
+Swiping a video right, in any section, or touching and holding it, marks it watched or unwatched. A search with no match shows the system's no-results state over the list.
 
 ## Recognizing shows
 
@@ -26,7 +26,7 @@ Spellings that differ only in case, accents, or punctuation are one show; the mo
 
 ## Playback
 
-MobileVLCKit plays every container and codec VLC supports, including MKV with HEVC, AC-3, DTS, and embedded ASS or PGS subtitles. The player opens full screen with controls that fade while playing: Close, audio track and subtitle menus, back and forward 10 seconds, play and pause, a position slider, and Next episode. Subtitle files beside a video whose names start with the video's name, or in a `Subs` folder beside it, are offered with its embedded tracks.
+MobileVLCKit plays every container and codec VLC supports, including MKV with HEVC, AC-3, DTS, and embedded ASS or PGS subtitles. The player opens full screen and follows the system player: controls fade while playing and stay up when paused or with VoiceOver. It has Close, the subtitle menu, the AirPlay and audio output button, and a More menu with Playback Speed and, when a file has several, its audio tracks; back and forward 10 seconds, play and pause, a thin timeline that thickens while dragged, and Next episode. A tap shows or hides the controls, a double tap on either half skips 10 seconds, and a swipe down closes the player. Track names drop VLC's numbering, and repeated names are numbered. A file VLC cannot read shows Can't play this video and is not marked watched. Picture in Picture is not offered: MobileVLCKit 3 draws into its own view, not an AVPlayerLayer the system could take over. Subtitle files beside a video whose names start with the video's name, or in a `Subs` folder beside it, are offered with its embedded tracks.
 
 At the end of an episode the next one starts; at the end of a movie or a show's last episode the player closes. Video pauses when the app goes to the background. Lock Screen and Control Center show the title and position and accept play, pause, skip, and seeking while the app is in the foreground.
 

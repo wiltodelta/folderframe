@@ -73,6 +73,23 @@ final class FolderframeUITests: XCTestCase {
       .completed, "\(label) position did not advance")
   }
 
+  /// VLC reports an unreadable file as ended; the player must say it failed, not mark it watched.
+  func testUnplayableVideoReportsFailure() throws {
+    try launchWithFixtures()
+    let broken = row("Broken Reel")
+    XCTAssertTrue(broken.waitForExistence(timeout: 15))
+    reveal(broken)
+    broken.tap()
+    XCTAssertTrue(
+      app.staticTexts["Can't play this video"].waitForExistence(timeout: 20),
+      "the failure was not shown")
+    keep("player-failed")
+    app.buttons["Close"].tap()
+    XCTAssertTrue(broken.waitForExistence(timeout: 5))
+    // The row's label joins its title, year and, once watched, "Watched".
+    XCTAssertFalse(broken.label.contains("Watched"), "an unplayable video was marked watched")
+  }
+
   func testEpisodeAndMoviePlayThroughVLC() throws {
     try launchWithFixtures()
     let show = row("Night Signal")
