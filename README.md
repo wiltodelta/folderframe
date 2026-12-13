@@ -51,6 +51,8 @@ xcodebuild test -project Folderframe.xcodeproj -scheme Folderframe \
 scripts/check-ui.sh   # real VLC playback of synthetic MKV fixtures; needs ffmpeg and uv
 ```
 
+`scripts/check-ui.sh` runs on iPhone 17; add `--device-type com.apple.CoreSimulator.SimDeviceType.iPhone-Duo` for iPhone Duo, which on Xcode 27.2 needs its own runtime (`xcodebuild -downloadPlatform iOS -buildVersion 24B91016s`). The Duo moves navigation-bar items out of the navigation bar, so UI tests find bar buttons by identifier. XCUITest cannot rotate the Duo simulator, so the playback test skips its landscape step there; pose it in Device Hub or with RocketSim instead.
+
 ## License
 
 Folderframe is licensed under the [Apache License 2.0](LICENSE). MobileVLCKit

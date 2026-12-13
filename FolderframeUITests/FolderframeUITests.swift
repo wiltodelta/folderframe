@@ -115,7 +115,7 @@ final class FolderframeUITests: XCTestCase {
     app.buttons["Close"].tap()
     XCTAssertTrue(row("Episode 1").waitForExistence(timeout: 5))
     keep("show-after-watching")
-    app.navigationBars.buttons.element(boundBy: 0).tap()
+    app.buttons["BackButton"].tap()
 
     let movie = row("Test Pattern")
     reveal(movie)
@@ -123,19 +123,27 @@ final class FolderframeUITests: XCTestCase {
     movie.tap()
     waitForPlayback("HEVC and AC-3 movie")
     keep("player-movie")
-    XCUIDevice.shared.orientation = .landscapeLeft
-    // Wait for the rotation to settle: the window is wider than tall and the timeline reachable.
-    let timeline = app.sliders["Playback position"]
-    let settled = NSPredicate { _, _ in
-      self.app.frame.width > self.app.frame.height && timeline.isHittable
+    // XCUIDevice cannot rotate the iPhone Duo simulator (iPhone19,4), whose cover screen always
+    // lays out in portrait; pose it in Device Hub or with RocketSim instead.
+    let canRotate =
+      ProcessInfo.processInfo.environment["SIMULATOR_MODEL_IDENTIFIER"] != "iPhone19,4"
+    if !canRotate {
+      XCTContext.runActivity(named: "Landscape skipped: this simulator cannot rotate") { _ in }
+    } else {
+      XCUIDevice.shared.orientation = .landscapeLeft
+      // Wait for the rotation to settle: the window is wider than tall and the timeline reachable.
+      let timeline = app.sliders["Playback position"]
+      let settled = NSPredicate { _, _ in
+        self.app.frame.width > self.app.frame.height && timeline.isHittable
+      }
+      XCTAssertEqual(
+        XCTWaiter.wait(
+          for: [XCTNSPredicateExpectation(predicate: settled, object: nil)], timeout: 20),
+        .completed, "landscape hides the timeline")
+      XCTAssertTrue(app.buttons["Close"].isHittable)
+      keep("player-landscape")
+      XCUIDevice.shared.orientation = .portrait
     }
-    XCTAssertEqual(
-      XCTWaiter.wait(
-        for: [XCTNSPredicateExpectation(predicate: settled, object: nil)], timeout: 20),
-      .completed, "landscape hides the timeline")
-    XCTAssertTrue(app.buttons["Close"].isHittable)
-    keep("player-landscape")
-    XCUIDevice.shared.orientation = .portrait
     app.buttons["Close"].tap()
 
     XCTAssertTrue(app.staticTexts["Continue Watching"].waitForExistence(timeout: 5))
