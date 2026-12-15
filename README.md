@@ -12,6 +12,17 @@ read, never copied or changed.
 [**Download on the App Store**](https://apps.apple.com/app/folderframe/id6846177929)
  · iOS 17+ · iPhone
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="screenshots/library-dark.png">
+    <img src="screenshots/library.png" alt="Folderframe library with Continue Watching, shows and movies" width="260">
+  </picture>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="screenshots/show-dark.png">
+    <img src="screenshots/show.png" alt="A show with its season, episodes and a Play button" width="260">
+  </picture>
+</p>
+
 ## How it works
 
 1. Tap **+** and choose one or more folders, or individual videos, in Files.
