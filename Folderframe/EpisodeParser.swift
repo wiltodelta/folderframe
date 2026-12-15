@@ -177,11 +177,41 @@ enum EpisodeParser {
     let withoutBrackets = brackets.stringByReplacingMatches(
       in: text, range: NSRange(text.startIndex..., in: text), withTemplate: " ")
     for word in spaced(withoutBrackets).split(whereSeparator: \.isWhitespace) {
-      let bare = word.lowercased().trimmingCharacters(in: wordPunctuation)
-      if releaseTags.contains(bare) || bare.hasPrefix("ddp") && bare.count <= 6 { break }
+      if isReleaseTag(word) { break }
       words.append(word)
     }
     return words.joined(separator: " ").trimmingCharacters(in: edgePunctuation)
+  }
+
+  /// Canonical `"S01E02"` episode code shared by rows, player titles, and the TVmaze cache.
+  static func episodeCode(season: Int, episode: Int) -> String {
+    String(format: "S%02dE%02d", season, episode)
+  }
+
+  /// When `text` contains an episode marker (`S01E02`, `1x02`, ...), returns the cleaned text
+  /// after it (possibly empty). Returns nil when `text` has no episode marker.
+  static func episodeTitle(in text: String) -> String? {
+    guard let match = firstMatch(in: text, patterns: episodePatterns) else { return nil }
+    return clean(String(text[match.range.upperBound...]))
+  }
+
+  /// The last plausible four-digit year in `text`, such as from a release date tag.
+  static func year(in text: String) -> Int? {
+    let range = NSRange(text.startIndex..., in: text)
+    guard let result = year.matches(in: text, range: range).last,
+      let r = Range(result.range(at: 1), in: text)
+    else { return nil }
+    return Int(text[r])
+  }
+
+  /// True when any whitespace/dot/underscore-separated token is a known release tag.
+  static func containsReleaseTag(_ text: String) -> Bool {
+    spaced(text).split(whereSeparator: \.isWhitespace).contains(where: isReleaseTag)
+  }
+
+  private static func isReleaseTag(_ word: Substring) -> Bool {
+    let bare = word.lowercased().trimmingCharacters(in: wordPunctuation)
+    return releaseTags.contains(bare) || (bare.hasPrefix("ddp") && bare.count <= 6)
   }
 
   /// Groups spellings of the same show: "The.Office", "the office" and "The Office (US)" differ

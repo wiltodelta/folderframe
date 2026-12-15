@@ -17,39 +17,83 @@ struct Video: Identifiable, Codable, Equatable, Sendable {
   /// Not on the device at the last scan. A finished download changes it, so the row asks for
   /// its preview again. Indexes saved before previews lack it.
   var inCloud: Bool?
+  /// Tags read locally from the video container; nil until the file has been inspected.
+  var metadata: EmbeddedMetadata?
+  /// Episode details from TVmaze attached during publish; stored once per show in ShowCatalog.
+  var catalogEpisode: CatalogEpisode?
+
+  private enum CodingKeys: String, CodingKey {
+    case id, sourceID, relativePath, sourcePath, size, parsed, subtitles, inCloud, metadata
+  }
 
   /// Watch progress follows the file's exact byte size, so renaming, moving or reconnecting the
   /// same file keeps its position. Two different video files of identical size are unlikely.
   var progressKey: String { "\(size)" }
 
+  /// Filename parsing wins; container tags can promote a bare filename into an episode or supply
+  /// a missing movie year.
+  var kind: ParsedVideo.Kind {
+    switch parsed.kind {
+    case .episode:
+      return parsed.kind
+    case .movie(let year):
+      if let show = metadata?.showName, let episode = metadata?.episode {
+        return .episode(show: show, season: metadata?.season ?? 1, episode: episode)
+      }
+      return .movie(year: year ?? metadata?.year)
+    }
+  }
+
+  /// The filename title, falling back to a local container tag, then TVmaze episode title.
+  var effectiveTitle: String {
+    let fallback = metadata?.title ?? catalogEpisode?.title ?? ""
+    if case .movie = parsed.kind, case .episode = kind { return fallback }
+    return parsed.title.isEmpty ? fallback : parsed.title
+  }
+
+  /// Optional 16:9 episode still URL from TVmaze.
+  var catalogStillURL: String? { catalogEpisode?.stillURL }
+
+  /// True when local container tags could still supply a missing episode title, year, or show.
+  var needsMetadata: Bool {
+    if metadata != nil || inCloud == true { return false }
+    if case .movie = parsed.kind { return true }
+    return parsed.title.isEmpty
+  }
+
   var show: String? {
-    if case .episode(let show, _, _) = parsed.kind { return show }
+    if case .episode(let show, _, _) = kind { return show }
     return nil
   }
   var season: Int? {
-    if case .episode(_, let season, _) = parsed.kind { return season }
+    if case .episode(_, let season, _) = kind { return season }
     return nil
   }
   var episode: Int? {
-    if case .episode(_, _, let episode) = parsed.kind { return episode }
+    if case .episode(_, _, let episode) = kind { return episode }
+    return nil
+  }
+  var year: Int? {
+    if case .movie(let year) = kind { return year }
     return nil
   }
 
   /// "S01E02", or nil for a movie.
   var episodeCode: String? {
     guard let season, let episode else { return nil }
-    return String(format: "S%02dE%02d", season, episode)
+    return EpisodeParser.episodeCode(season: season, episode: episode)
   }
 
   /// The row title: the episode name, or its number when the file has none.
   var displayTitle: String {
-    if let episode, parsed.title.isEmpty { return String(localized: "Episode \(episode)") }
-    return parsed.title
+    if let episode, effectiveTitle.isEmpty { return String(localized: "Episode \(episode)") }
+    return effectiveTitle
   }
   /// The title shown in the player and on the Lock Screen.
   var playerTitle: String {
-    guard let show, let code = episodeCode else { return parsed.title }
-    return parsed.title.isEmpty ? "\(show) · \(code)" : "\(show) · \(code) · \(parsed.title)"
+    guard let show, let code = episodeCode else { return displayTitle }
+    return effectiveTitle.isEmpty
+      ? "\(show) · \(code)" : "\(show) · \(code) · \(effectiveTitle)"
   }
 }
 
@@ -219,8 +263,28 @@ final class VideoLibrary {
   @ObservationIgnored private var observing = false
   @ObservationIgnored private var observers: [String: SourceObserver] = [:]
   @ObservationIgnored private var changeTask: Task<Void, Never>?
+  @ObservationIgnored private var metadataTask: Task<Void, Never>?
+  @ObservationIgnored private var catalogTask: Task<Void, Never>?
+  @ObservationIgnored private let catalog: ShowCatalog
   private static let sourcesKey = "videoSources"
   private static let selectedFolderKey = "selectedFolder"
+  private static let onlineMetadataKey = "onlineMetadataEnabled"
+
+  /// When true, recognized show names are looked up on TVmaze for episode titles and stills.
+  var onlineMetadataEnabled: Bool {
+    didSet {
+      guard onlineMetadataEnabled != oldValue else { return }
+      defaults.set(onlineMetadataEnabled, forKey: Self.onlineMetadataKey)
+      if onlineMetadataEnabled {
+        publish()
+        startCatalogFetch()
+      } else {
+        catalogTask?.cancel()
+        catalogTask = nil
+        publish()
+      }
+    }
+  }
 
   /// The connected folder the library shows on its own, as a Foldertone playlist does; nil, or
   /// a folder no longer connected, shows every video.
@@ -244,9 +308,11 @@ final class VideoLibrary {
   }
   var isEmpty: Bool { sources.isEmpty && videos.isEmpty }
 
-  init(defaults: UserDefaults = .standard) {
+  init(defaults: UserDefaults = .standard, catalog: ShowCatalog? = nil) {
     self.defaults = defaults
+    self.catalog = catalog ?? ShowCatalog()
     selectedFolderID = defaults.string(forKey: Self.selectedFolderKey)
+    onlineMetadataEnabled = defaults.object(forKey: Self.onlineMetadataKey) as? Bool ?? true
     do { index = try LibraryIndex.load() } catch {
       log.error("Loading the library index failed: \(error, privacy: .public)")
       errorMessage = String(
@@ -297,22 +363,27 @@ final class VideoLibrary {
     var seen = Set<String>()
     var merged: [Video] = []
     let selected = selectedFolder?.id
+    var grouped: [String: [Video]] = [:]
+    var films: [Video] = []
     for source in sources where selected == nil || source.saved.id == selected {
-      for video in index.snapshots[source.saved.id] ?? []
+      for var video in index.snapshots[source.saved.id] ?? []
       where seen.insert(video.sourcePath).inserted {
+        if let show = video.show {
+          let key = EpisodeParser.showKey(show)
+          if onlineMetadataEnabled, let code = video.episodeCode {
+            video.catalogEpisode = catalog.episode(forShowKey: key, code: code)
+          } else {
+            video.catalogEpisode = nil
+          }
+          grouped[key, default: []].append(video)
+        } else {
+          video.catalogEpisode = nil
+          films.append(video)
+        }
         merged.append(video)
       }
     }
     videos = merged
-    var grouped: [String: [Video]] = [:]
-    var films: [Video] = []
-    for video in merged {
-      if let show = video.show {
-        grouped[EpisodeParser.showKey(show), default: []].append(video)
-      } else {
-        films.append(video)
-      }
-    }
     shows = grouped.map { key, episodes in
       // The most common spelling names the show.
       let names = Dictionary(grouping: episodes.compactMap(\.show), by: { $0 })
@@ -331,7 +402,7 @@ final class VideoLibrary {
       return Show(id: key, name: name, seasons: seasons)
     }.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
     movies = films.sorted {
-      $0.parsed.title.localizedStandardCompare($1.parsed.title) == .orderedAscending
+      $0.displayTitle.localizedStandardCompare($1.displayTitle) == .orderedAscending
     }
   }
 
@@ -393,10 +464,24 @@ final class VideoLibrary {
     try Storage.writeIndex(JSONEncoder().encode(index))
   }
 
-  /// Removes the previews of videos that left the library or were replaced.
+  /// Removes previews and catalog entries for videos and shows that left the library.
   private func pruneThumbnails() {
-    let wanted = Set(
-      index.snapshots.values.joined().map { Storage.thumbnail(for: $0).lastPathComponent })
+    let allVideos = Array(index.snapshots.values.joined())
+    var showKeys = Set<String>()
+    var wanted = Set<String>()
+    for video in allVideos {
+      wanted.insert(Storage.thumbnail(for: video).lastPathComponent)
+      if let show = video.show {
+        let key = EpisodeParser.showKey(show)
+        showKeys.insert(key)
+        if let code = video.episodeCode,
+          let still = catalog.episode(forShowKey: key, code: code)?.stillURL
+        {
+          wanted.insert(Storage.stillThumbnail(for: still).lastPathComponent)
+        }
+      }
+    }
+    catalog.prune(keeping: showKeys)
     let saved = try? FileManager.default.contentsOfDirectory(
       at: Storage.thumbnails, includingPropertiesForKeys: nil)
     for url in saved ?? [] where !wanted.contains(url.lastPathComponent) {
@@ -450,7 +535,16 @@ final class VideoLibrary {
         }
         do {
           let result = try await scanner.scan(url, sourceID: source.saved.id)
-          index.snapshots[source.saved.id] = result.videos
+          let prior = Dictionary(
+            (previous.snapshots[source.saved.id] ?? []).compactMap { video in
+              video.metadata.map { ("\(video.id)-\(video.size)", $0) }
+            },
+            uniquingKeysWith: { _, last in last })
+          var scanned = result.videos
+          for i in scanned.indices where scanned[i].inCloud != true {
+            scanned[i].metadata = prior["\(scanned[i].id)-\(scanned[i].size)"]
+          }
+          index.snapshots[source.saved.id] = scanned
           pending += result.pending
         } catch {
           // The last complete snapshot stays until the folder can be read again.
@@ -464,15 +558,115 @@ final class VideoLibrary {
         do { try saveIndex() } catch {
           log.error("Saving the library index failed: \(error, privacy: .public)")
         }
-        pruneThumbnails()
         publish()
       }
+      if failures == 0 { pruneThumbnails() }
       status =
         failures > 0
         ? String(localized: "Some folders are unavailable. Pull to retry.")
         : pending > 0
           ? String(localized: "\(pending) videos are in iCloud and download when played.") : nil
     } while refreshRequested && !Task.isCancelled
+    startMetadataEnrichment()
+    startCatalogFetch()
+  }
+
+  func waitForMetadata() async {
+    await metadataTask?.value
+  }
+
+  func waitForCatalog() async {
+    await catalogTask?.value
+  }
+
+  private func startCatalogFetch() {
+    catalogTask?.cancel()
+    guard onlineMetadataEnabled else { return }
+    catalogTask = Task { [weak self] in
+      await self?.fetchCatalog()
+    }
+  }
+
+  /// Fetches TVmaze episode titles and stills once per show, prioritizing the active folder.
+  private func fetchCatalog() async {
+    var ordered: [(key: String, name: String)] = []
+    var seen = Set<String>()
+    for show in shows where seen.insert(show.id).inserted {
+      ordered.append((show.id, show.name))
+    }
+    for video in index.snapshots.values.joined() {
+      guard let show = video.show else { continue }
+      let key = EpisodeParser.showKey(show)
+      if seen.insert(key).inserted { ordered.append((key, show)) }
+    }
+    let pending = ordered.filter { catalog.needsFetch(showKey: $0.key) }
+    for (index, item) in pending.enumerated() {
+      if Task.isCancelled || !onlineMetadataEnabled { break }
+      let changed = await catalog.fetchIfNeeded(
+        showKey: item.key, showName: item.name, persist: false)
+      if changed { publish() }
+      if index + 1 < pending.count {
+        try? await Task.sleep(for: .milliseconds(250))
+      }
+    }
+    catalog.flush()
+  }
+
+  private func startMetadataEnrichment() {
+    metadataTask?.cancel()
+    metadataTask = Task { [weak self] in
+      await self?.enrichMetadata()
+    }
+  }
+
+  /// Reads container tags one local file at a time after scanning so large folders stay fast and
+  /// iCloud placeholders never start downloading.
+  private func enrichMetadata() async {
+    let selected = selectedFolder?.id
+    let orderedSourceIDs =
+      sources.map(\.saved.id).sorted { ($0 == selected ? 0 : 1) < ($1 == selected ? 0 : 1) }
+    var pending: [(sourceID: String, video: Video)] = []
+    for sourceID in orderedSourceIDs {
+      for video in index.snapshots[sourceID] ?? [] where video.needsMetadata {
+        pending.append((sourceID, video))
+      }
+    }
+    guard !pending.isEmpty else { return }
+
+    var indexDirty = false
+    var unpublishedChanges = 0
+    for (sourceID, video) in pending {
+      if Task.isCancelled { break }
+      guard let access = access(for: video) else { continue }
+      let scoped = access.root.startAccessingSecurityScopedResource()
+      defer { if scoped { access.root.stopAccessingSecurityScopedResource() } }
+      guard await Storage.isLocal(access.file) else { continue }
+
+      let raw = await MediaMetadata.read(from: access.file)
+      if Task.isCancelled { break }
+      let cleaned = MediaMetadata.clean(
+        raw, filename: access.file.lastPathComponent, parsed: video.parsed)
+
+      guard var snapshot = index.snapshots[sourceID],
+        let pos = snapshot.firstIndex(where: { $0.id == video.id && $0.size == video.size })
+      else { continue }
+      snapshot[pos].metadata = cleaned
+      index.snapshots[sourceID] = snapshot
+      indexDirty = true
+      if !cleaned.isEmpty {
+        unpublishedChanges += 1
+        if unpublishedChanges >= 10 {
+          publish()
+          unpublishedChanges = 0
+        }
+      }
+    }
+    if unpublishedChanges > 0 { publish() }
+    if indexDirty {
+      do { try saveIndex() } catch {
+        log.error("Saving container metadata failed: \(error, privacy: .public)")
+      }
+    }
   }
 
   func activate() async {
@@ -487,6 +681,10 @@ final class VideoLibrary {
     refreshRequested = false
     changeTask?.cancel()
     changeTask = nil
+    metadataTask?.cancel()
+    metadataTask = nil
+    catalogTask?.cancel()
+    catalogTask = nil
     for observer in observers.values { observer.stop() }
     observers.removeAll()
   }

@@ -52,6 +52,7 @@ extension View {
 enum AppLinks {
   static let privacy = URL(string: "https://wiltodelta.com/projects/folderframe/privacy/")!
   static let support = URL(string: "https://wiltodelta.com/projects/folderframe/support/")!
+  static let tvmaze = URL(string: "https://www.tvmaze.com")!
 }
 
 enum ImportTypes {
@@ -76,7 +77,7 @@ struct LibraryView: View {
   }
   private var movies: [Video] {
     query.isEmpty
-      ? library.movies : library.movies.filter { $0.parsed.title.localizedStandardContains(query) }
+      ? library.movies : library.movies.filter { $0.displayTitle.localizedStandardContains(query) }
   }
 
   var body: some View {
@@ -333,7 +334,7 @@ struct VideoRow: View {
     if let show = video.show, let code = video.episodeCode {
       return showContext ? "\(show) · \(code)" : nil
     }
-    if case .movie(let year?) = video.parsed.kind { return String(year) }
+    if let year = video.year { return String(year) }
     return nil
   }
 
@@ -459,7 +460,7 @@ struct EpisodeRow: View {
 }
 
 struct FoldersView: View {
-  let library: VideoLibrary
+  @Bindable var library: VideoLibrary
   @Environment(\.dismiss) private var dismiss
   @State private var pendingRemoval: VideoSource?
 
@@ -477,6 +478,12 @@ struct FoldersView: View {
           Text("Disconnecting removes a folder from Folderframe only. Its files stay in Files.")
         }
         Section {
+          Toggle("Episode details", isOn: $library.onlineMetadataEnabled)
+        } footer: {
+          Text("Looks up episode titles and preview images on TVmaze by show name.")
+        }
+        Section {
+          Link("TVmaze", destination: AppLinks.tvmaze)
           Link("Privacy Policy", destination: AppLinks.privacy)
           Link("Support", destination: AppLinks.support)
         }
@@ -536,9 +543,23 @@ struct ThumbnailRow<Content: View>: View {
 
 /// A 16:9 frame from the video, or a film glyph until VLC has taken one.
 struct VideoThumbnail: View {
+  private struct PreviewKey: Equatable {
+    let id: String
+    let size: Int64
+    let inCloud: Bool?
+    let stillURL: String?
+  }
+
   let video: Video?
   @Environment(Thumbnails.self) private var thumbnails
   @State private var image: UIImage?
+  @State private var loadedID: String?
+
+  private var previewKey: PreviewKey? {
+    video.map {
+      PreviewKey(id: $0.id, size: $0.size, inCloud: $0.inCloud, stillURL: $0.catalogStillURL)
+    }
+  }
 
   var body: some View {
     let shape = RoundedRectangle(cornerRadius: 8)
@@ -553,8 +574,9 @@ struct VideoThumbnail: View {
       .frame(width: 96, height: 54)
       .clipShape(shape)
       .accessibilityHidden(true)
-      .task(id: video) {
-        image = nil
+      .task(id: previewKey) {
+        if loadedID != video?.id { image = nil }
+        loadedID = video?.id
         if let video { image = await thumbnails.image(for: video) }
       }
   }

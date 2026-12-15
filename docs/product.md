@@ -1,12 +1,12 @@
 # Product model
 
-Folderframe plays the video files a person already keeps in Files: a folder on the iPhone, in iCloud Drive, or with another Files provider. It recognizes shows, seasons, and episodes from file and folder names, remembers where each video stopped, and keeps up as the folder changes. Nothing is fetched from the network.
+Folderframe plays the video files a person already keeps in Files: a folder on the iPhone, in iCloud Drive, or with another Files provider. It recognizes shows, seasons, and episodes from file and folder names, remembers where each video stopped, and keeps up as the folder changes. For recognized shows, it can look up episode titles and 16:9 stills on TVmaze by show name (on by default; can be turned off in Folders to stay completely offline).
 
 ## Library
 
-One screen, with a native navigation title, toolbar, and search. Add from Files opens the system picker for folders and individual videos, with multiple selection. An empty library shows the film-strip artwork and the same picker behind Choose files or folders, as Foldertone's empty library does. Folders appears once a source is connected and opens the connected sources, where a folder can be disconnected after confirmation; disconnecting never touches its files.
+One screen, with a native navigation title, toolbar, and search. Add from Files opens the system picker for folders and individual videos, with multiple selection. An empty library shows the film-strip artwork and the same picker behind Choose files or folders, as Foldertone's empty library does. Folders appears once a source is connected and opens the connected sources, where a folder can be disconnected after confirmation (disconnecting never touches its files), Episode details can be turned off for offline use, and TVmaze, Privacy Policy, and Support are linked.
 
-As Foldertone chooses between all music and one folder's playlist, a capsule menu at the top of the list shows all videos or a single connected folder's, with their number beside it; the choice is remembered, a folder added while another is shown takes its place, and Continue Watching, shows, movies and the next episode all follow it. A single connected file appears only among all videos. Each video and show row leads with a 16:9 preview frame that VLC takes from the file, one file at a time, and caches; a video still only in iCloud keeps a film glyph rather than starting a download, and gets its preview once the download finishes. Previews of videos that leave the library are deleted. At accessibility text sizes the preview sits above the row's text.
+As Foldertone chooses between all music and one folder's playlist, a capsule menu at the top of the list shows all videos or a single connected folder's, with their number beside it; the choice is remembered, a folder added while another is shown takes its place, and Continue Watching, shows, movies and the next episode all follow it. A single connected file appears only among all videos. Each video and show row leads with a 16:9 preview: a cached episode still from TVmaze when available (including for episodes still in iCloud), or a 16:9 frame that VLC takes from a local file, one file at a time, skipping dark or flat frames by probing later positions. A video still only in iCloud without a remote still keeps a film glyph rather than starting a download, and gets a VLC frame once the download finishes. Previews and cached catalog entries of videos that leave the library are deleted. At accessibility text sizes the preview sits above the row's text.
 
 The library has three sections:
 
@@ -25,6 +25,8 @@ Swiping a video right, in any section, or touching and holding it, marks it watc
 - Anything else is a movie. The last plausible year in its name is the release year.
 
 Spellings that differ only in case, accents, or punctuation are one show; the most common spelling names it.
+
+After a scan, `MediaMetadata` reads embedded container tags locally through VLC, one downloaded file at a time, without touching iCloud placeholders or the network. Filename parsing still wins; container tags fill in a missing episode title, a missing movie year, or show/season/episode info for a bare filename, while discarding filename-fallback and release-tag noise. When Episode details is enabled, `ShowCatalog` also queries TVmaze once per recognized show name (never movies or full file paths) and caches episode titles and 16:9 still URLs locally; filename and local container titles still take precedence over TVmaze.
 
 ## Playback
 

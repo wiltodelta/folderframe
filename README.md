@@ -31,7 +31,8 @@ read, never copied or changed.
 3. Tap a show and press **Play**. Folderframe remembers where you stopped,
    marks finished episodes, and starts the next one.
 4. The menu above the list shows all your videos or a single folder's, and
-   each show and video shows a preview frame once its file is on the iPhone.
+   each show and video shows episode titles and 16:9 previews (from TVmaze for
+   recognized shows, falling back to local container tags and VLC frames).
 
 The player handles MKV, MP4, MOV, AVI and the other formats VLC plays,
 including HEVC, AC-3, DTS and embedded subtitles. Subtitle files beside a
@@ -41,8 +42,9 @@ See [docs/product.md](docs/product.md) for the full behavior.
 
 ## Your files stay yours
 
-There is no account, no server, no ads and no tracking. Folderframe collects no
-data; see the [privacy policy](docs/privacy.md).
+There is no account, no developer server, no ads and no tracking. Episode
+details from TVmaze can be turned off in Folders to stay completely offline;
+see the [privacy policy](docs/privacy.md).
 
 ## Build from source
 

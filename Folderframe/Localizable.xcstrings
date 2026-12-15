@@ -8271,6 +8271,310 @@
         }
       }
     },
+    "Episode details": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تفاصيل الحلقات"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подробности за епизодите"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "পর্বের বিবরণ"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Detalls dels episodis"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Podrobnosti epizod"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Episodedetaljer"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Episodendetails"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Λεπτομέρειες επεισοδίων"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Detalles de episodios"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Detalles de episodios"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jaksojen tiedot"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Détails des épisodes"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Détails des épisodes"
+          }
+        },
+        "gu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "એપિસોડ વિગતો"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "פרטי פרקים"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "एपिसोड विवरण"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pojedinosti epizoda"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Epizód részletei"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Detail episode"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dettagli episodi"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "エピソード情報"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Серия мәліметтері"
+          }
+        },
+        "kn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಸಂಚಿಕೆಯ ವಿವರಗಳು"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "에피소드 정보"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serijų informacija"
+          }
+        },
+        "ml": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "എപ്പിസോഡ് വിവരങ്ങൾ"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "भाग तपशील"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Butiran episod"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Episodedetaljer"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afleveringsdetails"
+          }
+        },
+        "or": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ଏପିସୋଡ୍ ବିବରଣୀ"
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ਐਪੀਸੋਡ ਵੇਰਵੇ"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Szczegóły odcinków"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Detalhes dos episódios"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Detalhes dos episódios"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Detalii episoade"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сведения о сериях"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Podrobnosti epizód"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Podrobnosti epizod"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avsnittsinformation"
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "அத்தியாய விவரங்கள்"
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ఎపిసోడ్ వివరాలు"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "รายละเอียดตอน"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bölüm ayrıntıları"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відомості про серії"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قسط کی تفصیلات"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chi tiết tập phim"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "集數詳情"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "剧集详情"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "集數詳情"
+          }
+        }
+      }
+    },
     "Files": {
       "localizations": {
         "ar": {
@@ -9183,6 +9487,310 @@
           "stringUnit": {
             "state": "translated",
             "value": "快轉 10 秒"
+          }
+        }
+      }
+    },
+    "Looks up episode titles and preview images on TVmaze by show name.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يبحث عن عناوين الحلقات وصور المعاينة على TVmaze حسب اسم المسلسل."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Търси заглавия на епизоди и изображения за предварителен преглед в TVmaze по име на сериала."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ধারাবাহিকের নাম অনুযায়ী TVmaze-এ পর্বের শিরোনাম ও প্রিভিউ ছবি খোঁজে।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cerca títols d'episodis i imatges de previsualització a TVmaze pel nom de la sèrie."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vyhledává názvy epizod a náhledové obrázky na TVmaze podle názvu seriálu."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slår episodetitler og forhåndsvisningsbilleder op på TVmaze ud fra seriens navn."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sucht Episodentitel und Vorschaubilder anhand des Seriennamens auf TVmaze."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Αναζητά τίτλους επεισοδίων και εικόνες προεπισκόπησης στο TVmaze βάσει ονόματος σειράς."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Busca títulos de episodios e imágenes de vista previa en TVmaze por el nombre de la serie."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Busca títulos de episodios e imágenes de vista previa en TVmaze por el nombre de la serie."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hakee jaksojen nimet ja esikatselukuvat TVmazesta sarjan nimen perusteella."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recherche les titres d'épisodes et les aperçus sur TVmaze à partir du nom de la série."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recherche les titres d'épisodes et les aperçus sur TVmaze selon le nom de la série."
+          }
+        },
+        "gu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "શોના નામ દ્વારા TVmaze પર એપિસોડના શીર્ષકો અને પૂર્વાવલોકન છબીઓ શોધે છે."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "מחפש שמות פרקים ותמונות תצוגה מקדימה ב-TVmaze לפי שם הסדרה."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "शो के नाम के आधार पर TVmaze पर एपिसोड के शीर्षक और प्रीव्यू इमेज खोजता है।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traži naslove epizoda i slike pretpregleda na TVmazeu prema nazivu serije."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Megkeresi az epizódok címeit és előnézeti képeit a TVmaze-en a sorozat neve alapján."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mencari judul episode dan gambar pratinjau di TVmaze berdasarkan nama acara."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cerca titoli degli episodi e anteprime su TVmaze in base al nome della serie."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "番組名をもとにTVmazeからエピソードのタイトルとプレビュー画像を取得します。"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сериал атауы бойынша TVmaze-тен серия атаулары мен алдын ала қарау суреттерін іздейді."
+          }
+        },
+        "kn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಶೋ ಹೆಸರಿನ ಆಧಾರದ ಮೇಲೆ TVmaze ನಲ್ಲಿ ಸಂಚಿಕೆಯ ಶೀರ್ಷಿಕೆಗಳು ಮತ್ತು ಪೂರ್ವವೀಕ್ಷಣೆ ಚಿತ್ರಗಳನ್ನು ಹುಡುಕುತ್ತದೆ."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "프로그램 이름으로 TVmaze에서 에피소드 제목과 미리보기 이미지를 찾습니다."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pagal serialo pavadinimą TVmaze ieško serijų pavadinimų ir peržiūros vaizdų."
+          }
+        },
+        "ml": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ഷോയുടെ പേര് ഉപയോഗിച്ച് TVmaze-ൽ എപ്പിസോഡ് പേരുകളും പ്രിവ്യൂ ചിത്രങ്ങളും തിരയുന്നു."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "मालिकेच्या नावानुसार TVmaze वर भागांची नावे आणि पूर्वावलोकन प्रतिमा शोधते."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mencari tajuk episod dan imej pratonton di TVmaze mengikut nama rancangan."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slår opp episodetitler og forhåndsvisningsbilder på TVmaze etter serienavn."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zoekt afleveringstitels en voorvertoningen op TVmaze op basis van de serienaam."
+          }
+        },
+        "or": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ଶୋ'ର ନାମ ଅନୁଯାୟୀ TVmaze ରେ ଏପିସୋଡ୍ ଶୀର୍ଷକ ଏବଂ ପ୍ରିଭ୍ୟୁ ଛବି ଖୋଜେ।"
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ਸ਼ੋਅ ਦੇ ਨਾਮ ਅਨੁਸਾਰ TVmaze 'ਤੇ ਐਪੀਸੋਡ ਦੇ ਸਿਰਲੇਖ ਅਤੇ ਪ੍ਰੀਵਿਊ ਤਸਵੀਰਾਂ ਲੱਭਦਾ ਹੈ।"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wyszukuje tytuły odcinków i podglądy w TVmaze na podstawie nazwy serialu."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Busca títulos de episódios e imagens de pré-visualização no TVmaze pelo nome da série."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Procura títulos de episódios e imagens de pré-visualização no TVmaze pelo nome da série."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Caută titluri de episoade și imagini de previzualizare pe TVmaze după numele serialului."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ищет названия серий и кадры превью на TVmaze по названию сериала."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vyhľadáva názvy epizód a náhľadové obrázky na TVmaze podľa názvu seriálu."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Poišče naslove epizod in predogledne slike na TVmaze glede na ime serije."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hämtar avsnittstitlar och förhandsvisningsbilder från TVmaze utifrån seriens namn."
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "தொடரின் பெயரைக் கொண்டு TVmaze-இல் அத்தியாயத் தலைப்புகள் மற்றும் முன்னோட்டப் படங்களைத் தேடும்."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "షో పేరు ఆధారంగా TVmazeలో ఎపిసోడ్ శీర్షికలు మరియు ప్రివ్యూ చిత్రాలను వెతుకుతుంది."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ค้นหาชื่อตอนและภาพตัวอย่างบน TVmaze ตามชื่อรายการ"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dizi adına göre TVmaze'de bölüm adlarını ve önizleme görsellerini arar."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Шукає назви серій і кадри прев'ю на TVmaze за назвою серіалу."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شو کے نام کے ذریعے TVmaze پر اقساط کے عنوانات اور پیش نظارہ تصاویر تلاش کرتا ہے۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tìm kiếm tên tập phim và ảnh xem trước trên TVmaze theo tên chương trình."
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "根據節目名稱在 TVmaze 尋找集數標題與預覽圖片。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "根据剧集名称在 TVmaze 上查找单集标题和预览图。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "根據節目名稱在 TVmaze 上尋找集數標題與預覽圖。"
           }
         }
       }
@@ -17090,6 +17698,9 @@
           }
         }
       }
+    },
+    "TVmaze": {
+      "shouldTranslate": false
     },
     "The saved library could not be read. It will rebuild from your folders.": {
       "localizations": {

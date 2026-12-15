@@ -1,4 +1,5 @@
 import AVFoundation
+import UIKit
 import XCTest
 
 @testable import Folderframe
@@ -158,6 +159,257 @@ final class MediaTrackTests: XCTestCase {
   }
 }
 
+final class FrameMetricsTests: XCTestCase {
+  private func makeImage(
+    width: Int = 64, height: Int = 36, pixel: (_ x: Int, _ y: Int) -> UInt8
+  ) throws -> CGImage {
+    var bytes = [UInt8](repeating: 0, count: width * height)
+    for y in 0..<height {
+      for x in 0..<width {
+        bytes[y * width + x] = pixel(x, y)
+      }
+    }
+    let context = try XCTUnwrap(
+      CGContext(
+        data: &bytes, width: width, height: height, bitsPerComponent: 8, bytesPerRow: width,
+        space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.none.rawValue))
+    return try XCTUnwrap(context.makeImage())
+  }
+
+  func testDetectsBlankAndUsableFrames() throws {
+    let black = try makeImage { _, _ in 0 }
+    XCTAssertTrue(Thumbnails.frameMetrics(of: black).isBlank)
+
+    let white = try makeImage { _, _ in 255 }
+    XCTAssertTrue(Thumbnails.frameMetrics(of: white).isBlank)
+
+    // Black frame with a tiny bright subtitle line stays blank.
+    let blackWithSubtitle = try makeImage { x, y in
+      y == 28 && x >= 24 && x < 40 ? 255 : 0
+    }
+    XCTAssertTrue(Thumbnails.frameMetrics(of: blackWithSubtitle).isBlank)
+
+    // Letterboxed frame with real mid-frame contrast is accepted.
+    let letterboxedScene = try makeImage { x, y in
+      if y < 4 || y >= 32 { return 0 }
+      return (x / 8 + y / 6).isMultiple(of: 2) ? 40 : 190
+    }
+    XCTAssertFalse(Thumbnails.frameMetrics(of: letterboxedScene).isBlank)
+  }
+}
+
+final class MediaMetadataTests: XCTestCase {
+  private let bareEpisode = ParsedVideo(
+    kind: .episode(show: "Brooklyn Nine Nine", season: 2, episode: 12), title: "")
+
+  func testCleansEpisodeTitlesAndRejectsNoise() {
+    let filename = "Brooklyn.Nine.Nine.S02E12.1080p.WEB-DL.mkv"
+    XCTAssertEqual(
+      MediaMetadata.clean(
+        RawMediaMetadata(title: "Beach House"), filename: filename, parsed: bareEpisode
+      ).title, "Beach House")
+    XCTAssertEqual(
+      MediaMetadata.clean(
+        RawMediaMetadata(title: "Caught in the Web"), filename: filename, parsed: bareEpisode
+      ).title, "Caught in the Web")
+    XCTAssertEqual(
+      MediaMetadata.clean(
+        RawMediaMetadata(title: "Dr. No"), filename: filename, parsed: bareEpisode
+      ).title, "Dr. No")
+    XCTAssertEqual(
+      MediaMetadata.clean(
+        RawMediaMetadata(title: "S.H.I.E.L.D."), filename: filename, parsed: bareEpisode
+      ).title, "S.H.I.E.L.D.")
+    XCTAssertEqual(
+      MediaMetadata.clean(
+        RawMediaMetadata(title: "Brooklyn Nine-Nine - Beach House"), filename: filename,
+        parsed: bareEpisode
+      ).title, "Beach House")
+    XCTAssertEqual(
+      MediaMetadata.clean(
+        RawMediaMetadata(title: "Brooklyn.Nine.Nine.S02E12.Beach.House.1080p.WEB-DL"),
+        filename: filename, parsed: bareEpisode
+      ).title, "Beach House")
+    XCTAssertEqual(
+      MediaMetadata.clean(
+        RawMediaMetadata(title: "S02E12 - Beach House"), filename: filename, parsed: bareEpisode
+      ).title, "Beach House")
+
+    for junk in [
+      filename,
+      "Brooklyn.Nine.Nine.S02E12.1080p.WEB-DL",
+      "Brooklyn Nine-Nine",
+      "Episode 12",
+      "12",
+      "Серия 12",
+      "Title 01",
+      "https://example.com",
+      "www.tracker.org",
+    ] {
+      XCTAssertNil(
+        MediaMetadata.clean(RawMediaMetadata(title: junk), filename: filename, parsed: bareEpisode)
+          .title, "Expected \(junk) to be rejected")
+    }
+  }
+
+  func testVideoUsesMetadataFallbackAndFilenameWins() {
+    var episode = Video(
+      id: "1", sourceID: "s", relativePath: "Show/S01E01.mkv", sourcePath: "/Show/S01E01.mkv",
+      size: 100, parsed: bareEpisode, metadata: EmbeddedMetadata(title: "Beach House"))
+    XCTAssertEqual(episode.displayTitle, "Beach House")
+    XCTAssertEqual(episode.playerTitle, "Brooklyn Nine Nine · S02E12 · Beach House")
+
+    episode.parsed.title = "From Filename"
+    XCTAssertEqual(episode.displayTitle, "From Filename")
+
+    let promoted = Video(
+      id: "2", sourceID: "s", relativePath: "clip.m4v", sourcePath: "/clip.m4v", size: 200,
+      parsed: ParsedVideo(kind: .movie(year: nil), title: "clip"),
+      metadata: EmbeddedMetadata(
+        title: "Pilot", showName: "Night Signal", season: 1, episode: 1))
+    XCTAssertEqual(promoted.kind, .episode(show: "Night Signal", season: 1, episode: 1))
+    XCTAssertEqual(promoted.displayTitle, "Pilot")
+
+    let movieWithDate = MediaMetadata.clean(
+      RawMediaMetadata(date: "2017-10-06"), filename: "Blade Runner 2049.mkv",
+      parsed: ParsedVideo(kind: .movie(year: nil), title: "Blade Runner 2049"))
+    XCTAssertEqual(movieWithDate.year, 2017)
+  }
+}
+
+@MainActor
+final class ShowCatalogTests: XCTestCase {
+  private var cacheURL: URL!
+
+  override func setUp() {
+    cacheURL = FileManager.default.temporaryDirectory.appendingPathComponent(
+      "catalog-\(UUID().uuidString).json")
+  }
+
+  override func tearDown() {
+    try? FileManager.default.removeItem(at: cacheURL)
+  }
+
+  func testQueryParsingExtractsYearAndCountry() {
+    XCTAssertEqual(
+      ShowCatalog.parseQuery("The Office (2005)"),
+      ShowCatalog.ShowQuery(title: "The Office", year: 2005, country: nil))
+    XCTAssertEqual(
+      ShowCatalog.parseQuery("The Office US"),
+      ShowCatalog.ShowQuery(title: "The Office", year: nil, country: "US"))
+    XCTAssertEqual(
+      ShowCatalog.parseQuery("The Office (UK) (2001)"),
+      ShowCatalog.ShowQuery(title: "The Office", year: 2001, country: "GB"))
+    XCTAssertEqual(
+      ShowCatalog.parseQuery("1883"),
+      ShowCatalog.ShowQuery(title: "1883", year: nil, country: nil))
+  }
+
+  func testPickMatchDisambiguatesAndRejectsFuzzyNoise() {
+    let b99 = ShowCatalog.SearchCandidate(
+      score: 1.27,
+      show: .init(
+        id: 49, name: "Brooklyn Nine-Nine", premiered: "2013-09-17", network: nil, webChannel: nil))
+    XCTAssertEqual(
+      ShowCatalog.pickMatch(from: [b99], query: ShowCatalog.parseQuery("Brooklyn Nine Nine"))?.id,
+      49)
+
+    let officeUS = ShowCatalog.SearchCandidate(
+      score: 1.18,
+      show: .init(
+        id: 526, name: "The Office", premiered: "2005-03-24",
+        network: .init(country: .init(code: "US")), webChannel: nil))
+    let officeUK = ShowCatalog.SearchCandidate(
+      score: 1.17,
+      show: .init(
+        id: 1292, name: "The Office", premiered: "2001-07-09",
+        network: .init(country: .init(code: "GB")), webChannel: nil))
+    XCTAssertEqual(
+      ShowCatalog.pickMatch(
+        from: [officeUS, officeUK], query: ShowCatalog.parseQuery("The Office (2001)")
+      )?.id, 1292)
+    XCTAssertEqual(
+      ShowCatalog.pickMatch(
+        from: [officeUS, officeUK], query: ShowCatalog.parseQuery("The Office UK")
+      )?.id, 1292)
+
+    let unrelated = ShowCatalog.SearchCandidate(
+      score: 0.344,
+      show: .init(
+        id: 19225, name: "Attack on Titan: Smoke Signal of Fight Back", premiered: "2015-08-15",
+        network: nil, webChannel: nil))
+    XCTAssertNil(
+      ShowCatalog.pickMatch(from: [unrelated], query: ShowCatalog.parseQuery("Night Signal")))
+  }
+
+  func testFetchCachesHitsAndMissesAndRetriesErrors() async {
+    let lock = NSLock()
+    var requests = 0
+    var failNext = true
+    let transport: ShowCatalog.Transport = { request in
+      let (shouldFail, url) = lock.withLock { () -> (Bool, URL) in
+        requests += 1
+        let fail = failNext
+        failNext = false
+        return (fail, request.url!)
+      }
+      if shouldFail {
+        return (
+          Data(), HTTPURLResponse(url: url, statusCode: 500, httpVersion: nil, headerFields: nil)!
+        )
+      }
+      let json: String
+      if url.path == "/search/shows" {
+        let query = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first?
+          .value
+        if query == "Brooklyn Nine Nine" {
+          json = #"[{"score":1.2,"show":{"id":49,"name":"Brooklyn Nine-Nine"}}]"#
+        } else {
+          json = #"[]"#
+        }
+      } else {
+        json =
+          #"[{"season":2,"number":12,"name":"Beach House","image":{"medium":"https://static.tvmaze.com/still.jpg"}}]"#
+      }
+      return (
+        Data(json.utf8),
+        HTTPURLResponse(url: url, statusCode: 200, httpVersion: nil, headerFields: nil)!
+      )
+    }
+
+    let catalog = ShowCatalog(url: cacheURL, transport: transport)
+    // First call hits HTTP 500 and must not cache a negative result.
+    let firstChanged = await catalog.fetchIfNeeded(
+      showKey: "brooklyn nine nine", showName: "Brooklyn Nine Nine")
+    XCTAssertFalse(firstChanged)
+    XCTAssertTrue(catalog.needsFetch(showKey: "brooklyn nine nine"))
+
+    // Retry succeeds and caches to disk.
+    let secondChanged = await catalog.fetchIfNeeded(
+      showKey: "brooklyn nine nine", showName: "Brooklyn Nine Nine")
+    XCTAssertTrue(secondChanged)
+    XCTAssertEqual(
+      catalog.episode(forShowKey: "brooklyn nine nine", code: "S02E12"),
+      CatalogEpisode(title: "Beach House", stillURL: "https://static.tvmaze.com/still.jpg"))
+    let afterHit = lock.withLock { requests }
+
+    // Subsequent lookup uses cache without hitting the network.
+    _ = await catalog.fetchIfNeeded(showKey: "brooklyn nine nine", showName: "Brooklyn Nine Nine")
+    XCTAssertEqual(lock.withLock { requests }, afterHit)
+
+    // Reloading from disk keeps the cached show without network calls.
+    let reloaded = ShowCatalog(url: cacheURL, transport: transport)
+    XCTAssertEqual(
+      reloaded.episode(forShowKey: "brooklyn nine nine", code: "S02E12")?.title, "Beach House")
+
+    // Unmatched shows are negatively cached.
+    _ = await catalog.fetchIfNeeded(showKey: "night signal", showName: "Night Signal")
+    let afterMiss = lock.withLock { requests }
+    _ = await catalog.fetchIfNeeded(showKey: "night signal", showName: "Night Signal")
+    XCTAssertEqual(lock.withLock { requests }, afterMiss)
+  }
+}
+
 #if targetEnvironment(simulator)
   /// These write the app's own index and previews, so they never run on a person's iPhone.
   @MainActor
@@ -241,35 +493,166 @@ final class MediaTrackTests: XCTestCase {
         FileManager.default.fileExists(atPath: newCache), "the preview outlived its folder")
     }
 
-    /// Two seconds of gray frames.
-    private func writeVideo(to url: URL) async throws {
-      let writer = try AVAssetWriter(outputURL: url, fileType: .mp4)
+    func testBlackIntroFrameIsSkippedForPreview() async throws {
+      let url = root.appendingPathComponent("Fade", isDirectory: true)
+      try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
+      // 4 seconds at 30 fps: first 1.2s (including 0.2 = 0.8s) are pure black, rest are patterned.
+      try await writeVideo(
+        to: url.appendingPathComponent("Fade (2024).mp4"), frameCount: 120, blackPrefixFrames: 36,
+        patterned: true)
+      let library = VideoLibrary(defaults: defaults)
+      try library.addSources([url])
+      await library.refresh()
+      await library.waitForMetadata()
+      let thumbnails = Thumbnails(library: library)
+      let video = try XCTUnwrap(library.movies.first)
+
+      let rendered = await thumbnails.image(for: video)
+      let image = try XCTUnwrap(rendered)
+      let cgImage = try XCTUnwrap(image.cgImage)
+      XCTAssertFalse(
+        Thumbnails.frameMetrics(of: cgImage).isBlank,
+        "preview stayed on the black frame instead of probing a later position")
+    }
+
+    func testEmbeddedMetadataFillsMissingEpisodeTitle() async throws {
+      let url = root.appendingPathComponent("Shows/Brooklyn Nine Nine/Season 2", isDirectory: true)
+      try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
+      try await writeVideo(
+        to: url.appendingPathComponent("Brooklyn.Nine.Nine.S02E12.1080p.m4v"),
+        title: "Beach House")
+      let library = VideoLibrary(defaults: defaults)
+      try library.addSources([root.appendingPathComponent("Shows", isDirectory: true)])
+      await library.refresh()
+      await library.waitForMetadata()
+
+      let episode = try XCTUnwrap(library.shows.first?.episodes.first)
+      XCTAssertEqual(episode.displayTitle, "Beach House")
+      XCTAssertEqual(episode.playerTitle, "Brooklyn Nine Nine · S02E12 · Beach House")
+
+      // Reloading keeps the cached container metadata without re-reading the file.
+      let reloaded = VideoLibrary(defaults: defaults)
+      let restored = try XCTUnwrap(reloaded.shows.first?.episodes.first)
+      XCTAssertEqual(restored.displayTitle, "Beach House")
+    }
+
+    func testCatalogSuppliesEpisodeTitleStillAndRespectsToggle() async throws {
+      let showDir = root.appendingPathComponent(
+        "CatalogShows/Brooklyn Nine Nine/Season 2", isDirectory: true)
+      try FileManager.default.createDirectory(at: showDir, withIntermediateDirectories: true)
+      // Unreadable placeholder bytes prove TVmaze titles and stills work without a local video frame.
+      try Data("placeholder".utf8).write(
+        to: showDir.appendingPathComponent("Brooklyn.Nine.Nine.S02E12.1080p.mkv"))
+
+      let catalogURL = root.appendingPathComponent("catalog.json")
+      let stillURL = "https://static.tvmaze.com/s02e12.jpg"
+      let catalog = ShowCatalog(
+        url: catalogURL,
+        transport: { request in
+          let url = request.url!
+          let json =
+            url.path == "/search/shows"
+            ? #"[{"score":1.2,"show":{"id":49,"name":"Brooklyn Nine-Nine"}}]"#
+            : #"[{"season":2,"number":12,"name":"Beach House","image":{"medium":"\#(stillURL)"}}]"#
+          return (
+            Data(json.utf8),
+            HTTPURLResponse(url: url, statusCode: 200, httpVersion: nil, headerFields: nil)!
+          )
+        })
+
+      let library = VideoLibrary(defaults: defaults, catalog: catalog)
+      try library.addSources([root.appendingPathComponent("CatalogShows", isDirectory: true)])
+      await library.refresh()
+      await library.waitForCatalog()
+
+      let episode = try XCTUnwrap(library.shows.first?.episodes.first)
+      XCTAssertEqual(episode.displayTitle, "Beach House")
+      XCTAssertEqual(episode.catalogStillURL, stillURL)
+
+      let pngData = try XCTUnwrap(
+        UIGraphicsImageRenderer(size: CGSize(width: 32, height: 18)).pngData { ctx in
+          UIColor.systemOrange.setFill()
+          ctx.fill(CGRect(x: 0, y: 0, width: 32, height: 18))
+        })
+      let thumbnails = Thumbnails(library: library, download: { _ in pngData })
+      let still = await thumbnails.image(for: episode)
+      XCTAssertNotNil(still)
+      XCTAssertTrue(
+        FileManager.default.fileExists(atPath: Storage.stillThumbnail(for: stillURL).path))
+
+      // Turning off online metadata immediately falls back to the local title and hides the still.
+      library.onlineMetadataEnabled = false
+      let offline = try XCTUnwrap(library.shows.first?.episodes.first)
+      XCTAssertEqual(offline.displayTitle, "Episode 12")
+      XCTAssertNil(offline.catalogStillURL)
+
+      // Turning it back on restores the cached title immediately.
+      library.onlineMetadataEnabled = true
+      let restored = try XCTUnwrap(library.shows.first?.episodes.first)
+      XCTAssertEqual(restored.displayTitle, "Beach House")
+    }
+
+    /// Writes an H.264 MP4/M4V with optional black intro frames and container title metadata.
+    private func writeVideo(
+      to url: URL, frameCount: Int = 60, blackPrefixFrames: Int = 0, patterned: Bool = false,
+      title: String? = nil
+    ) async throws {
+      let fileType: AVFileType = url.pathExtension.lowercased() == "m4v" ? .m4v : .mp4
+      let writer = try AVAssetWriter(outputURL: url, fileType: fileType)
+      if let title {
+        let item = AVMutableMetadataItem()
+        item.keySpace = .iTunes
+        item.key = AVMetadataKey.iTunesMetadataKeySongName as NSString
+        item.value = title as NSString
+        writer.metadata = [item]
+      }
       let input = AVAssetWriterInput(
         mediaType: .video,
         outputSettings: [
           AVVideoCodecKey: AVVideoCodecType.h264, AVVideoWidthKey: 320, AVVideoHeightKey: 180,
+          AVVideoCompressionPropertiesKey: [AVVideoMaxKeyFrameIntervalKey: 15],
         ])
       let adaptor = AVAssetWriterInputPixelBufferAdaptor(
         assetWriterInput: input, sourcePixelBufferAttributes: nil)
       writer.add(input)
       XCTAssertTrue(writer.startWriting())
       writer.startSession(atSourceTime: .zero)
-      var created: CVPixelBuffer?
-      CVPixelBufferCreate(nil, 320, 180, kCVPixelFormatType_32BGRA, nil, &created)
-      let buffer = try XCTUnwrap(created)
-      CVPixelBufferLockBaseAddress(buffer, [])
-      memset(
-        CVPixelBufferGetBaseAddress(buffer), 128,
-        CVPixelBufferGetBytesPerRow(buffer) * CVPixelBufferGetHeight(buffer))
-      CVPixelBufferUnlockBaseAddress(buffer, [])
-      for frame in 0..<60 {
+
+      let blackBuffer = try makePixelBuffer(patterned: false, fill: 0)
+      let visibleBuffer = try makePixelBuffer(patterned: patterned, fill: 128)
+      for frame in 0..<frameCount {
         while !input.isReadyForMoreMediaData { try await Task.sleep(for: .milliseconds(5)) }
+        let buffer = frame < blackPrefixFrames ? blackBuffer : visibleBuffer
         XCTAssertTrue(
           adaptor.append(buffer, withPresentationTime: CMTime(value: Int64(frame), timescale: 30)))
       }
       input.markAsFinished()
       await writer.finishWriting()
       XCTAssertEqual(writer.status, .completed)
+    }
+
+    private func makePixelBuffer(patterned: Bool, fill: UInt8) throws -> CVPixelBuffer {
+      var created: CVPixelBuffer?
+      CVPixelBufferCreate(nil, 320, 180, kCVPixelFormatType_32BGRA, nil, &created)
+      let buffer = try XCTUnwrap(created)
+      CVPixelBufferLockBaseAddress(buffer, [])
+      defer { CVPixelBufferUnlockBaseAddress(buffer, []) }
+      let base = try XCTUnwrap(CVPixelBufferGetBaseAddress(buffer))
+      let rowBytes = CVPixelBufferGetBytesPerRow(buffer)
+      let height = CVPixelBufferGetHeight(buffer)
+      let bytes = base.assumingMemoryBound(to: UInt8.self)
+      for y in 0..<height {
+        for x in 0..<320 {
+          let value: UInt8 =
+            patterned ? ((x / 32 + y / 30).isMultiple(of: 2) ? 40 : 210) : fill
+          let offset = y * rowBytes + x * 4
+          bytes[offset] = value
+          bytes[offset + 1] = value
+          bytes[offset + 2] = value
+          bytes[offset + 3] = 255
+        }
+      }
+      return buffer
     }
   }
 #endif

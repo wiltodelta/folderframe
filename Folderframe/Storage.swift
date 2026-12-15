@@ -26,6 +26,7 @@ enum Storage {
     UserDefaults().removePersistentDomain(forName: suite)
     try? FileManager.default.removeItem(at: directory)
     try? FileManager.default.removeItem(at: thumbnails)
+    try? FileManager.default.removeItem(at: catalog)
   }
   static var directory: URL {
     URL.applicationSupportDirectory.appendingPathComponent(
@@ -36,9 +37,19 @@ enum Storage {
     URL.cachesDirectory.appendingPathComponent(
       isolated ? "UITestThumbnails" : "Thumbnails", isDirectory: true)
   }
-  /// Named after the file's identity and size, so a replaced file gets a new preview.
+  /// Named after the file's identity, size, and preview format version, so replaced files and
+  /// upgraded frame selection rebuild cleanly.
   static func thumbnail(for video: Video) -> URL {
-    thumbnails.appendingPathComponent("\(video.id)-\(video.size).jpg")
+    thumbnails.appendingPathComponent("\(video.id)-\(video.size)-v2.jpg")
+  }
+  /// Cached remote episode still keyed by its URL digest, kept separate from VLC frames.
+  static func stillThumbnail(for urlString: String) -> URL {
+    thumbnails.appendingPathComponent("still-\(VideoScanner.digest(urlString)).jpg")
+  }
+  /// Cached online show and episode metadata from TVmaze.
+  static var catalog: URL {
+    URL.cachesDirectory.appendingPathComponent(
+      isolated ? "UITestShowCatalog.json" : "show-catalog.json")
   }
   static var index: URL { directory.appendingPathComponent("library.json") }
   static var progress: URL { directory.appendingPathComponent("progress.json") }
@@ -60,6 +71,29 @@ enum Storage {
 
   static func path(_ url: URL) -> String {
     url.resolvingSymlinksInPath().standardizedFileURL.absoluteString
+  }
+
+  /// True when `url` is already on the device rather than an undownloaded iCloud placeholder.
+  nonisolated static func isLocal(_ url: URL) async -> Bool {
+    let values = try? url.resourceValues(forKeys: [
+      .isUbiquitousItemKey, .ubiquitousItemDownloadingStatusKey,
+    ])
+    return values?.isCloudPlaceholder == false
+  }
+
+  /// Creates parent folders as needed and writes `data` atomically.
+  nonisolated static func writeAtomically(_ data: Data, to url: URL) throws {
+    try FileManager.default.createDirectory(
+      at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+    try data.write(to: url, options: .atomic)
+  }
+
+  /// Shared request configuration for TVmaze metadata and still downloads.
+  nonisolated static func httpRequest(for url: URL) -> URLRequest {
+    var request = URLRequest(url: url)
+    request.timeoutInterval = 10
+    request.setValue("Folderframe", forHTTPHeaderField: "User-Agent")
+    return request
   }
 }
 
