@@ -14,6 +14,9 @@ struct Video: Identifiable, Codable, Equatable, Sendable {
   var parsed: ParsedVideo
   /// Subtitle files next to the video, relative to the same connected folder.
   var subtitles: [String] = []
+  /// Not on the device at the last scan. A finished download changes it, so the row asks for
+  /// its preview again. Indexes saved before previews lack it.
+  var inCloud: Bool?
 
   /// Watch progress follows the file's exact byte size, so renaming, moving or reconnecting the
   /// same file keeps its position. Two different video files of identical size are unlikely.
@@ -140,9 +143,7 @@ actor VideoScanner {
       do {
         let values = try url.resourceValues(forKeys: keys)
         guard values.isRegularFile == true else { continue }
-        if values.isUbiquitousItem == true, values.ubiquitousItemDownloadingStatus != .current {
-          result.pending += 1
-        }
+        if values.isCloudPlaceholder { result.pending += 1 }
         let components = relative(url)
         // The connected folder's name helps when it is a single show's folder.
         let context = isFolder ? [root.lastPathComponent] + components : components
@@ -153,7 +154,8 @@ actor VideoScanner {
             relativePath: relativePath, sourcePath: Storage.path(url),
             size: Int64(values.totalFileSize ?? values.fileSize ?? 0),
             parsed: EpisodeParser.parse(context),
-            subtitles: Self.subtitles(for: components, among: subtitleFiles)))
+            subtitles: Self.subtitles(for: components, among: subtitleFiles),
+            inCloud: values.isCloudPlaceholder))
       } catch {
         log.error("Reading \(url.path, privacy: .public) failed: \(error, privacy: .public)")
         throw error
@@ -218,6 +220,20 @@ final class VideoLibrary {
   @ObservationIgnored private var observers: [String: SourceObserver] = [:]
   @ObservationIgnored private var changeTask: Task<Void, Never>?
   private static let sourcesKey = "videoSources"
+  private static let selectedFolderKey = "selectedFolder"
+
+  /// The connected folder the library shows on its own, as a Foldertone playlist does; nil, or
+  /// a folder no longer connected, shows every video.
+  var selectedFolderID: String? {
+    didSet {
+      guard selectedFolderID != oldValue else { return }
+      defaults.set(selectedFolderID, forKey: Self.selectedFolderKey)
+      publish()
+    }
+  }
+  /// Folders can be shown on their own; a single connected file appears only among all videos.
+  var folders: [VideoSource] { connections.filter(\.isFolder) }
+  var selectedFolder: VideoSource? { folders.first { $0.id == selectedFolderID } }
 
   var connections: [VideoSource] {
     sources.map {
@@ -230,6 +246,7 @@ final class VideoLibrary {
 
   init(defaults: UserDefaults = .standard) {
     self.defaults = defaults
+    selectedFolderID = defaults.string(forKey: Self.selectedFolderKey)
     do { index = try LibraryIndex.load() } catch {
       log.error("Loading the library index failed: \(error, privacy: .public)")
       errorMessage = String(
@@ -279,7 +296,8 @@ final class VideoLibrary {
   private func publish() {
     var seen = Set<String>()
     var merged: [Video] = []
-    for source in sources {
+    let selected = selectedFolder?.id
+    for source in sources where selected == nil || source.saved.id == selected {
       for video in index.snapshots[source.saved.id] ?? []
       where seen.insert(video.sourcePath).inserted {
         merged.append(video)
@@ -321,6 +339,7 @@ final class VideoLibrary {
 
   func addSources(_ urls: [URL]) throws {
     var updated = sources
+    var addedFolder: String?
     for url in urls {
       let scoped = url.startAccessingSecurityScopedResource()
       defer { if scoped { url.stopAccessingSecurityScopedResource() } }
@@ -332,9 +351,13 @@ final class VideoLibrary {
         name: Self.sourceName(url), isFolder: isFolder)
       updated.removeAll { $0.saved.id == saved.id }
       updated.append(Source(saved: saved, url: url))
+      if existing == nil, isFolder { addedFolder = saved.id }
     }
     try persist(updated)
     sources = updated
+    // What was just added must be visible: with one folder on screen, show the new one, or
+    // everything when only files were added.
+    if selectedFolder != nil { selectedFolderID = addedFolder }
     errorMessage = nil
     if observing { rebuildObservers() }
   }
@@ -344,6 +367,7 @@ final class VideoLibrary {
     try persist(updated)
     sources = updated
     index.snapshots[id] = nil
+    pruneThumbnails()
     try saveIndex()
     publish()
     if observing { rebuildObservers() }
@@ -367,6 +391,17 @@ final class VideoLibrary {
 
   private func saveIndex() throws {
     try Storage.writeIndex(JSONEncoder().encode(index))
+  }
+
+  /// Removes the previews of videos that left the library or were replaced.
+  private func pruneThumbnails() {
+    let wanted = Set(
+      index.snapshots.values.joined().map { Storage.thumbnail(for: $0).lastPathComponent })
+    let saved = try? FileManager.default.contentsOfDirectory(
+      at: Storage.thumbnails, includingPropertiesForKeys: nil)
+    for url in saved ?? [] where !wanted.contains(url.lastPathComponent) {
+      try? FileManager.default.removeItem(at: url)
+    }
   }
 
   private func resolveSources() {
@@ -429,6 +464,7 @@ final class VideoLibrary {
         do { try saveIndex() } catch {
           log.error("Saving the library index failed: \(error, privacy: .public)")
         }
+        pruneThumbnails()
         publish()
       }
       status =

@@ -25,10 +25,20 @@ enum Storage {
     guard isolated else { return }
     UserDefaults().removePersistentDomain(forName: suite)
     try? FileManager.default.removeItem(at: directory)
+    try? FileManager.default.removeItem(at: thumbnails)
   }
   static var directory: URL {
     URL.applicationSupportDirectory.appendingPathComponent(
       isolated ? "UITestLibrary" : "Library", isDirectory: true)
+  }
+  /// Preview frames are a cache: the system may purge them, and they rebuild from the files.
+  static var thumbnails: URL {
+    URL.cachesDirectory.appendingPathComponent(
+      isolated ? "UITestThumbnails" : "Thumbnails", isDirectory: true)
+  }
+  /// Named after the file's identity and size, so a replaced file gets a new preview.
+  static func thumbnail(for video: Video) -> URL {
+    thumbnails.appendingPathComponent("\(video.id)-\(video.size).jpg")
   }
   static var index: URL { directory.appendingPathComponent("library.json") }
   static var progress: URL { directory.appendingPathComponent("progress.json") }
@@ -50,5 +60,13 @@ enum Storage {
 
   static func path(_ url: URL) -> String {
     url.resolvingSymlinksInPath().standardizedFileURL.absoluteString
+  }
+}
+
+extension URLResourceValues {
+  /// An iCloud file whose current version is not on the device. Reading needs the
+  /// `isUbiquitousItem` and `ubiquitousItemDownloadingStatus` keys.
+  var isCloudPlaceholder: Bool {
+    isUbiquitousItem == true && ubiquitousItemDownloadingStatus != .current
   }
 }

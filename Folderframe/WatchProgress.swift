@@ -35,6 +35,12 @@ final class WatchProgress {
   func entry(for video: Video) -> Entry? { entries[video.progressKey] }
   func isWatched(_ video: Video) -> Bool { entries[video.progressKey]?.watched == true }
 
+  /// The first episode not yet watched, or the first episode once all are.
+  func nextUp(in show: Show) -> Video? {
+    let episodes = show.episodes
+    return episodes.first { !isWatched($0) } ?? episodes.first
+  }
+
   /// The entry of a video that is started but not finished.
   private func inProgress(_ video: Video) -> Entry? {
     guard let entry = entries[video.progressKey], !entry.watched,

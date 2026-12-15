@@ -30,6 +30,17 @@ extension View {
     }
   }
 
+  /// Liquid Glass on iOS 26, a material on earlier systems, as Foldertone draws its picker.
+  @ViewBuilder
+  func frameGlassSurface(cornerRadius: CGFloat) -> some View {
+    if #available(iOS 26, *) {
+      glassEffect(.regular, in: .rect(cornerRadius: cornerRadius))
+    } else {
+      background(.regularMaterial, in: .rect(cornerRadius: cornerRadius))
+        .overlay(RoundedRectangle(cornerRadius: cornerRadius).stroke(.primary.opacity(0.05)))
+    }
+  }
+
   /// The one filled call to action on a screen.
   func framePrimaryButton() -> some View {
     font(.headline).frameGlassButton(prominent: true).buttonBorderShape(.capsule)
@@ -145,8 +156,57 @@ struct LibraryView: View {
     .background(Palette.background)
   }
 
+  private var folderTitle: String {
+    library.selectedFolder?.name ?? String(localized: "All videos")
+  }
+
+  /// Chooses all videos or one folder's, as Foldertone chooses a playlist.
+  private var folderPicker: some View {
+    Menu {
+      Picker(
+        "Folders",
+        selection: Binding(
+          get: { library.selectedFolder?.id ?? "" },
+          set: { library.selectedFolderID = $0.isEmpty ? nil : $0 })
+      ) {
+        Text("All videos").tag("")
+        ForEach(library.folders) { folder in Text(folder.name).tag(folder.id) }
+      }
+      .pickerStyle(.inline)
+      Divider()
+      Button("Folders", systemImage: "folder.badge.gearshape") { showingFolders = true }
+    } label: {
+      HStack(spacing: 6) {
+        Text(folderTitle).font(.headline).lineLimit(2)
+        Image(systemName: "chevron.down").font(.caption.weight(.semibold))
+      }
+      .padding(.horizontal, 14).padding(.vertical, 10)
+    }
+    .buttonStyle(.plain).frameGlassSurface(cornerRadius: 24)
+    // Named colors: a section header dims the hierarchical styles by one level.
+    .foregroundStyle(Color.primary)
+    .accessibilityLabel("Folders")
+    .accessibilityValue(folderTitle)
+    .accessibilityIdentifier("folderPicker")
+  }
+
   private var list: some View {
     List {
+      if !library.folders.isEmpty {
+        // A List stretches a lone control across its width, where VoiceOver's tap misses the
+        // capsule; the count beside it, as in Foldertone, keeps the capsule its own size.
+        Section {
+        } header: {
+          HStack {
+            folderPicker
+            Text(library.videos.count, format: .number)
+              .font(.subheadline.monospacedDigit()).foregroundStyle(Color.secondary)
+            Spacer(minLength: 0)
+          }
+          .textCase(nil)
+          .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
+        }
+      }
       if let status = library.status {
         Text(status).font(.footnote).foregroundStyle(.secondary)
       }
@@ -253,9 +313,11 @@ struct ShowRow: View {
   }
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 2) {
-      Text(show.name).font(.body)
-      Text(details).font(.subheadline).foregroundStyle(.secondary)
+    ThumbnailRow(video: progress.nextUp(in: show)) {
+      VStack(alignment: .leading, spacing: 2) {
+        Text(show.name).font(.body)
+        Text(details).font(.subheadline).foregroundStyle(.secondary)
+      }
     }
     .padding(.vertical, 2)
   }
@@ -276,23 +338,25 @@ struct VideoRow: View {
   }
 
   var body: some View {
-    HStack(spacing: 12) {
-      VStack(alignment: .leading, spacing: 4) {
-        Text(video.displayTitle).font(.body).multilineTextAlignment(.leading)
-        if let subtitle {
-          Text(subtitle).font(.subheadline).foregroundStyle(.secondary)
+    ThumbnailRow(video: video) {
+      HStack(spacing: 12) {
+        VStack(alignment: .leading, spacing: 4) {
+          Text(video.displayTitle).font(.body).multilineTextAlignment(.leading)
+          if let subtitle {
+            Text(subtitle).font(.subheadline).foregroundStyle(.secondary)
+          }
+          if let fraction = progress.fraction(for: video) {
+            ProgressView(value: fraction)
+              .tint(Palette.accent)
+              .accessibilityLabel("Watched \(Int(fraction * 100)) percent")
+          }
         }
-        if let fraction = progress.fraction(for: video) {
-          ProgressView(value: fraction)
-            .tint(Palette.accent)
-            .accessibilityLabel("Watched \(Int(fraction * 100)) percent")
+        Spacer(minLength: 0)
+        if progress.isWatched(video) {
+          Image(systemName: "checkmark.circle.fill")
+            .foregroundStyle(.secondary)
+            .accessibilityLabel("Watched")
         }
-      }
-      Spacer(minLength: 0)
-      if progress.isWatched(video) {
-        Image(systemName: "checkmark.circle.fill")
-          .foregroundStyle(.secondary)
-          .accessibilityLabel("Watched")
       }
     }
     .contentShape(Rectangle())
@@ -329,14 +393,9 @@ struct ShowView: View {
   let progress: WatchProgress
   let player: VideoPlayer
 
-  /// The first episode not yet watched, or the first episode once all are.
-  private var nextUp: Video? {
-    show.episodes.first { !progress.isWatched($0) } ?? show.episodes.first
-  }
-
   var body: some View {
     List {
-      if let nextUp {
+      if let nextUp = progress.nextUp(in: show) {
         Section { playButton(nextUp) }
       }
       ForEach(show.seasons) { season in
@@ -453,5 +512,50 @@ struct FoldersView: View {
         Text("Disconnecting removes a folder from Folderframe only. Its files stay in Files.")
       }
     }
+  }
+}
+
+/// A preview beside the row's text, or above it at accessibility sizes, where a side-by-side
+/// preview would squeeze the title into a narrow column.
+struct ThumbnailRow<Content: View>: View {
+  let video: Video?
+  @ViewBuilder let content: Content
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+  var body: some View {
+    let layout =
+      dynamicTypeSize.isAccessibilitySize
+      ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
+      : AnyLayout(HStackLayout(spacing: 12))
+    layout {
+      VideoThumbnail(video: video)
+      content
+    }
+  }
+}
+
+/// A 16:9 frame from the video, or a film glyph until VLC has taken one.
+struct VideoThumbnail: View {
+  let video: Video?
+  @Environment(Thumbnails.self) private var thumbnails
+  @State private var image: UIImage?
+
+  var body: some View {
+    let shape = RoundedRectangle(cornerRadius: 8)
+    shape.fill(Color(uiColor: .tertiarySystemFill))
+      .overlay {
+        if let image {
+          Image(uiImage: image).resizable().scaledToFill()
+        } else {
+          Image(systemName: "film").foregroundStyle(.secondary)
+        }
+      }
+      .frame(width: 96, height: 54)
+      .clipShape(shape)
+      .accessibilityHidden(true)
+      .task(id: video) {
+        image = nil
+        if let video { image = await thumbnails.image(for: video) }
+      }
   }
 }

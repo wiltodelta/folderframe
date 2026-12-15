@@ -5,17 +5,21 @@ struct FolderframeApp: App {
   @State private var library: VideoLibrary
   @State private var progress: WatchProgress
   @State private var player = VideoPlayer()
+  @State private var thumbnails: Thumbnails
   @Environment(\.scenePhase) private var scenePhase
 
   init() {
     Storage.resetIfIsolated()
-    _library = State(initialValue: VideoLibrary(defaults: Storage.defaults))
+    let library = VideoLibrary(defaults: Storage.defaults)
+    _library = State(initialValue: library)
+    _thumbnails = State(initialValue: Thumbnails(library: library))
     _progress = State(initialValue: WatchProgress())
   }
 
   var body: some Scene {
     WindowGroup {
       LibraryView(library: library, progress: progress, player: player)
+        .environment(thumbnails)
         .fullScreenCover(
           isPresented: Binding(
             get: { player.isPresented }, set: { if !$0 { player.close() } })

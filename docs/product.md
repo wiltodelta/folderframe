@@ -6,6 +6,8 @@ Folderframe plays the video files a person already keeps in Files: a folder on t
 
 One screen, with a native navigation title, toolbar, and search. Add from Files opens the system picker for folders and individual videos, with multiple selection. An empty library shows the film-strip artwork and the same picker behind Choose files or folders, as Foldertone's empty library does. Folders appears once a source is connected and opens the connected sources, where a folder can be disconnected after confirmation; disconnecting never touches its files.
 
+As Foldertone chooses between all music and one folder's playlist, a capsule menu at the top of the list shows all videos or a single connected folder's, with their number beside it; the choice is remembered, a folder added while another is shown takes its place, and Continue Watching, shows, movies and the next episode all follow it. A single connected file appears only among all videos. Each video and show row leads with a 16:9 preview frame that VLC takes from the file, one file at a time, and caches; a video still only in iCloud keeps a film glyph rather than starting a download, and gets its preview once the download finishes. Previews of videos that leave the library are deleted. At accessibility text sizes the preview sits above the row's text.
+
 The library has three sections:
 
 - **Continue Watching**: unfinished videos, then the next unwatched episode of each show the person has been watching, most recent first.
@@ -36,7 +38,7 @@ Progress is keyed by the file's exact byte size, so renaming, moving, or reconne
 
 ## Source of truth
 
-The connected folders determine the library. A scan lists videos and their sidecar subtitles without reading or copying video data, so it is fast even for large files. A complete scan replaces that source's snapshot; a folder that cannot be read, or a listing that stops early, keeps its last complete snapshot and reports the problem. Overlapping sources show a file once.
+The connected folders determine the library. A scan lists videos and their sidecar subtitles without reading or copying video data, so it is fast even for large files; preview frames are taken afterwards, separately from the scan. A complete scan replaces that source's snapshot; a folder that cannot be read, or a listing that stops early, keeps its last complete snapshot and reports the problem. Overlapping sources show a file once.
 
 File presenters observe the connected folders while the app is in the foreground and coalesce bursts of changes into one scan; returning to the foreground rescans. There is no periodic polling. Pull to refresh scans immediately.
 

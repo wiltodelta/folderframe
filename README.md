@@ -19,6 +19,8 @@ read, never copied or changed.
    `Show 1x02.mp4`, or `Show/Season 1/02 - Title.mkv`. Everything else is a movie.
 3. Tap a show and press **Play**. Folderframe remembers where you stopped,
    marks finished episodes, and starts the next one.
+4. The menu above the list shows all your videos or a single folder's, and
+   each show and video shows a preview frame once its file is on the iPhone.
 
 The player handles MKV, MP4, MOV, AVI and the other formats VLC plays,
 including HEVC, AC-3, DTS and embedded subtitles. Subtitle files beside a

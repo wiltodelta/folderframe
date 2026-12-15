@@ -95,6 +95,24 @@ final class FolderframeUITests: XCTestCase {
     let show = row("Night Signal")
     XCTAssertTrue(show.waitForExistence(timeout: 15))
     keep("library")
+
+    // The picker shows all videos or one connected folder's, as Foldertone's playlist menu does.
+    let picker = app.buttons["folderPicker"]
+    XCTAssertEqual(picker.value as? String, "All videos")
+    XCTAssertLessThan(picker.frame.width, app.frame.width / 2, "the capsule is stretched")
+    let folder = URL(
+      fileURLWithPath: ProcessInfo.processInfo.environment["FOLDERFRAME_FIXTURES"] ?? ""
+    ).lastPathComponent
+    picker.tap()
+    XCTAssertTrue(app.buttons[folder].waitForExistence(timeout: 5), "the folder is not offered")
+    keep("folder-menu")
+    app.buttons[folder].tap()
+    XCTAssertTrue(
+      picker.waitForValue(folder, timeout: 5), "the picker does not name the chosen folder")
+    XCTAssertTrue(show.exists, "the folder's show is not listed")
+    picker.tap()
+    app.buttons["All videos"].tap()
+    XCTAssertTrue(picker.waitForValue("All videos", timeout: 5))
     show.tap()
 
     let play = app.buttons["Play S01E01"]
@@ -149,5 +167,13 @@ final class FolderframeUITests: XCTestCase {
     XCTAssertTrue(app.staticTexts["Continue Watching"].waitForExistence(timeout: 5))
     XCTAssertTrue(row("Episode 2").exists, "S01E02 is not offered to continue")
     keep("continue-watching")
+  }
+}
+
+extension XCUIElement {
+  func waitForValue(_ value: String, timeout: TimeInterval) -> Bool {
+    let expectation = XCTNSPredicateExpectation(
+      predicate: NSPredicate(format: "value == %@", value), object: self)
+    return XCTWaiter.wait(for: [expectation], timeout: timeout) == .completed
   }
 }

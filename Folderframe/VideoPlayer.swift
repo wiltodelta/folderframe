@@ -147,8 +147,7 @@ final class VideoPlayer {
       let values = try url.resourceValues(forKeys: [
         .isUbiquitousItemKey, .ubiquitousItemDownloadingStatusKey,
       ])
-      guard values.isUbiquitousItem == true, values.ubiquitousItemDownloadingStatus != .current
-      else { return }
+      guard values.isCloudPlaceholder else { return }
       var coordinationError: NSError?
       NSFileCoordinator().coordinate(readingItemAt: url, options: [], error: &coordinationError) {
         _ in

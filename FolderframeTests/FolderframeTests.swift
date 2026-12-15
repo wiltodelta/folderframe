@@ -1,3 +1,4 @@
+import AVFoundation
 import XCTest
 
 @testable import Folderframe
@@ -156,3 +157,119 @@ final class MediaTrackTests: XCTestCase {
       ["English 1", "English 2", "Track 3"])
   }
 }
+
+#if targetEnvironment(simulator)
+  /// These write the app's own index and previews, so they never run on a person's iPhone.
+  @MainActor
+  final class LibraryFolderTests: XCTestCase {
+    private var root: URL!
+    private var defaults: UserDefaults!
+    private let suite = "LibraryFolderTests"
+
+    override func setUpWithError() throws {
+      root = FileManager.default.temporaryDirectory.appendingPathComponent(
+        "LibraryFolderTests-\(UUID().uuidString)", isDirectory: true)
+      defaults = UserDefaults(suiteName: suite)
+      defaults.removePersistentDomain(forName: suite)
+    }
+
+    override func tearDownWithError() throws {
+      defaults.removePersistentDomain(forName: suite)
+      try FileManager.default.removeItem(at: root)
+    }
+
+    private func folder(_ name: String, file: String) throws -> URL {
+      let url = root.appendingPathComponent(name, isDirectory: true)
+      try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
+      try Data(name.utf8).write(to: url.appendingPathComponent(file))
+      return url
+    }
+
+    func testOneFolderShowsOnlyItsVideos() async throws {
+      let library = VideoLibrary(defaults: defaults)
+      try library.addSources([
+        folder("One", file: "First (2001).mkv"), folder("Two", file: "Second (2002).mkv"),
+      ])
+      await library.refresh()
+      XCTAssertEqual(library.movies.map(\.parsed.title), ["First", "Second"])
+
+      let two = try XCTUnwrap(library.folders.first { $0.name == "Two" })
+      library.selectedFolderID = two.id
+      XCTAssertEqual(library.movies.map(\.parsed.title), ["Second"])
+      XCTAssertEqual(VideoLibrary(defaults: defaults).selectedFolder?.name, "Two")
+
+      try library.addSources([folder("Three", file: "Third (2003).mkv")])
+      await library.refresh()
+      XCTAssertEqual(library.movies.map(\.parsed.title), ["Third"], "a new folder must show")
+
+      let three = try XCTUnwrap(library.selectedFolder)
+      try await library.disconnectSource(id: three.id)
+      XCTAssertEqual(library.movies.map(\.parsed.title), ["First", "Second"])
+    }
+
+    func testUnreadableVideoDoesNotBlockOtherPreviews() async throws {
+      let url = try folder("Videos", file: "Broken (2001).mkv")
+      try await writeVideo(to: url.appendingPathComponent("Good (2002).mp4"))
+      let library = VideoLibrary(defaults: defaults)
+      try library.addSources([url])
+      await library.refresh()
+      let thumbnails = Thumbnails(library: library)
+      let broken = try XCTUnwrap(library.movies.first)
+      let good = try XCTUnwrap(library.movies.last)
+
+      let missing = await thumbnails.image(for: broken)
+      XCTAssertNil(missing)
+      let image = await thumbnails.image(for: good)
+      XCTAssertNotNil(image, "the readable video has no preview")
+      let cache = Storage.thumbnail(for: good).path
+      XCTAssertTrue(FileManager.default.fileExists(atPath: cache))
+
+      // A renamed file is a new video, and the old one's preview goes with it.
+      try FileManager.default.moveItem(
+        at: url.appendingPathComponent("Good (2002).mp4"),
+        to: url.appendingPathComponent("Better (2003).mp4"))
+      await library.refresh()
+      XCTAssertFalse(FileManager.default.fileExists(atPath: cache), "an old preview was kept")
+      let better = try XCTUnwrap(library.movies.first { $0.parsed.title == "Better" })
+      let renamed = await thumbnails.image(for: better)
+      XCTAssertNotNil(renamed)
+      let newCache = Storage.thumbnail(for: better).path
+      XCTAssertTrue(FileManager.default.fileExists(atPath: newCache))
+
+      try await library.disconnectSource(id: better.sourceID)
+      XCTAssertFalse(
+        FileManager.default.fileExists(atPath: newCache), "the preview outlived its folder")
+    }
+
+    /// Two seconds of gray frames.
+    private func writeVideo(to url: URL) async throws {
+      let writer = try AVAssetWriter(outputURL: url, fileType: .mp4)
+      let input = AVAssetWriterInput(
+        mediaType: .video,
+        outputSettings: [
+          AVVideoCodecKey: AVVideoCodecType.h264, AVVideoWidthKey: 320, AVVideoHeightKey: 180,
+        ])
+      let adaptor = AVAssetWriterInputPixelBufferAdaptor(
+        assetWriterInput: input, sourcePixelBufferAttributes: nil)
+      writer.add(input)
+      XCTAssertTrue(writer.startWriting())
+      writer.startSession(atSourceTime: .zero)
+      var created: CVPixelBuffer?
+      CVPixelBufferCreate(nil, 320, 180, kCVPixelFormatType_32BGRA, nil, &created)
+      let buffer = try XCTUnwrap(created)
+      CVPixelBufferLockBaseAddress(buffer, [])
+      memset(
+        CVPixelBufferGetBaseAddress(buffer), 128,
+        CVPixelBufferGetBytesPerRow(buffer) * CVPixelBufferGetHeight(buffer))
+      CVPixelBufferUnlockBaseAddress(buffer, [])
+      for frame in 0..<60 {
+        while !input.isReadyForMoreMediaData { try await Task.sleep(for: .milliseconds(5)) }
+        XCTAssertTrue(
+          adaptor.append(buffer, withPresentationTime: CMTime(value: Int64(frame), timescale: 30)))
+      }
+      input.markAsFinished()
+      await writer.finishWriting()
+      XCTAssertEqual(writer.status, .completed)
+    }
+  }
+#endif

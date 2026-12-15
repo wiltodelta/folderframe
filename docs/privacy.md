@@ -9,6 +9,7 @@ Folderframe stores the following only inside its private app storage:
 - Permission to read the folders and files you choose in Files.
 - A list of those sources and an index of the videos in them: file names, sizes, and the show, season, and episode read from those names.
 - Where you stopped in each video and which videos you marked as watched.
+- Preview frames taken from videos already on your device, kept in the app's cache.
 
 Folderframe plays your original files in place. It never copies, changes, or deletes them. Disconnecting a folder, or deleting the app, removes its local data and leaves the originals in Files.
 
