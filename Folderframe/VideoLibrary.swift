@@ -19,8 +19,10 @@ struct Video: Identifiable, Codable, Equatable, Sendable {
   var inCloud: Bool?
   /// Tags read locally from the video container; nil until the file has been inspected.
   var metadata: EmbeddedMetadata?
-  /// Episode details from TVmaze attached during publish; stored once per show in ShowCatalog.
+  /// Episode details from TMDB or TVmaze attached during publish; stored once per show.
   var catalogEpisode: CatalogEpisode?
+  /// Movie details from TMDB attached during publish; stored once per movie.
+  var catalogMovie: CatalogMovie?
 
   private enum CodingKeys: String, CodingKey {
     case id, sourceID, relativePath, sourcePath, size, parsed, subtitles, inCloud, metadata
@@ -44,15 +46,21 @@ struct Video: Identifiable, Codable, Equatable, Sendable {
     }
   }
 
-  /// The filename title, falling back to a local container tag, then TVmaze episode title.
+  /// Local movie identity for TMDB lookup, or nil for episodes.
+  var movieLookup: (title: String, year: Int?)? {
+    if case .movie(let year) = kind { return (parsed.title, year) }
+    return nil
+  }
+
+  /// The filename title, falling back to a local container tag, then online episode title.
   var effectiveTitle: String {
     let fallback = metadata?.title ?? catalogEpisode?.title ?? ""
     if case .movie = parsed.kind, case .episode = kind { return fallback }
     return parsed.title.isEmpty ? fallback : parsed.title
   }
 
-  /// Optional 16:9 episode still URL from TVmaze.
-  var catalogStillURL: String? { catalogEpisode?.stillURL }
+  /// Optional 16:9 episode still or movie backdrop URL from TMDB / TVmaze.
+  var catalogStillURL: String? { catalogEpisode?.stillURL ?? catalogMovie?.backdropURL }
 
   /// True when local container tags could still supply a missing episode title, year, or show.
   var needsMetadata: Bool {
@@ -74,7 +82,7 @@ struct Video: Identifiable, Codable, Equatable, Sendable {
     return nil
   }
   var year: Int? {
-    if case .movie(let year) = kind { return year }
+    if case .movie(let year) = kind { return year ?? catalogMovie?.year }
     return nil
   }
 
@@ -270,7 +278,10 @@ final class VideoLibrary {
   private static let selectedFolderKey = "selectedFolder"
   private static let onlineMetadataKey = "onlineMetadataEnabled"
 
-  /// When true, recognized show names are looked up on TVmaze for episode titles and stills.
+  /// True when the app was built with a TMDB read token; otherwise TVmaze is used.
+  var usesTMDB: Bool { catalog.usesTMDB }
+
+  /// When true, recognized show and movie names are looked up online for titles and stills.
   var onlineMetadataEnabled: Bool {
     didSet {
       guard onlineMetadataEnabled != oldValue else { return }
@@ -368,16 +379,18 @@ final class VideoLibrary {
     for source in sources where selected == nil || source.saved.id == selected {
       for var video in index.snapshots[source.saved.id] ?? []
       where seen.insert(video.sourcePath).inserted {
+        video.catalogEpisode = nil
+        video.catalogMovie = nil
         if let show = video.show {
           let key = EpisodeParser.showKey(show)
           if onlineMetadataEnabled, let code = video.episodeCode {
             video.catalogEpisode = catalog.episode(forShowKey: key, code: code)
-          } else {
-            video.catalogEpisode = nil
           }
           grouped[key, default: []].append(video)
         } else {
-          video.catalogEpisode = nil
+          if onlineMetadataEnabled, let lookup = video.movieLookup {
+            video.catalogMovie = catalog.movie(title: lookup.title, year: lookup.year)
+          }
           films.append(video)
         }
         merged.append(video)
@@ -468,6 +481,7 @@ final class VideoLibrary {
   private func pruneThumbnails() {
     let allVideos = Array(index.snapshots.values.joined())
     var showKeys = Set<String>()
+    var movieKeys = Set<String>()
     var wanted = Set<String>()
     for video in allVideos {
       wanted.insert(Storage.thumbnail(for: video).lastPathComponent)
@@ -479,9 +493,15 @@ final class VideoLibrary {
         {
           wanted.insert(Storage.stillThumbnail(for: still).lastPathComponent)
         }
+      } else if let lookup = video.movieLookup {
+        let key = ShowCatalog.movieKey(title: lookup.title, year: lookup.year)
+        movieKeys.insert(key)
+        if let still = catalog.movie(forKey: key)?.backdropURL {
+          wanted.insert(Storage.stillThumbnail(for: still).lastPathComponent)
+        }
       }
     }
-    catalog.prune(keeping: showKeys)
+    catalog.prune(keepingShows: showKeys, keepingMovies: movieKeys)
     let saved = try? FileManager.default.contentsOfDirectory(
       at: Storage.thumbnails, includingPropertiesForKeys: nil)
     for url in saved ?? [] where !wanted.contains(url.lastPathComponent) {
@@ -587,29 +607,83 @@ final class VideoLibrary {
     }
   }
 
-  /// Fetches TVmaze episode titles and stills once per show, prioritizing the active folder.
+  /// Fetches TMDB or TVmaze metadata once per show (and per movie when TMDB is active),
+  /// prioritizing the active folder.
   private func fetchCatalog() async {
-    var ordered: [(key: String, name: String)] = []
-    var seen = Set<String>()
-    for show in shows where seen.insert(show.id).inserted {
-      ordered.append((show.id, show.name))
-    }
-    for video in index.snapshots.values.joined() {
-      guard let show = video.show else { continue }
-      let key = EpisodeParser.showKey(show)
-      if seen.insert(key).inserted { ordered.append((key, show)) }
-    }
-    let pending = ordered.filter { catalog.needsFetch(showKey: $0.key) }
-    for (index, item) in pending.enumerated() {
-      if Task.isCancelled || !onlineMetadataEnabled { break }
-      let changed = await catalog.fetchIfNeeded(
-        showKey: item.key, showName: item.name, persist: false)
-      if changed { publish() }
-      if index + 1 < pending.count {
-        try? await Task.sleep(for: .milliseconds(250))
+    defer { catalog.flush() }
+
+    let trackSeasons = catalog.usesTMDB
+    var seasonsByShow: [String: Set<Int>] = [:]
+    var orderedShows: [(key: String, name: String)] = []
+    var seenShows = Set<String>()
+    for show in shows where seenShows.insert(show.id).inserted {
+      orderedShows.append((show.id, show.name))
+      if trackSeasons {
+        seasonsByShow[show.id] = Set(show.seasons.map(\.number))
       }
     }
-    catalog.flush()
+
+    var orderedMovies: [(title: String, year: Int?)] = []
+    var seenMovies = Set<String>()
+    func enqueueMovie(_ video: Video) {
+      guard let lookup = video.movieLookup else { return }
+      let key = ShowCatalog.movieKey(title: lookup.title, year: lookup.year)
+      if seenMovies.insert(key).inserted {
+        orderedMovies.append(lookup)
+      }
+    }
+    if catalog.usesTMDB {
+      for video in movies { enqueueMovie(video) }
+    }
+
+    if let selected = selectedFolder?.id {
+      for (sourceID, snapshot) in index.snapshots where sourceID != selected {
+        for video in snapshot {
+          if let show = video.show {
+            let key = EpisodeParser.showKey(show)
+            if trackSeasons, let season = video.season {
+              seasonsByShow[key, default: []].insert(season)
+            }
+            if seenShows.insert(key).inserted {
+              orderedShows.append((key, show))
+            }
+          } else if catalog.usesTMDB {
+            enqueueMovie(video)
+          }
+        }
+      }
+    }
+
+    let pendingShows = orderedShows.compactMap {
+      item -> (key: String, name: String, seasons: Set<Int>)? in
+      let seasons = seasonsByShow[item.key] ?? []
+      return catalog.needsFetch(showKey: item.key, seasons: seasons)
+        ? (item.key, item.name, seasons) : nil
+    }
+    await fetchCatalogBatch(pendingShows, pauseMilliseconds: 250) { item in
+      await catalog.fetchIfNeeded(
+        showKey: item.key, showName: item.name, seasons: item.seasons, persist: false)
+    }
+
+    guard catalog.usesTMDB else { return }
+    let pendingMovies = orderedMovies.filter {
+      catalog.needsMovieFetch(title: $0.title, year: $0.year)
+    }
+    await fetchCatalogBatch(pendingMovies, pauseMilliseconds: 150) { item in
+      await catalog.fetchMovieIfNeeded(title: item.title, year: item.year, persist: false)
+    }
+  }
+
+  private func fetchCatalogBatch<T>(
+    _ items: [T], pauseMilliseconds: Int, fetch: (T) async -> Bool
+  ) async {
+    for (index, item) in items.enumerated() {
+      if Task.isCancelled || !onlineMetadataEnabled { break }
+      if await fetch(item) { publish() }
+      if index + 1 < items.count {
+        try? await Task.sleep(for: .milliseconds(pauseMilliseconds))
+      }
+    }
   }
 
   private func startMetadataEnrichment() {

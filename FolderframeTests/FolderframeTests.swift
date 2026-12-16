@@ -377,7 +377,7 @@ final class ShowCatalogTests: XCTestCase {
       )
     }
 
-    let catalog = ShowCatalog(url: cacheURL, transport: transport)
+    let catalog = ShowCatalog(url: cacheURL, tmdbToken: nil, transport: transport)
     // First call hits HTTP 500 and must not cache a negative result.
     let firstChanged = await catalog.fetchIfNeeded(
       showKey: "brooklyn nine nine", showName: "Brooklyn Nine Nine")
@@ -398,7 +398,7 @@ final class ShowCatalogTests: XCTestCase {
     XCTAssertEqual(lock.withLock { requests }, afterHit)
 
     // Reloading from disk keeps the cached show without network calls.
-    let reloaded = ShowCatalog(url: cacheURL, transport: transport)
+    let reloaded = ShowCatalog(url: cacheURL, tmdbToken: nil, transport: transport)
     XCTAssertEqual(
       reloaded.episode(forShowKey: "brooklyn nine nine", code: "S02E12")?.title, "Beach House")
 
@@ -407,6 +407,121 @@ final class ShowCatalogTests: XCTestCase {
     let afterMiss = lock.withLock { requests }
     _ = await catalog.fetchIfNeeded(showKey: "night signal", showName: "Night Signal")
     XCTAssertEqual(lock.withLock { requests }, afterMiss)
+  }
+
+  func testTMDBMatchingCoversLocalizedNamesMoviesAndRejectsNoise() {
+    let b99 = ShowCatalog.TMDBTVShow(
+      id: 48891, name: "Бруклин 9-9", originalName: "Brooklyn Nine-Nine",
+      firstAirDate: "2013-09-17", originCountry: ["US"], popularity: 78.6)
+    XCTAssertEqual(
+      ShowCatalog.pickTMDBShow(from: [b99], query: ShowCatalog.parseQuery("Brooklyn Nine Nine"))?
+        .id, 48891)
+
+    let officeUS = ShowCatalog.TMDBTVShow(
+      id: 2316, name: "Офис", originalName: "The Office",
+      firstAirDate: "2005-03-24", originCountry: ["US"], popularity: 165.7)
+    let officeUK = ShowCatalog.TMDBTVShow(
+      id: 2996, name: "Офис", originalName: "The Office",
+      firstAirDate: "2001-07-09", originCountry: ["GB"], popularity: 16.7)
+    XCTAssertEqual(
+      ShowCatalog.pickTMDBShow(
+        from: [officeUS, officeUK], query: ShowCatalog.parseQuery("The Office (2001)"))?.id, 2996)
+    XCTAssertEqual(
+      ShowCatalog.pickTMDBShow(
+        from: [officeUS, officeUK], query: ShowCatalog.parseQuery("The Office UK"))?.id, 2996)
+
+    let noise = ShowCatalog.TMDBTVShow(
+      id: 99, name: "Unrelated Signal", originalName: "Unrelated Signal",
+      firstAirDate: "2020-01-01", originCountry: ["US"], popularity: 2.0)
+    XCTAssertNil(
+      ShowCatalog.pickTMDBShow(from: [noise], query: ShowCatalog.parseQuery("Night Signal")))
+
+    let bladeRunner = ShowCatalog.TMDBMovie(
+      id: 335984, title: "Бегущий по лезвию 2049", originalTitle: "Blade Runner 2049",
+      releaseDate: "2017-10-04", backdropPath: "/br2049.jpg", popularity: 38.1)
+    XCTAssertEqual(
+      ShowCatalog.pickTMDBMovie(from: [bladeRunner], title: "Blade Runner 2049", year: 2017)?.id,
+      335984)
+    XCTAssertNil(
+      ShowCatalog.pickTMDBMovie(from: [bladeRunner], title: "Blade Runner 2049", year: 1982))
+  }
+
+  func testTMDBFetchLocalizesSeasonsCachesIncrementallyAndHandlesMovies() async {
+    let lock = NSLock()
+    var paths: [String] = []
+    let transport: ShowCatalog.Transport = { request in
+      let url = request.url!
+      XCTAssertEqual(request.value(forHTTPHeaderField: "Authorization"), "Bearer test-token")
+      lock.withLock { paths.append(url.path) }
+      let lang =
+        URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?
+        .first(where: { $0.name == "language" })?.value ?? "en-US"
+      let json: String
+      switch url.path {
+      case "/3/search/tv":
+        json =
+          #"{"results":[{"id":48891,"name":"Бруклин 9-9","original_name":"Brooklyn Nine-Nine","first_air_date":"2013-09-17","origin_country":["US"],"popularity":78.6}]}"#
+      case "/3/tv/48891/season/2":
+        let title = lang == "ru-RU" ? "Дом на пляже" : "Beach House"
+        json =
+          #"{"episodes":[{"season_number":2,"episode_number":12,"name":"\#(title)","still_path":"/s02e12.jpg"}]}"#
+      case "/3/tv/48891/season/3":
+        json =
+          #"{"episodes":[{"season_number":3,"episode_number":1,"name":"Новый капитан","still_path":"/s03e01.jpg"}]}"#
+      case "/3/search/movie":
+        json =
+          #"{"results":[{"id":335984,"title":"Бегущий по лезвию 2049","original_title":"Blade Runner 2049","release_date":"2017-10-04","backdrop_path":"/br.jpg","popularity":38.1}]}"#
+      default:
+        json = #"{"results":[]}"#
+      }
+      return (
+        Data(json.utf8),
+        HTTPURLResponse(url: url, statusCode: 200, httpVersion: nil, headerFields: nil)!
+      )
+    }
+
+    let ruCatalog = ShowCatalog(
+      url: cacheURL, tmdbToken: "test-token", language: "ru-RU", transport: transport)
+    XCTAssertTrue(ruCatalog.usesTMDB)
+    let fetched = await ruCatalog.fetchIfNeeded(
+      showKey: "brooklyn nine nine", showName: "Brooklyn Nine Nine", seasons: [2])
+    XCTAssertTrue(fetched)
+    XCTAssertEqual(
+      ruCatalog.episode(forShowKey: "brooklyn nine nine", code: "S02E12"),
+      CatalogEpisode(
+        title: "Дом на пляже", stillURL: "https://image.tmdb.org/t/p/w300/s02e12.jpg"))
+
+    // Adding season 3 fetches only season 3 while preserving season 2.
+    XCTAssertTrue(ruCatalog.needsFetch(showKey: "brooklyn nine nine", seasons: [2, 3]))
+    let addedSeason = await ruCatalog.fetchIfNeeded(
+      showKey: "brooklyn nine nine", showName: "Brooklyn Nine Nine", seasons: [2, 3])
+    XCTAssertTrue(addedSeason)
+    XCTAssertEqual(
+      ruCatalog.episode(forShowKey: "brooklyn nine nine", code: "S02E12")?.title, "Дом на пляже")
+    XCTAssertEqual(
+      ruCatalog.episode(forShowKey: "brooklyn nine nine", code: "S03E01")?.title, "Новый капитан")
+    XCTAssertEqual(
+      lock.withLock { paths.filter { $0 == "/3/tv/48891/season/2" }.count }, 1,
+      "season 2 should not be re-fetched")
+    XCTAssertEqual(
+      lock.withLock { paths.filter { $0 == "/3/search/tv" }.count }, 1,
+      "cached TMDB show ID should be reused for additional seasons")
+
+    // Changing device language invalidates the cached language and refreshes titles.
+    let enCatalog = ShowCatalog(
+      url: cacheURL, tmdbToken: "test-token", language: "en-US", transport: transport)
+    XCTAssertTrue(enCatalog.needsFetch(showKey: "brooklyn nine nine", seasons: [2]))
+    _ = await enCatalog.fetchIfNeeded(
+      showKey: "brooklyn nine nine", showName: "Brooklyn Nine Nine", seasons: [2])
+    XCTAssertEqual(
+      enCatalog.episode(forShowKey: "brooklyn nine nine", code: "S02E12")?.title, "Beach House")
+
+    // Movie lookup supplies release year and 16:9 backdrop.
+    let movieFetched = await ruCatalog.fetchMovieIfNeeded(title: "Blade Runner 2049", year: nil)
+    XCTAssertTrue(movieFetched)
+    XCTAssertEqual(
+      ruCatalog.movie(title: "Blade Runner 2049", year: nil),
+      CatalogMovie(year: 2017, backdropURL: "https://image.tmdb.org/t/p/w300/br.jpg"))
   }
 }
 
@@ -547,7 +662,7 @@ final class ShowCatalogTests: XCTestCase {
       let catalogURL = root.appendingPathComponent("catalog.json")
       let stillURL = "https://static.tvmaze.com/s02e12.jpg"
       let catalog = ShowCatalog(
-        url: catalogURL,
+        url: catalogURL, tmdbToken: nil,
         transport: { request in
           let url = request.url!
           let json =
@@ -590,6 +705,57 @@ final class ShowCatalogTests: XCTestCase {
       library.onlineMetadataEnabled = true
       let restored = try XCTUnwrap(library.shows.first?.episodes.first)
       XCTAssertEqual(restored.displayTitle, "Beach House")
+    }
+
+    func testTMDBLibrarySuppliesLocalizedEpisodeAndMovieBackdrop() async throws {
+      let mediaRoot = root.appendingPathComponent("TMDBLibrary", isDirectory: true)
+      let showDir = mediaRoot.appendingPathComponent(
+        "Brooklyn Nine Nine/Season 2", isDirectory: true)
+      try FileManager.default.createDirectory(at: showDir, withIntermediateDirectories: true)
+      try Data("placeholder".utf8).write(
+        to: showDir.appendingPathComponent("Brooklyn.Nine.Nine.S02E12.mkv"))
+      try Data("placeholder".utf8).write(
+        to: mediaRoot.appendingPathComponent("Inception.mkv"))
+
+      let catalog = ShowCatalog(
+        url: root.appendingPathComponent("tmdb-catalog.json"),
+        tmdbToken: "test-token",
+        language: "ru-RU",
+        transport: { request in
+          let url = request.url!
+          let json: String
+          switch url.path {
+          case "/3/search/tv":
+            json =
+              #"{"results":[{"id":48891,"name":"Бруклин 9-9","original_name":"Brooklyn Nine-Nine","first_air_date":"2013-09-17","origin_country":["US"],"popularity":78.6}]}"#
+          case "/3/tv/48891/season/2":
+            json =
+              #"{"episodes":[{"season_number":2,"episode_number":12,"name":"Дом на пляже","still_path":"/s02e12.jpg"}]}"#
+          case "/3/search/movie":
+            json =
+              #"{"results":[{"id":27205,"title":"Начало","original_title":"Inception","release_date":"2010-07-16","backdrop_path":"/inception.jpg","popularity":84.2}]}"#
+          default:
+            json = #"{"results":[]}"#
+          }
+          return (
+            Data(json.utf8),
+            HTTPURLResponse(url: url, statusCode: 200, httpVersion: nil, headerFields: nil)!
+          )
+        })
+
+      let library = VideoLibrary(defaults: defaults, catalog: catalog)
+      XCTAssertTrue(library.usesTMDB)
+      try library.addSources([mediaRoot])
+      await library.refresh()
+      await library.waitForCatalog()
+
+      let episode = try XCTUnwrap(library.shows.first?.episodes.first)
+      XCTAssertEqual(episode.displayTitle, "Дом на пляже")
+      XCTAssertEqual(episode.catalogStillURL, "https://image.tmdb.org/t/p/w300/s02e12.jpg")
+
+      let movie = try XCTUnwrap(library.movies.first)
+      XCTAssertEqual(movie.year, 2010)
+      XCTAssertEqual(movie.catalogStillURL, "https://image.tmdb.org/t/p/w300/inception.jpg")
     }
 
     /// Writes an H.264 MP4/M4V with optional black intro frames and container title metadata.

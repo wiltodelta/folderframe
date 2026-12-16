@@ -60,7 +60,8 @@ AUTH=(-allowProvisioningUpdates -authenticationKeyPath "$KEY_PATH"
   -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
 echo "Archiving Folderframe $VERSION ($BUILD) from $HEAD"
 xcodebuild archive -project Folderframe.xcodeproj -scheme Folderframe -configuration Release \
-  -destination 'generic/platform=iOS' -archivePath "$WORK/Folderframe.xcarchive" "${AUTH[@]}" -quiet
+  -destination 'generic/platform=iOS' -archivePath "$WORK/Folderframe.xcarchive" \
+  TMDB_READ_TOKEN="${TMDB_READ_TOKEN:-}" "${AUTH[@]}" -quiet
 
 APP="$WORK/Folderframe.xcarchive/Products/Applications/Folderframe.app"
 [[ -f "$APP/PrivacyInfo.xcprivacy" ]] || { echo "Archive lacks PrivacyInfo.xcprivacy" >&2; exit 1; }

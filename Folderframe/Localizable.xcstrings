@@ -9795,6 +9795,310 @@
         }
       }
     },
+    "Looks up titles and preview images on TMDB by show or movie name.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يبحث عن العناوين وصور المعاينة على TMDB حسب اسم المسلسل أو الفيلم."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Търси заглавия и изображения за предварителен преглед в TMDB по име на сериала или филма."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "শো বা সিনেমার নাম অনুযায়ী TMDB-তে শিরোনাম ও প্রিভিউ ছবি খোঁজে।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cerca títols i imatges de previsualització a TMDB pel nom de la sèrie o pel·lícula."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vyhledává názvy a náhledové obrázky na TMDB podle názvu seriálu nebo filmu."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slår titler og forhåndsvisningsbilleder op på TMDB ud fra seriens eller filmens navn."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sucht Titel und Vorschaubilder anhand des Serien- oder Filmnamens auf TMDB."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Αναζητά τίτλους και εικόνες προεπισκόπησης στο TMDB βάσει ονόματος σειράς ή ταινίας."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Busca títulos e imágenes de vista previa en TMDB por el nombre de la serie o película."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Busca títulos e imágenes de vista previa en TMDB por el nombre de la serie o película."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hakee nimet ja esikatselukuvat TMDB:stä sarjan tai elokuvan nimen perusteella."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recherche les titres et aperçus sur TMDB à partir du nom de la série ou du film."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recherche les titres et aperçus sur TMDB selon le nom de la série ou du film."
+          }
+        },
+        "gu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "શો અથવા ફિલ્મના નામ દ્વારા TMDB પર શીર્ષકો અને પ્રીવ્યૂ ચિત્રો શોધે છે."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "מחפש שמות ותמונות תצוגה מקדימה ב-TMDB לפי שם הסדרה או הסרט."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "शो या फ़िल्म के नाम के आधार पर TMDB पर शीर्षक और प्रीव्यू इमेज खोजता है।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traži naslove i slike pretpregleda na TMDB-u prema nazivu serije ili filma."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Megkeresi a címeket és előnézeti képeket a TMDB-n a sorozat vagy film neve alapján."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mencari judul dan gambar pratinjau di TMDB berdasarkan nama acara atau film."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cerca titoli e anteprime su TMDB in base al nome della serie o del film."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "番組名や映画名をもとにTMDBからタイトルとプレビュー画像を取得します。"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сериал немесе фильм атауы бойынша TMDB-ден атаулар мен алдын ала қарау суреттерін іздейді."
+          }
+        },
+        "kn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಶೋ ಅಥವಾ ಚಲನಚಿತ್ರದ ಹೆಸರಿನ ಆಧಾರದ ಮೇಲೆ TMDB ನಲ್ಲಿ ಶೀರ್ಷಿಕೆಗಳು ಮತ್ತು ಪೂರ್ವವೀಕ್ಷಣೆ ಚಿತ್ರಗಳನ್ನು ಹುಡುಕುತ್ತದೆ."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "프로그램이나 영화 이름으로 TMDB에서 제목과 미리보기 이미지를 찾습니다."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pagal serialo ar filmo pavadinimą TMDB ieško pavadinimų ir peržiūros vaizdų."
+          }
+        },
+        "ml": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ഷോയുടെയോ സിനിമയുടെയോ പേര് ഉപയോഗിച്ച് TMDB-ൽ പേരുകളും പ്രിവ്യൂ ചിത്രങ്ങളും തിരയുന്നു."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "मालिका किंवा चित्रपटाच्या नावानुसार TMDB वर नावे आणि पूर्वावलोकन प्रतिमा शोधते."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mencari tajuk dan imej pratonton di TMDB mengikut nama rancangan atau filem."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slår opp titler og forhåndsvisningsbilder på TMDB etter serie- eller filmnavn."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zoekt titels en voorvertoningen op TMDB op basis van de serie- of filmnaam."
+          }
+        },
+        "or": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ଶୋ' କିମ୍ବା ଚଳଚ୍ଚିତ୍ରର ନାମ ଅନୁଯାୟୀ TMDB ରେ ଶୀર્ષକ ଏବଂ ପ୍ରିଭ୍ୟୁ ଛବି ଖୋଜେ।"
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ਸ਼ੋਅ ਜਾਂ ਫ਼ਿਲਮ ਦੇ ਨਾਮ ਅਨੁਸਾਰ TMDB 'ਤੇ ਸਿਰਲੇਖ ਅਤੇ ਪ੍ਰੀਵਿਊ ਤਸਵੀਰਾਂ ਲੱਭਦਾ ਹੈ।"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wyszukuje tytuły i podglądy w TMDB na podstawie nazwy serialu lub filmu."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Busca títulos e imagens de pré-visualização no TMDB pelo nome da série ou do filme."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Procura títulos e imagens de pré-visualização no TMDB pelo nome da série ou do filme."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Caută titluri și imagini de previzualizare pe TMDB după numele serialului sau al filmului."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ищет названия и кадры превью на TMDB по названию сериала или фильма."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vyhľadáva názvy a náhľadové obrázky na TMDB podľa názvu seriálu alebo filmu."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Poišče naslove in predogledne slike na TMDB glede na ime serije ali filma."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hämtar titlar och förhandsvisningsbilder från TMDB utifrån seriens eller filmens namn."
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "தொடர் அல்லது திரைப்படத்தின் பெயரைக் கொண்டு TMDB-இல் தலைப்புகள் மற்றும் முன்னோட்டப் படங்களைத் தேடும்."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "షో లేదా సినిమా పేరు ఆధారంగా TMDBలో శీర్షికలు మరియు ప్రివ్యూ చిత్రాలను వెతుకుతుంది."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ค้นหาชื่อเรื่องและภาพตัวอย่างบน TMDB ตามชื่อรายการหรือภาพยนตร์"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dizi veya film adına göre TMDB'de başlıkları ve önizleme görsellerini arar."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Шукає назви й кадри прев'ю на TMDB за назвою серіалу або фільму."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شو یا فلم کے نام کے ذریعے TMDB پر عنوانات اور پیش نظارہ تصاویر تلاش کرتا ہے۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tìm kiếm tiêu đề và ảnh xem trước trên TMDB theo tên chương trình hoặc phim."
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "根據節目或電影名稱在 TMDB 尋找標題與預覽圖片。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "根据剧集或电影名称在 TMDB 上查找标题和预览图。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "根據節目或電影名稱在 TMDB 上尋找標題與預覽圖。"
+          }
+        }
+      }
+    },
     "Mark Unwatched": {
       "localizations": {
         "ar": {
@@ -17699,6 +18003,9 @@
         }
       }
     },
+    "TMDB": {
+      "shouldTranslate": false
+    },
     "TVmaze": {
       "shouldTranslate": false
     },
@@ -18306,6 +18613,310 @@
           "stringUnit": {
             "state": "translated",
             "value": "無法下載影片。請檢查網路連線，然後再試一次。"
+          }
+        }
+      }
+    },
+    "This product uses the TMDB API but is not endorsed or certified by TMDB.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يستخدم هذا المنتج واجهة TMDB API ولكنه غير معتمد أو مصدّق عليه من قبل TMDB."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Този продукт използва TMDB API, но не е одобрен или сертифициран от TMDB."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এই পণ্যটি TMDB API ব্যবহার করে, তবে এটি TMDB দ্বারা অনুমোদিত বা প্রত্যয়িত নয়।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aquest producte utilitza l'API de TMDB però no està avalat ni certificat per TMDB."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tento produkt používá TMDB API, ale není schválen ani certifikován společností TMDB."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dette produkt bruger TMDB API, men er ikke godkendt eller certificeret af TMDB."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieses Produkt verwendet die TMDB API, wird jedoch von TMDB weder unterstützt noch zertifiziert."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Αυτό το προϊόν χρησιμοποιεί το TMDB API, αλλά δεν εγκρίνεται ούτε πιστοποιείται από το TMDB."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este producto utiliza la API de TMDB, pero no está respaldado ni certificado por TMDB."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este producto utiliza la API de TMDB, pero no está respaldado ni certificado por TMDB."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tämä tuote käyttää TMDB APIa, mutta TMDB ei suosittele tai sertifioi sitä."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce produit utilise l'API TMDB mais n'est ni approuvé ni certifié par TMDB."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce produit utilise l'API TMDB, mais n'est ni approuvé ni certifié par TMDB."
+          }
+        },
+        "gu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "આ ઉત્પાદન TMDB API નો ઉપયોગ કરે છે પરંતુ TMDB દ્વારા સમર્થિત કે પ્રમાણિત નથી."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "מוצר זה משתמש ב-TMDB API אך אינו מאושר או מוסמך על ידי TMDB."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह उत्पाद TMDB API का उपयोग करता है लेकिन TMDB द्वारा समर्थित या प्रमाणित नहीं है।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ovaj proizvod koristi TMDB API, ali ga TMDB ne podržava niti certificira."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ez a termék a TMDB API-t használja, de a TMDB nem támogatja és nem tanúsítja."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Produk ini menggunakan API TMDB tetapi tidak didukung atau disertifikasi oleh TMDB."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo prodotto utilizza l'API TMDB ma non è approvato né certificato da TMDB."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この製品はTMDB APIを使用していますが、TMDBによる承認や認定を受けたものではありません。"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бұл өнім TMDB API пайдаланады, бірақ TMDB тарапынан мақұлданбаған немесе сертификатталмаған."
+          }
+        },
+        "kn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಈ ಉತ್ಪನ್ನವು TMDB API ಅನ್ನು ಬಳಸುತ್ತದೆ ಆದರೆ TMDB ನಿಂದ ಅನುಮೋದಿಸಲ್ಪಟ್ಟಿಲ್ಲ ಅಥವಾ ಪ್ರಮಾಣೀಕರಿಸಲ್ಪಟ್ಟಿಲ್ಲ."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 제품은 TMDB API를 사용하지만 TMDB의 보증이나 인증을 받지 않았습니다."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Šis produktas naudoja TMDB API, bet nėra patvirtintas ar sertifikuotas TMDB."
+          }
+        },
+        "ml": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ഈ ഉൽപ്പന്നം TMDB API ഉപയോഗിക്കുന്നു, പക്ഷേ TMDB ഇതിനെ അംഗീകരിക്കുകയോ സാക്ഷ്യപ്പെടുത്തുകയോ ചെയ്തിട്ടില്ല."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "हे उत्पादन TMDB API वापरते परंतु TMDB द्वारे समर्थित किंवा प्रमाणित नाही."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Produk ini menggunakan API TMDB tetapi tidak disokong atau diperakui oleh TMDB."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dette produktet bruker TMDB API, men er ikke godkjent eller sertifisert av TMDB."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dit product gebruikt de TMDB API, maar wordt niet onderschreven of gecertificeerd door TMDB."
+          }
+        },
+        "or": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ଏହି ଉତ୍ପାଦ TMDB API ବ୍ୟବହାର କରେ କିନ୍ତୁ TMDB ଦ୍ୱାରା ସମର୍ଥିତ କିମ୍ବା ପ୍ରମାଣିତ ନୁହେଁ।"
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ਇਹ ਉਤਪਾਦ TMDB API ਦੀ ਵਰਤੋਂ ਕਰਦਾ ਹੈ ਪਰ TMDB ਵੱਲੋਂ ਸਮਰਥਿਤ ਜਾਂ ਪ੍ਰਮਾਣਿਤ ਨਹੀਂ ਹੈ।"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ten produkt korzysta z API TMDB, ale nie jest wspierany ani certyfikowany przez TMDB."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este produto usa a API do TMDB, mas não é endossado nem certificado pelo TMDB."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este produto utiliza a API do TMDB, mas não é endossado nem certificado pelo TMDB."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acest produs folosește API-ul TMDB, dar nu este susținut sau certificat de TMDB."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Этот продукт использует TMDB API, но не одобрен и не сертифицирован TMDB."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tento produkt používa TMDB API, ale nie je podporovaný ani certifikovaný spoločnosťou TMDB."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ta izdelek uporablja API TMDB, vendar ga TMDB ne podpira in ne certificira."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Denna produkt använder TMDB API men är varken godkänd eller certifierad av TMDB."
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "இந்தத் தயாரிப்பு TMDB API-ஐப் பயன்படுத்துகிறது, ஆனால் TMDB-ஆல் அங்கீகரிக்கப்படவில்லை அல்லது சான்றளிக்கப்படவில்லை."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ఈ ఉత్పత్తి TMDB APIని ఉపయోగిస్తుంది కానీ TMDB ద్వారా ఆమోదించబడలేదు లేదా ధృవీకరించబడలేదు."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ผลิตภัณฑ์นี้ใช้ TMDB API แต่ไม่ได้รับการรับรองหรือสนับสนุนจาก TMDB"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu ürün TMDB API'sini kullanır ancak TMDB tarafından onaylanmamış veya sertifikalandırılmamıştır."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Цей продукт використовує TMDB API, але не схвалений і не сертифікований TMDB."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "یہ پروڈکٹ TMDB API استعمال کرتی ہے لیکن TMDB کی جانب سے توثیق یا تصدیق شدہ نہیں ہے۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sản phẩm này sử dụng TMDB API nhưng không được TMDB chứng thực hay cấp phép."
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本產品使用 TMDB API，但未獲 TMDB 認可或認證。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本产品使用 TMDB API，但未获 TMDB 认可或认证。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本產品使用 TMDB API，但未獲 TMDB 認可或認證。"
           }
         }
       }

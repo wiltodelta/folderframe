@@ -52,6 +52,7 @@ extension View {
 enum AppLinks {
   static let privacy = URL(string: "https://wiltodelta.com/projects/folderframe/privacy/")!
   static let support = URL(string: "https://wiltodelta.com/projects/folderframe/support/")!
+  static let tmdb = URL(string: "https://www.themoviedb.org")!
   static let tvmaze = URL(string: "https://www.tvmaze.com")!
 }
 
@@ -480,12 +481,29 @@ struct FoldersView: View {
         Section {
           Toggle("Episode details", isOn: $library.onlineMetadataEnabled)
         } footer: {
-          Text("Looks up episode titles and preview images on TVmaze by show name.")
+          if library.usesTMDB {
+            Text("Looks up titles and preview images on TMDB by show or movie name.")
+          } else {
+            Text("Looks up episode titles and preview images on TVmaze by show name.")
+          }
         }
         Section {
-          Link("TVmaze", destination: AppLinks.tvmaze)
+          if library.usesTMDB {
+            Link(destination: AppLinks.tmdb) {
+              HStack(spacing: 8) {
+                TMDBBadge()
+                Text("TMDB")
+              }
+            }
+          } else {
+            Link("TVmaze", destination: AppLinks.tvmaze)
+          }
           Link("Privacy Policy", destination: AppLinks.privacy)
           Link("Support", destination: AppLinks.support)
+        } footer: {
+          if library.usesTMDB {
+            Text("This product uses the TMDB API but is not endorsed or certified by TMDB.")
+          }
         }
       }
       // A sheet does not inherit the library's tint; the toolbar's Close keeps the system color.
@@ -519,6 +537,22 @@ struct FoldersView: View {
         Text("Disconnecting removes a folder from Folderframe only. Its files stay in Files.")
       }
     }
+  }
+}
+
+/// Compact TMDB blue-teal pill mark used beside the attribution link in Folders.
+private struct TMDBBadge: View {
+  var body: some View {
+    Capsule()
+      .fill(
+        LinearGradient(
+          colors: [
+            Color(red: 0.56, green: 0.81, blue: 0.63), Color(red: 0.00, green: 0.71, blue: 0.89),
+          ],
+          startPoint: .leading, endPoint: .trailing)
+      )
+      .frame(width: 24, height: 10)
+      .accessibilityHidden(true)
   }
 }
 
