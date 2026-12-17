@@ -6,10 +6,10 @@ enum Palette {
     uiColor: UIColor { traits in
       traits.userInterfaceStyle == .dark
         ? UIColor(red: 1, green: 0.55, blue: 0.47, alpha: 1)
-        : UIColor(red: 0.80, green: 0.25, blue: 0.18, alpha: 1)
+        : UIColor(red: 0.76, green: 0.22, blue: 0.15, alpha: 1)
     })
   /// Filled buttons keep the deeper red in both appearances so their white label stays legible.
-  static let button = Color(red: 0.80, green: 0.25, blue: 0.18)
+  static let button = Color(red: 0.76, green: 0.22, blue: 0.15)
   static let background = Color(uiColor: .systemGroupedBackground)
   static let secondaryText = Color(uiColor: .label).opacity(0.72)
 }
@@ -46,6 +46,27 @@ extension View {
     font(.headline).frameGlassButton(prominent: true).buttonBorderShape(.capsule)
       .controlSize(.large)
   }
+
+  /// Leading cancellation action shared by single-view sheets.
+  func frameSheetCloseToolbar() -> some View {
+    modifier(SheetCloseToolbar())
+  }
+}
+
+private struct SheetCloseToolbar: ViewModifier {
+  @Environment(\.dismiss) private var dismiss
+
+  func body(content: Content) -> some View {
+    content.toolbar {
+      ToolbarItem(placement: .cancellationAction) {
+        if #available(iOS 26, *) {
+          Button(role: .close) { dismiss() }
+        } else {
+          Button("Done") { dismiss() }
+        }
+      }
+    }
+  }
 }
 
 /// Served by the personal website, as App Review Guideline 5.1.1 requires.
@@ -69,16 +90,26 @@ struct LibraryView: View {
   let player: VideoPlayer
   @State private var importing = false
   @State private var showingFolders = false
+  @State private var inspectedMovie: Video?
   @State private var search = ""
 
   private var query: String { search.trimmingCharacters(in: .whitespaces) }
-  private var shows: [Show] {
-    query.isEmpty
-      ? library.shows : library.shows.filter { $0.name.localizedStandardContains(query) }
+
+  private func filteredShows(for query: String) -> [Show] {
+    guard !query.isEmpty else { return library.shows }
+    return library.shows.filter {
+      $0.displayName.localizedStandardContains(query)
+        || ($0.displayName != $0.name && $0.name.localizedStandardContains(query))
+    }
   }
-  private var movies: [Video] {
-    query.isEmpty
-      ? library.movies : library.movies.filter { $0.displayTitle.localizedStandardContains(query) }
+
+  private func filteredMovies(for query: String) -> [Video] {
+    guard !query.isEmpty else { return library.movies }
+    return library.movies.filter {
+      $0.displayTitle.localizedStandardContains(query)
+        || (!$0.parsed.title.isEmpty && $0.displayTitle != $0.parsed.title
+          && $0.parsed.title.localizedStandardContains(query))
+    }
   }
 
   var body: some View {
@@ -123,6 +154,12 @@ struct LibraryView: View {
     }
     .sheet(isPresented: $showingFolders) {
       FoldersView(library: library)
+    }
+    .sheet(item: $inspectedMovie) { movie in
+      MovieDetailsSheet(video: movie, progress: progress) {
+        inspectedMovie = nil
+        player.play(movie, library: library, progress: progress)
+      }
     }
     .alert(
       "Something went wrong",
@@ -193,7 +230,10 @@ struct LibraryView: View {
   }
 
   private var list: some View {
-    List {
+    let query = self.query
+    let shows = filteredShows(for: query)
+    let movies = filteredMovies(for: query)
+    return List {
       if !library.folders.isEmpty {
         // A List stretches a lone control across its width, where VoiceOver's tap misses the
         // capsule; the count beside it, as in Foldertone, keeps the capsule its own size.
@@ -238,13 +278,31 @@ struct LibraryView: View {
       if !movies.isEmpty {
         Section("Movies") {
           ForEach(movies) { video in
-            Button {
-              player.play(video, library: library, progress: progress)
-            } label: {
-              VideoRow(video: video, progress: progress, showContext: false)
+            HStack(spacing: 4) {
+              Button {
+                player.play(video, library: library, progress: progress)
+              } label: {
+                VideoRow(video: video, progress: progress, showContext: false)
+              }
+              .buttonStyle(.plain)
+              if video.catalogMovie != nil {
+                Button {
+                  inspectedMovie = video
+                } label: {
+                  Image(systemName: "info.circle")
+                    .font(.title3)
+                    .frame(width: 44, height: 44)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.borderless)
+                .foregroundStyle(.secondary)
+                .accessibilityLabel("Details")
+              }
             }
-            .buttonStyle(.plain)
-            .modifier(WatchedActions(video: video, progress: progress))
+            .modifier(
+              WatchedActions(
+                video: video, progress: progress,
+                onDetails: video.catalogMovie != nil ? { inspectedMovie = video } : nil))
           }
         }
       }
@@ -303,22 +361,30 @@ struct ShowRow: View {
   let show: Show
   let progress: WatchProgress
 
-  private var details: String {
-    let episodes = show.episodes
-    let unwatched = episodes.filter { !progress.isWatched($0) }.count
-    if unwatched == 0 { return String(localized: "All watched") }
+  private func details(unwatched: Int, episodeCount: Int) -> String {
+    if unwatched == 0 {
+      return String(localized: "All watched")
+    }
     let size =
       show.seasons.count > 1
       ? String(localized: "\(show.seasons.count) seasons")
-      : String(localized: "\(episodes.count) episodes")
+      : String(localized: "\(episodeCount) episodes")
     return "\(size) · " + String(localized: "\(unwatched) unwatched")
   }
 
   var body: some View {
-    ThumbnailRow(video: progress.nextUp(in: show)) {
+    let episodes = show.episodes
+    let unwatched = episodes.reduce(0) { $0 + (progress.isWatched($1) ? 0 : 1) }
+    let nextUp = progress.nextUp(in: episodes)
+    ThumbnailRow(itemID: show.id, artworkURL: show.artworkURL, video: nextUp) {
       VStack(alignment: .leading, spacing: 2) {
-        Text(show.name).font(.body)
-        Text(details).font(.subheadline).foregroundStyle(.secondary)
+        Text(show.displayName).font(.body)
+        if let year = show.catalog?.year {
+          Text(String(year)).font(.subheadline.monospacedDigit()).foregroundStyle(
+            Palette.secondaryText)
+        }
+        Text(details(unwatched: unwatched, episodeCount: episodes.count))
+          .font(.subheadline).foregroundStyle(Palette.secondaryText)
       }
     }
     .padding(.vertical, 2)
@@ -330,22 +396,34 @@ struct VideoRow: View {
   let progress: WatchProgress
   /// Continue Watching names the show; a show's own screen does not repeat it.
   let showContext: Bool
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
   private var subtitle: String? {
-    if let show = video.show, let code = video.episodeCode {
-      return showContext ? "\(show) · \(code)" : nil
+    if let show = video.displayShow, let code = video.episodeCode {
+      if showContext { return "\(show) · \(code)" }
+      if let minutes = video.catalogEpisode?.runtime {
+        return String(localized: "\(minutes) min")
+      }
+      return nil
     }
     if let year = video.year { return String(year) }
     return nil
   }
 
   var body: some View {
-    ThumbnailRow(video: video) {
+    ThumbnailRow(itemID: video.id, video: video) {
       HStack(spacing: 12) {
         VStack(alignment: .leading, spacing: 4) {
           Text(video.displayTitle).font(.body).multilineTextAlignment(.leading)
           if let subtitle {
-            Text(subtitle).font(.subheadline).foregroundStyle(.secondary)
+            Text(subtitle).font(.subheadline).foregroundStyle(Palette.secondaryText)
+          }
+          if !showContext, let overview = video.catalogOverview {
+            Text(overview)
+              .font(.footnote)
+              .foregroundStyle(Palette.secondaryText)
+              .lineLimit(dynamicTypeSize.isAccessibilitySize ? 3 : 2)
+              .multilineTextAlignment(.leading)
           }
           if let fraction = progress.fraction(for: video) {
             ProgressView(value: fraction)
@@ -356,7 +434,7 @@ struct VideoRow: View {
         Spacer(minLength: 0)
         if progress.isWatched(video) {
           Image(systemName: "checkmark.circle.fill")
-            .foregroundStyle(.secondary)
+            .foregroundStyle(Palette.secondaryText)
             .accessibilityLabel("Watched")
         }
       }
@@ -369,13 +447,21 @@ struct VideoRow: View {
 struct WatchedActions: ViewModifier {
   let video: Video
   let progress: WatchProgress
+  var onDetails: (() -> Void)?
 
   func body(content: Content) -> some View {
     let watched = progress.isWatched(video)
     content
       // Blue, as Mail marks messages read; red would read as deleting.
       .swipeActions(edge: .leading) { toggle(watched).tint(.blue) }
-      .contextMenu { toggle(watched) }
+      .contextMenu {
+        if let onDetails {
+          Button(action: onDetails) {
+            Label("Details", systemImage: "info.circle")
+          }
+        }
+        toggle(watched)
+      }
   }
 
   private func toggle(_ watched: Bool) -> some View {
@@ -397,6 +483,16 @@ struct ShowView: View {
 
   var body: some View {
     List {
+      if let catalog = show.catalog, catalog.hasHeaderContent {
+        // Placed in a section header rather than a row so iOS insetGrouped row corner masks never
+        // clip the bottom-left edge of the overview / More control.
+        Section {
+        } header: {
+          showHeader(catalog)
+            .textCase(nil)
+            .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 8, trailing: 0))
+        }
+      }
       if let nextUp = progress.nextUp(in: show) {
         Section { playButton(nextUp) }
       }
@@ -410,12 +506,26 @@ struct ShowView: View {
         }
       }
     }
-    .navigationTitle(show.name)
+    .navigationTitle(show.displayName)
     .navigationBarTitleDisplayMode(.large)
   }
 
+  private func showHeader(_ catalog: CatalogDetails) -> some View {
+    ArtworkHeader(urlString: catalog.artworkURL, spacing: 10) {
+      VStack(alignment: .leading, spacing: 8) {
+        MetadataStrip(year: catalog.year, rating: catalog.rating)
+        if let overview = catalog.overview {
+          ExpandableOverview(text: overview)
+        }
+      }
+    }
+  }
+
   private func seasonTitle(_ number: Int) -> Text {
-    number == 0 ? Text("Specials") : Text("Season \(number)")
+    if let custom = show.seasonNames[number] {
+      return number == 0 ? Text(custom) : Text("Season \(number) · \(custom)")
+    }
+    return number == 0 ? Text("Specials") : Text("Season \(number)")
   }
 
   private func playButton(_ video: Video) -> some View {
@@ -450,19 +560,213 @@ struct EpisodeRow: View {
   let progress: WatchProgress
 
   var body: some View {
-    HStack(alignment: .firstTextBaseline, spacing: 12) {
+    HStack(alignment: .top, spacing: 12) {
       Text(video.episode.map(String.init) ?? "")
-        .font(.body.monospacedDigit()).foregroundStyle(.secondary)
+        .font(.body.monospacedDigit()).foregroundStyle(Palette.secondaryText)
         .frame(minWidth: 24, alignment: .trailing)
+        .padding(.top, 2)
         .accessibilityHidden(true)
       VideoRow(video: video, progress: progress, showContext: false)
     }
   }
 }
 
+/// Multi-line synopsis that shows a "More"/"Less" toggle only when the text actually truncates.
+private struct ExpandableOverview: View {
+  let text: String
+  @State private var expanded = false
+  @State private var clampedHeight: CGFloat = 0
+  @State private var fullHeight: CGFloat = 0
+
+  private var truncated: Bool { clampedHeight > 0 && fullHeight > clampedHeight + 1 }
+
+  var body: some View {
+    let bodyText = Text(text)
+      .font(.subheadline)
+      .foregroundStyle(Palette.secondaryText)
+      .multilineTextAlignment(.leading)
+
+    Group {
+      if truncated || expanded {
+        Button {
+          expanded.toggle()
+        } label: {
+          VStack(alignment: .leading, spacing: 4) {
+            bodyText
+              .lineLimit(expanded ? nil : 3)
+              .fixedSize(horizontal: false, vertical: true)
+            Text(expanded ? "Less" : "More")
+              .font(.footnote.weight(.semibold))
+              .foregroundStyle(Palette.accent)
+          }
+          .frame(maxWidth: .infinity, alignment: .leading)
+          .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+      } else {
+        bodyText
+          .lineLimit(3)
+          .fixedSize(horizontal: false, vertical: true)
+      }
+    }
+    .background {
+      bodyText
+        .lineLimit(3)
+        .fixedSize(horizontal: false, vertical: true)
+        .hidden()
+        .onGeometryChange(for: CGFloat.self) {
+          $0.size.height
+        } action: { height in
+          clampedHeight = height
+        }
+        .background {
+          bodyText
+            .lineLimit(nil)
+            .fixedSize(horizontal: false, vertical: true)
+            .hidden()
+            .onGeometryChange(for: CGFloat.self) {
+              $0.size.height
+            } action: { height in
+              fullHeight = height
+            }
+        }
+    }
+  }
+}
+
+/// Full TMDB details sheet for a movie, opened from the trailing info button or context menu.
+struct MovieDetailsSheet: View {
+  let video: Video
+  let progress: WatchProgress
+  let onPlay: () -> Void
+
+  private var playTitle: LocalizedStringKey {
+    progress.resumePosition(for: video) == nil ? "Play" : "Resume"
+  }
+
+  var body: some View {
+    NavigationStack {
+      ScrollView {
+        VStack(alignment: .leading, spacing: 16) {
+          ArtworkHeader(urlString: video.catalogStillURL, spacing: 16) {
+            VStack(alignment: .leading, spacing: 14) {
+              VStack(alignment: .leading, spacing: 6) {
+                Text(video.displayTitle)
+                  .font(.title2.weight(.bold))
+                  .fixedSize(horizontal: false, vertical: true)
+                MetadataStrip(year: video.year, rating: video.catalogMovie?.rating)
+              }
+              Button(action: onPlay) {
+                Label(playTitle, systemImage: "play.fill").labelStyle(.titleAndIcon)
+                  .foregroundStyle(.white).frame(maxWidth: .infinity)
+              }
+              .framePrimaryButton()
+            }
+          }
+          if let overview = video.catalogOverview {
+            Text(overview)
+              .font(.body)
+              .foregroundStyle(.primary)
+              .fixedSize(horizontal: false, vertical: true)
+          }
+        }
+        .padding(16)
+        .frame(maxWidth: 680, alignment: .leading)
+        .frame(maxWidth: .infinity)
+      }
+      .background(Palette.background)
+      .tint(Palette.accent)
+      .navigationBarTitleDisplayMode(.inline)
+      .frameSheetCloseToolbar()
+    }
+  }
+}
+
+/// Compact year and TMDB/TVmaze rating strip shared by ShowView and MovieDetailsSheet.
+private struct MetadataStrip: View {
+  let year: Int?
+  let rating: Double?
+
+  private var formattedRating: String? {
+    rating.map { String(format: "%.1f", $0) }
+  }
+
+  var body: some View {
+    if year != nil || formattedRating != nil {
+      HStack(spacing: 6) {
+        if let year {
+          Text(String(year))
+        }
+        if year != nil, formattedRating != nil {
+          Text(verbatim: "·").accessibilityHidden(true)
+        }
+        if let formattedRating {
+          HStack(spacing: 3) {
+            Image(systemName: "star.fill")
+              .font(.caption)
+              .accessibilityHidden(true)
+            Text(formattedRating)
+          }
+          .accessibilityElement(children: .ignore)
+          .accessibilityLabel("Rated \(formattedRating) out of 10")
+        }
+      }
+      .font(.subheadline.monospacedDigit())
+      .foregroundStyle(Palette.secondaryText)
+    }
+  }
+}
+
+/// Responsive artwork + details header: stacks in portrait and sits side-by-side in compact height.
+private struct ArtworkHeader<Content: View>: View {
+  let urlString: String?
+  let spacing: CGFloat
+  @ViewBuilder let content: Content
+  @Environment(\.verticalSizeClass) private var verticalSizeClass
+
+  var body: some View {
+    if verticalSizeClass == .compact, let urlString {
+      HStack(alignment: .top, spacing: 16) {
+        ArtworkBanner(urlString: urlString).frame(width: 240)
+        content.frame(maxWidth: .infinity, alignment: .leading)
+      }
+    } else {
+      VStack(alignment: .leading, spacing: spacing) {
+        if let urlString {
+          ArtworkBanner(urlString: urlString)
+        }
+        content
+      }
+    }
+  }
+}
+
+/// Full-width 16:9 artwork header used in ShowView and MovieDetailsSheet.
+private struct ArtworkBanner: View {
+  let urlString: String
+  @Environment(Thumbnails.self) private var thumbnails
+  @State private var image: UIImage?
+
+  var body: some View {
+    let shape = RoundedRectangle(cornerRadius: 14, style: .continuous)
+    Color(uiColor: .tertiarySystemFill)
+      .aspectRatio(16 / 9, contentMode: .fit)
+      .overlay {
+        if let image {
+          Image(uiImage: image).resizable().scaledToFill()
+        }
+      }
+      .clipShape(shape)
+      .overlay(shape.strokeBorder(.quaternary, lineWidth: 0.5))
+      .accessibilityHidden(true)
+      .task(id: urlString) {
+        image = await thumbnails.image(forURL: urlString)
+      }
+  }
+}
+
 struct FoldersView: View {
   @Bindable var library: VideoLibrary
-  @Environment(\.dismiss) private var dismiss
   @State private var pendingRemoval: VideoSource?
 
   var body: some View {
@@ -495,6 +799,7 @@ struct FoldersView: View {
                 Text("TMDB")
               }
             }
+            .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
           } else {
             Link("TVmaze", destination: AppLinks.tvmaze)
           }
@@ -510,15 +815,7 @@ struct FoldersView: View {
       .tint(Palette.accent)
       .navigationTitle("Folders")
       .navigationBarTitleDisplayMode(.inline)
-      .toolbar {
-        ToolbarItem(placement: .cancellationAction) {
-          if #available(iOS 26, *) {
-            Button(role: .close) { dismiss() }
-          } else {
-            Button("Done") { dismiss() }
-          }
-        }
-      }
+      .frameSheetCloseToolbar()
       .confirmationDialog(
         "Disconnect \(pendingRemoval?.name ?? "")?",
         isPresented: Binding(
@@ -559,6 +856,8 @@ private struct TMDBBadge: View {
 /// A preview beside the row's text, or above it at accessibility sizes, where a side-by-side
 /// preview would squeeze the title into a narrow column.
 struct ThumbnailRow<Content: View>: View {
+  let itemID: String
+  var artworkURL: String?
   let video: Video?
   @ViewBuilder let content: Content
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -569,30 +868,34 @@ struct ThumbnailRow<Content: View>: View {
       ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
       : AnyLayout(HStackLayout(spacing: 12))
     layout {
-      VideoThumbnail(video: video)
+      VideoThumbnail(itemID: itemID, artworkURL: artworkURL, video: video)
       content
     }
   }
 }
 
-/// A 16:9 frame from the video, or a film glyph until VLC has taken one.
+/// A 16:9 frame or show artwork, or a film glyph until an image is available.
 struct VideoThumbnail: View {
-  private struct PreviewKey: Equatable {
-    let id: String
-    let size: Int64
-    let inCloud: Bool?
-    let stillURL: String?
+  private enum PreviewKey: Equatable {
+    case artwork(itemID: String, url: String)
+    case video(itemID: String, id: String?, size: Int64?, inCloud: Bool?, stillURL: String?)
   }
 
+  let itemID: String
+  var artworkURL: String?
   let video: Video?
   @Environment(Thumbnails.self) private var thumbnails
   @State private var image: UIImage?
-  @State private var loadedID: String?
+  @State private var loadedItemID: String?
+  @State private var failedArtworkURL: String?
 
-  private var previewKey: PreviewKey? {
-    video.map {
-      PreviewKey(id: $0.id, size: $0.size, inCloud: $0.inCloud, stillURL: $0.catalogStillURL)
+  private var previewKey: PreviewKey {
+    if let artworkURL, artworkURL != failedArtworkURL {
+      return .artwork(itemID: itemID, url: artworkURL)
     }
+    return .video(
+      itemID: itemID, id: video?.id, size: video?.size, inCloud: video?.inCloud,
+      stillURL: video?.catalogStillURL)
   }
 
   var body: some View {
@@ -609,9 +912,25 @@ struct VideoThumbnail: View {
       .clipShape(shape)
       .accessibilityHidden(true)
       .task(id: previewKey) {
-        if loadedID != video?.id { image = nil }
-        loadedID = video?.id
-        if let video { image = await thumbnails.image(for: video) }
+        if loadedItemID != itemID {
+          image = nil
+          failedArtworkURL = nil
+        }
+        loadedItemID = itemID
+        switch previewKey {
+        case .artwork(_, let url):
+          let loaded = await thumbnails.image(forURL: url)
+          guard !Task.isCancelled else { return }
+          if let loaded {
+            image = loaded
+          } else {
+            failedArtworkURL = url
+          }
+        case .video:
+          let loaded = if let video { await thumbnails.image(for: video) } else { nil as UIImage? }
+          guard !Task.isCancelled else { return }
+          image = loaded
+        }
       }
   }
 }

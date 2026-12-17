@@ -10,9 +10,9 @@ As Foldertone chooses between all music and one folder's playlist, a capsule men
 
 The library has three sections:
 
-- **Continue Watching**: unfinished videos, then the next unwatched episode of each show the person has been watching, most recent first.
-- **Shows**: one row per show with its episode and unwatched counts. A show's screen lists its seasons, with Play or Resume for the first unwatched episode. Season 0 is shown as Specials.
-- **Movies**: every video that is not an episode, with its year when the name has one.
+- **Continue Watching**: unfinished videos, then the next unwatched episode of each show the person has been watching, most recent first, showing each episode's preview.
+- **Shows**: one row per show with its show cover (16:9 TMDB backdrop, poster fallback, or next-up episode preview), localized title, premiere year, and episode/unwatched counts. A show's screen opens with a cover banner, year, rating, and expandable overview when online metadata is available, followed by Play or Resume and its seasons (using custom season names when present; Season 0 is Specials), with episode runtimes and short overviews.
+- **Movies**: every video that is not an episode, with localized title, release year, and short overview when matched on TMDB. Tapping plays immediately; a trailing Details button and context menu open a sheet with the full artwork, rating, and overview.
 
 Swiping a video right, in any section, or touching and holding it, marks it watched or unwatched. A search with no match shows the system's no-results state over the list.
 
@@ -26,13 +26,13 @@ Swiping a video right, in any section, or touching and holding it, marks it watc
 
 Spellings that differ only in case, accents, or punctuation are one show; the most common spelling names it.
 
-After a scan, `MediaMetadata` reads embedded container tags locally through VLC, one downloaded file at a time, without touching iCloud placeholders or the network. Filename parsing still wins; container tags fill in a missing episode title, a missing movie year, or show/season/episode info for a bare filename, while discarding filename-fallback and release-tag noise. When Episode details is enabled, `ShowCatalog` queries TMDB (using the build-time `TMDB_READ_TOKEN` and the device's preferred language) once per recognized show and season, plus exact-match movies for missing release years and 16:9 backdrops, and caches results locally; builds without a TMDB token fall back to keyless TVmaze for shows. Filename and local container titles still take precedence over online titles.
+After a scan, `MediaMetadata` reads embedded container tags locally through VLC, one downloaded file at a time, without touching iCloud placeholders or the network. Filename parsing still wins; container tags fill in a missing episode title, a missing movie year, or show/season/episode info for a bare filename, while discarding filename-fallback and release-tag noise. When Episode details is enabled, `ShowCatalog` queries TMDB (using the build-time `TMDB_READ_TOKEN` and the device's preferred language) once per recognized show and season, plus exact-match movies, caching show covers, localized titles, years, ratings, overviews, custom season names, episode runtimes, and 16:9 stills/backdrops locally; builds without a TMDB token fall back to keyless TVmaze for shows. Search matches both localized and file/folder names. For episodes, filename and local container titles still take precedence over online titles.
 
 ## Playback
 
 MobileVLCKit plays every container and codec VLC supports, including MKV with HEVC, AC-3, DTS, and embedded ASS or PGS subtitles. The player opens full screen and follows the system player: controls fade while playing and stay up when paused or with VoiceOver. It has Close, the subtitle menu, the AirPlay and audio output button, and a More menu with Playback Speed and, when a file has several, its audio tracks; back and forward 10 seconds, play and pause, a thin timeline that thickens while dragged, and Next episode. A tap shows or hides the controls, a double tap on either half skips 10 seconds, and a swipe down closes the player. Track names drop VLC's numbering, and repeated names are numbered. A file VLC cannot read shows Can't play this video and is not marked watched. Picture in Picture is not offered: MobileVLCKit 3 draws into its own view, not an AVPlayerLayer the system could take over. Subtitle files beside a video whose names start with the video's name, or in a `Subs` folder beside it, are offered with its embedded tracks.
 
-At the end of an episode the next one starts; at the end of a movie or a show's last episode the player closes. Video pauses when the app goes to the background. Lock Screen and Control Center show the title and position and accept play, pause, skip, and seeking while the app is in the foreground.
+At the end of an episode the next one starts; at the end of a movie or a show's last episode the player closes. Video pauses when the app goes to the background. Lock Screen and Control Center show the title, artwork, and position and accept play, pause, skip, and seeking while the app is in the foreground.
 
 ## Watch progress
 

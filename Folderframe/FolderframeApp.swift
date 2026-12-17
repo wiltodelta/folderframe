@@ -4,15 +4,17 @@ import SwiftUI
 struct FolderframeApp: App {
   @State private var library: VideoLibrary
   @State private var progress: WatchProgress
-  @State private var player = VideoPlayer()
+  @State private var player: VideoPlayer
   @State private var thumbnails: Thumbnails
   @Environment(\.scenePhase) private var scenePhase
 
   init() {
     Storage.resetIfIsolated()
     let library = VideoLibrary(defaults: Storage.defaults)
+    let thumbnails = Thumbnails(library: library)
     _library = State(initialValue: library)
-    _thumbnails = State(initialValue: Thumbnails(library: library))
+    _thumbnails = State(initialValue: thumbnails)
+    _player = State(initialValue: VideoPlayer(thumbnails: thumbnails))
     _progress = State(initialValue: WatchProgress())
   }
 

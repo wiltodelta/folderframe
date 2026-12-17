@@ -36,20 +36,12 @@ final class Thumbnails: Observable {
     memory.countLimit = 200
   }
 
-  /// The cached preview, a downloaded episode still from TVmaze when available, or a new VLC
-  /// frame once earlier requests finish. Cancelling drops a queued VLC request.
+  /// Resolves the video's remote still/backdrop, then a cached or newly probed local VLC frame.
+  /// Cancelling drops a queued VLC request.
   func image(for video: Video) async -> UIImage? {
-    if let stillURL = video.catalogStillURL, let image = await stillImage(for: stillURL) {
-      return image
-    }
+    if let cached = await cachedImage(for: video) { return cached }
     let url = Storage.thumbnail(for: video)
-    let key = url.path as NSString
     if unreadable.contains(url) { return nil }
-    if let image = memory.object(forKey: key) { return image }
-    if let image = await Self.load(url) {
-      memory.setObject(image, forKey: key)
-      return image
-    }
     let previous = last
     let request = Task { () -> UIImage? in
       _ = await previous?.value
@@ -62,6 +54,23 @@ final class Thumbnails: Observable {
     } onCancel: {
       request.cancel()
     }
+  }
+
+  /// Non-probing artwork lookup for Now Playing: uses remote artwork or an already-cached local
+  /// preview without spawning a competing VLC frame probe while playback is opening the file.
+  func cachedImage(for video: Video) async -> UIImage? {
+    if let stillURL = video.catalogStillURL, let image = await image(forURL: stillURL) {
+      return image
+    }
+    let url = Storage.thumbnail(for: video)
+    if unreadable.contains(url) { return nil }
+    let key = url.path as NSString
+    if let image = memory.object(forKey: key) { return image }
+    if let image = await Self.load(url) {
+      memory.setObject(image, forKey: key)
+      return image
+    }
+    return nil
   }
 
   private func make(_ video: Video, savedTo url: URL) async -> UIImage? {
@@ -86,7 +95,8 @@ final class Thumbnails: Observable {
     return image
   }
 
-  private func stillImage(for urlString: String) async -> UIImage? {
+  /// Downloads and caches a remote artwork image (show backdrop/poster or episode still).
+  func image(forURL urlString: String) async -> UIImage? {
     guard !failedStills.contains(urlString), let remoteURL = URL(string: urlString) else {
       return nil
     }

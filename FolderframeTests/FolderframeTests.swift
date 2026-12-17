@@ -1,4 +1,5 @@
 import AVFoundation
+import OSLog
 import UIKit
 import XCTest
 
@@ -447,30 +448,35 @@ final class ShowCatalogTests: XCTestCase {
   }
 
   func testTMDBFetchLocalizesSeasonsCachesIncrementallyAndHandlesMovies() async {
-    let lock = NSLock()
-    var paths: [String] = []
+    let paths = OSAllocatedUnfairLock(initialState: [String]())
     let transport: ShowCatalog.Transport = { request in
       let url = request.url!
       XCTAssertEqual(request.value(forHTTPHeaderField: "Authorization"), "Bearer test-token")
-      lock.withLock { paths.append(url.path) }
+      paths.withLock { $0.append(url.path) }
       let lang =
         URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?
         .first(where: { $0.name == "language" })?.value ?? "en-US"
       let json: String
       switch url.path {
       case "/3/search/tv":
+        let showName = lang == "ru-RU" ? "Бруклин 9-9" : "Brooklyn Nine-Nine"
+        let overview =
+          lang == "ru-RU"
+          ? "Комедия о детективах нью-йоркского участка."
+          : "A comedy about detectives in a Brooklyn precinct."
         json =
-          #"{"results":[{"id":48891,"name":"Бруклин 9-9","original_name":"Brooklyn Nine-Nine","first_air_date":"2013-09-17","origin_country":["US"],"popularity":78.6}]}"#
+          #"{"results":[{"id":48891,"name":"\#(showName)","original_name":"Brooklyn Nine-Nine","first_air_date":"2013-09-17","origin_country":["US"],"overview":"\#(overview)","backdrop_path":"/b99-bg.jpg","poster_path":"/b99-poster.jpg","vote_average":8.2,"popularity":78.6}]}"#
       case "/3/tv/48891/season/2":
         let title = lang == "ru-RU" ? "Дом на пляже" : "Beach House"
+        let epOverview = lang == "ru-RU" ? "Детективы едут за город." : "The squad takes a trip."
         json =
-          #"{"episodes":[{"season_number":2,"episode_number":12,"name":"\#(title)","still_path":"/s02e12.jpg"}]}"#
+          #"{"name":"Season 2","episodes":[{"season_number":2,"episode_number":12,"name":"\#(title)","overview":"\#(epOverview)","runtime":22,"still_path":"/s02e12.jpg"}]}"#
       case "/3/tv/48891/season/3":
         json =
-          #"{"episodes":[{"season_number":3,"episode_number":1,"name":"Новый капитан","still_path":"/s03e01.jpg"}]}"#
+          #"{"name":"The New Captain","episodes":[{"season_number":3,"episode_number":1,"name":"Новый капитан","runtime":21,"still_path":"/s03e01.jpg"}]}"#
       case "/3/search/movie":
         json =
-          #"{"results":[{"id":335984,"title":"Бегущий по лезвию 2049","original_title":"Blade Runner 2049","release_date":"2017-10-04","backdrop_path":"/br.jpg","popularity":38.1}]}"#
+          #"{"results":[{"id":335984,"title":"Бегущий по лезвию 2049","original_title":"Blade Runner 2049","release_date":"2017-10-04","overview":"Офицер К раскрывает тайну.","backdrop_path":"/br.jpg","poster_path":"/br-p.jpg","vote_average":7.6,"popularity":38.1}]}"#
       default:
         json = #"{"results":[]}"#
       }
@@ -487,11 +493,20 @@ final class ShowCatalogTests: XCTestCase {
       showKey: "brooklyn nine nine", showName: "Brooklyn Nine Nine", seasons: [2])
     XCTAssertTrue(fetched)
     XCTAssertEqual(
+      ruCatalog.cachedShow(forKey: "brooklyn nine nine")?.info,
+      CatalogDetails(
+        title: "Бруклин 9-9", overview: "Комедия о детективах нью-йоркского участка.",
+        year: 2013, rating: 8.2,
+        backdropURL: "https://image.tmdb.org/t/p/w780/b99-bg.jpg",
+        posterURL: "https://image.tmdb.org/t/p/w342/b99-poster.jpg"))
+    XCTAssertTrue((ruCatalog.cachedShow(forKey: "brooklyn nine nine")?.seasonNames ?? [:]).isEmpty)
+    XCTAssertEqual(
       ruCatalog.episode(forShowKey: "brooklyn nine nine", code: "S02E12"),
       CatalogEpisode(
-        title: "Дом на пляже", stillURL: "https://image.tmdb.org/t/p/w300/s02e12.jpg"))
+        title: "Дом на пляже", stillURL: "https://image.tmdb.org/t/p/w300/s02e12.jpg",
+        overview: "Детективы едут за город.", runtime: 22))
 
-    // Adding season 3 fetches only season 3 while preserving season 2.
+    // Adding season 3 fetches only season 3 while preserving season 2 and show info.
     XCTAssertTrue(ruCatalog.needsFetch(showKey: "brooklyn nine nine", seasons: [2, 3]))
     let addedSeason = await ruCatalog.fetchIfNeeded(
       showKey: "brooklyn nine nine", showName: "Brooklyn Nine Nine", seasons: [2, 3])
@@ -501,10 +516,12 @@ final class ShowCatalogTests: XCTestCase {
     XCTAssertEqual(
       ruCatalog.episode(forShowKey: "brooklyn nine nine", code: "S03E01")?.title, "Новый капитан")
     XCTAssertEqual(
-      lock.withLock { paths.filter { $0 == "/3/tv/48891/season/2" }.count }, 1,
+      ruCatalog.cachedShow(forKey: "brooklyn nine nine")?.seasonNames[3], "The New Captain")
+    XCTAssertEqual(
+      paths.withLock { $0.filter { $0 == "/3/tv/48891/season/2" }.count }, 1,
       "season 2 should not be re-fetched")
     XCTAssertEqual(
-      lock.withLock { paths.filter { $0 == "/3/search/tv" }.count }, 1,
+      paths.withLock { $0.filter { $0 == "/3/search/tv" }.count }, 1,
       "cached TMDB show ID should be reused for additional seasons")
 
     // Changing device language invalidates the cached language and refreshes titles.
@@ -514,14 +531,30 @@ final class ShowCatalogTests: XCTestCase {
     _ = await enCatalog.fetchIfNeeded(
       showKey: "brooklyn nine nine", showName: "Brooklyn Nine Nine", seasons: [2])
     XCTAssertEqual(
+      enCatalog.cachedShow(forKey: "brooklyn nine nine")?.info?.title, "Brooklyn Nine-Nine")
+    XCTAssertEqual(
       enCatalog.episode(forShowKey: "brooklyn nine nine", code: "S02E12")?.title, "Beach House")
 
-    // Movie lookup supplies release year and 16:9 backdrop.
+    // Movie lookup supplies localized title, year, overview, rating, and artwork.
     let movieFetched = await ruCatalog.fetchMovieIfNeeded(title: "Blade Runner 2049", year: nil)
     XCTAssertTrue(movieFetched)
     XCTAssertEqual(
       ruCatalog.movie(title: "Blade Runner 2049", year: nil),
-      CatalogMovie(year: 2017, backdropURL: "https://image.tmdb.org/t/p/w300/br.jpg"))
+      CatalogDetails(
+        title: "Бегущий по лезвию 2049", overview: "Офицер К раскрывает тайну.", year: 2017,
+        rating: 7.6, backdropURL: "https://image.tmdb.org/t/p/w780/br.jpg",
+        posterURL: "https://image.tmdb.org/t/p/w342/br-p.jpg"))
+
+    // HTML summary stripping and generic season filtering across shipped locales.
+    XCTAssertEqual(
+      ShowCatalog.stripHTML("<p>Jake &amp; Amy <b>investigate</b>.</p>"), "Jake & Amy investigate.")
+    XCTAssertNil(ShowCatalog.customSeasonName("Season 2", seasonNumber: 2, language: "en-US"))
+    XCTAssertNil(ShowCatalog.customSeasonName("Сезон 2", seasonNumber: 2, language: "ru-RU"))
+    XCTAssertNil(ShowCatalog.customSeasonName("Seizoen 2", seasonNumber: 2, language: "nl-NL"))
+    XCTAssertNil(ShowCatalog.customSeasonName("第 1 季", seasonNumber: 1, language: "zh-Hans-CN"))
+    XCTAssertEqual(
+      ShowCatalog.customSeasonName("Book One: Water", seasonNumber: 1, language: "en-US"),
+      "Book One: Water")
   }
 }
 
@@ -727,13 +760,13 @@ final class ShowCatalogTests: XCTestCase {
           switch url.path {
           case "/3/search/tv":
             json =
-              #"{"results":[{"id":48891,"name":"Бруклин 9-9","original_name":"Brooklyn Nine-Nine","first_air_date":"2013-09-17","origin_country":["US"],"popularity":78.6}]}"#
+              #"{"results":[{"id":48891,"name":"Бруклин 9-9","original_name":"Brooklyn Nine-Nine","first_air_date":"2013-09-17","origin_country":["US"],"overview":"Комедия о детективах.","backdrop_path":"/b99.jpg","vote_average":8.2,"popularity":78.6}]}"#
           case "/3/tv/48891/season/2":
             json =
-              #"{"episodes":[{"season_number":2,"episode_number":12,"name":"Дом на пляже","still_path":"/s02e12.jpg"}]}"#
+              #"{"episodes":[{"season_number":2,"episode_number":12,"name":"Дом на пляже","overview":"Поездка на выходные.","runtime":22,"still_path":"/s02e12.jpg"}]}"#
           case "/3/search/movie":
             json =
-              #"{"results":[{"id":27205,"title":"Начало","original_title":"Inception","release_date":"2010-07-16","backdrop_path":"/inception.jpg","popularity":84.2}]}"#
+              #"{"results":[{"id":27205,"title":"Начало","original_title":"Inception","release_date":"2010-07-16","overview":"Вор проникает в сны.","backdrop_path":"/inception.jpg","vote_average":8.4,"popularity":84.2}]}"#
           default:
             json = #"{"results":[]}"#
           }
@@ -749,13 +782,33 @@ final class ShowCatalogTests: XCTestCase {
       await library.refresh()
       await library.waitForCatalog()
 
-      let episode = try XCTUnwrap(library.shows.first?.episodes.first)
+      let show = try XCTUnwrap(library.shows.first)
+      XCTAssertEqual(show.displayName, "Бруклин 9-9")
+      XCTAssertEqual(show.artworkURL, "https://image.tmdb.org/t/p/w780/b99.jpg")
+      XCTAssertEqual(show.catalog?.year, 2013)
+      XCTAssertEqual(show.catalog?.overview, "Комедия о детективах.")
+
+      let episode = try XCTUnwrap(show.episodes.first)
       XCTAssertEqual(episode.displayTitle, "Дом на пляже")
+      XCTAssertEqual(episode.displayShow, "Бруклин 9-9")
+      XCTAssertEqual(episode.catalogEpisode?.runtime, 22)
+      XCTAssertEqual(episode.catalogOverview, "Поездка на выходные.")
       XCTAssertEqual(episode.catalogStillURL, "https://image.tmdb.org/t/p/w300/s02e12.jpg")
 
       let movie = try XCTUnwrap(library.movies.first)
+      XCTAssertEqual(movie.displayTitle, "Начало")
       XCTAssertEqual(movie.year, 2010)
-      XCTAssertEqual(movie.catalogStillURL, "https://image.tmdb.org/t/p/w300/inception.jpg")
+      XCTAssertEqual(movie.catalogOverview, "Вор проникает в сны.")
+      XCTAssertEqual(movie.catalogStillURL, "https://image.tmdb.org/t/p/w780/inception.jpg")
+
+      // Turning off online metadata restores folder/file names and hides online artwork.
+      library.onlineMetadataEnabled = false
+      let offlineShow = try XCTUnwrap(library.shows.first)
+      XCTAssertEqual(offlineShow.displayName, "Brooklyn Nine Nine")
+      XCTAssertNil(offlineShow.artworkURL)
+      let offlineMovie = try XCTUnwrap(library.movies.first)
+      XCTAssertEqual(offlineMovie.displayTitle, "Inception")
+      XCTAssertNil(offlineMovie.catalogOverview)
     }
 
     /// Writes an H.264 MP4/M4V with optional black intro frames and container title metadata.

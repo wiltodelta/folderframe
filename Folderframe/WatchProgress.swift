@@ -37,8 +37,12 @@ final class WatchProgress {
 
   /// The first episode not yet watched, or the first episode once all are.
   func nextUp(in show: Show) -> Video? {
-    let episodes = show.episodes
-    return episodes.first { !isWatched($0) } ?? episodes.first
+    nextUp(in: show.episodes)
+  }
+
+  /// The first episode not yet watched in a pre-flattened episode list, or the first once all are.
+  func nextUp(in episodes: [Video]) -> Video? {
+    episodes.first { !isWatched($0) } ?? episodes.first
   }
 
   /// The entry of a video that is started but not finished.

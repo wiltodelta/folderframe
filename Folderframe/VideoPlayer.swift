@@ -57,6 +57,9 @@ final class VideoPlayer {
   @ObservationIgnored private let bridge = DelegateBridge()
   @ObservationIgnored private weak var library: VideoLibrary?
   @ObservationIgnored private weak var progress: WatchProgress?
+  @ObservationIgnored private weak var thumbnails: Thumbnails?
+  @ObservationIgnored private var nowPlayingArtwork: MPMediaItemArtwork?
+  @ObservationIgnored private var artworkTask: Task<Void, Never>?
   @ObservationIgnored private var scopedRoot: URL?
   @ObservationIgnored private var openToken = UUID()
   @ObservationIgnored private var lastSaved: Double = 0
@@ -69,7 +72,8 @@ final class VideoPlayer {
   var isPlaying: Bool { phase == .playing }
   var isPresented: Bool { current != nil }
 
-  init() {
+  init(thumbnails: Thumbnails? = nil) {
+    self.thumbnails = thumbnails
     vlc.delegate = bridge
     bridge.owner = self
     configureRemoteCommands()
@@ -99,6 +103,7 @@ final class VideoPlayer {
           String(localized: "This video's folder is unavailable. Reconnect it in Folders.")))
       return
     }
+    loadNowPlayingArtwork(for: video, token: token)
     scopedRoot = access.root.startAccessingSecurityScopedResource() ? access.root : nil
     pendingSubtitles = library.subtitleURLs(for: video)
     setPhase(.downloading)
@@ -213,6 +218,9 @@ final class VideoPlayer {
     log.info("Closing \(self.current?.relativePath ?? "", privacy: .public)")
     saveProgress()
     openToken = UUID()
+    artworkTask?.cancel()
+    artworkTask = nil
+    nowPlayingArtwork = nil
     vlc.stop()
     vlc.media = nil
     releaseAccess()
@@ -345,15 +353,31 @@ final class VideoPlayer {
 
   // MARK: - Now Playing
 
+  private func loadNowPlayingArtwork(for video: Video, token: UUID) {
+    artworkTask?.cancel()
+    nowPlayingArtwork = nil
+    guard let thumbnails else { return }
+    artworkTask = Task { [weak self] in
+      guard let image = await thumbnails.cachedImage(for: video), let self, self.openToken == token
+      else { return }
+      self.nowPlayingArtwork = MPMediaItemArtwork(boundsSize: image.size) { _ in image }
+      self.updateNowPlaying()
+    }
+  }
+
   private func updateNowPlaying() {
     guard let current else { return }
-    MPNowPlayingInfoCenter.default().nowPlayingInfo = [
+    var info: [String: Any] = [
       MPMediaItemPropertyTitle: current.playerTitle,
       MPMediaItemPropertyPlaybackDuration: duration,
       MPNowPlayingInfoPropertyElapsedPlaybackTime: time,
       MPNowPlayingInfoPropertyPlaybackRate: isPlaying ? Double(rate) : 0.0,
       MPNowPlayingInfoPropertyMediaType: MPNowPlayingInfoMediaType.video.rawValue,
     ]
+    if let nowPlayingArtwork {
+      info[MPMediaItemPropertyArtwork] = nowPlayingArtwork
+    }
+    MPNowPlayingInfoCenter.default().nowPlayingInfo = info
   }
 
   private func configureRemoteCommands() {

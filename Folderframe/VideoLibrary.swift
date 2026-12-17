@@ -19,10 +19,10 @@ struct Video: Identifiable, Codable, Equatable, Sendable {
   var inCloud: Bool?
   /// Tags read locally from the video container; nil until the file has been inspected.
   var metadata: EmbeddedMetadata?
-  /// Episode details from TMDB or TVmaze attached during publish; stored once per show.
+  /// Online show title, episode, and movie details attached during publish; never serialized.
+  var catalogShowTitle: String?
   var catalogEpisode: CatalogEpisode?
-  /// Movie details from TMDB attached during publish; stored once per movie.
-  var catalogMovie: CatalogMovie?
+  var catalogMovie: CatalogDetails?
 
   private enum CodingKeys: String, CodingKey {
     case id, sourceID, relativePath, sourcePath, size, parsed, subtitles, inCloud, metadata
@@ -53,14 +53,22 @@ struct Video: Identifiable, Codable, Equatable, Sendable {
   }
 
   /// The filename title, falling back to a local container tag, then online episode title.
+  /// For movies matched on TMDB, prefers the localized catalog title.
   var effectiveTitle: String {
+    if case .movie = kind, let catalogTitle = catalogMovie?.title { return catalogTitle }
     let fallback = metadata?.title ?? catalogEpisode?.title ?? ""
     if case .movie = parsed.kind, case .episode = kind { return fallback }
     return parsed.title.isEmpty ? fallback : parsed.title
   }
 
-  /// Optional 16:9 episode still or movie backdrop URL from TMDB / TVmaze.
-  var catalogStillURL: String? { catalogEpisode?.stillURL ?? catalogMovie?.backdropURL }
+  /// Optional 16:9 episode still or movie artwork URL from TMDB / TVmaze.
+  var catalogStillURL: String? { catalogEpisode?.stillURL ?? catalogMovie?.artworkURL }
+
+  /// Optional localized synopsis from TMDB / TVmaze for this episode or movie.
+  var catalogOverview: String? { catalogEpisode?.overview ?? catalogMovie?.overview }
+
+  /// Show name shown in Continue Watching and Now Playing (localized when matched online).
+  var displayShow: String? { catalogShowTitle ?? show }
 
   /// True when local container tags could still supply a missing episode title, year, or show.
   var needsMetadata: Bool {
@@ -99,7 +107,7 @@ struct Video: Identifiable, Codable, Equatable, Sendable {
   }
   /// The title shown in the player and on the Lock Screen.
   var playerTitle: String {
-    guard let show, let code = episodeCode else { return displayTitle }
+    guard let show = displayShow, let code = episodeCode else { return displayTitle }
     return effectiveTitle.isEmpty
       ? "\(show) · \(code)" : "\(show) · \(code) · \(effectiveTitle)"
   }
@@ -125,7 +133,15 @@ struct Show: Identifiable, Equatable {
   let id: String
   let name: String
   let seasons: [Season]
+  var catalog: CatalogDetails?
+  var seasonNames: [Int: String] = [:]
   var episodes: [Video] { seasons.flatMap(\.episodes) }
+
+  /// Localized show name from TMDB / TVmaze when available, otherwise the folder name.
+  var displayName: String { catalog?.title ?? name }
+
+  /// Show-level 16:9 backdrop (or poster fallback) when available.
+  var artworkURL: String? { catalog?.artworkURL }
 }
 
 struct VideoSource: Identifiable, Hashable {
@@ -379,12 +395,16 @@ final class VideoLibrary {
     for source in sources where selected == nil || source.saved.id == selected {
       for var video in index.snapshots[source.saved.id] ?? []
       where seen.insert(video.sourcePath).inserted {
+        video.catalogShowTitle = nil
         video.catalogEpisode = nil
         video.catalogMovie = nil
         if let show = video.show {
           let key = EpisodeParser.showKey(show)
-          if onlineMetadataEnabled, let code = video.episodeCode {
-            video.catalogEpisode = catalog.episode(forShowKey: key, code: code)
+          if onlineMetadataEnabled, let cached = catalog.cachedShow(forKey: key) {
+            video.catalogShowTitle = cached.info?.title
+            if let code = video.episodeCode {
+              video.catalogEpisode = cached.episodes[code]
+            }
           }
           grouped[key, default: []].append(video)
         } else {
@@ -412,8 +432,11 @@ final class VideoLibrary {
             ($0.episode ?? 0, $0.relativePath) < ($1.episode ?? 0, $1.relativePath)
           })
       }.sorted { $0.number < $1.number }
-      return Show(id: key, name: name, seasons: seasons)
-    }.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+      let cached = onlineMetadataEnabled ? catalog.cachedShow(forKey: key) : nil
+      return Show(
+        id: key, name: name, seasons: seasons, catalog: cached?.info,
+        seasonNames: cached?.seasonNames ?? [:])
+    }.sorted { $0.displayName.localizedStandardCompare($1.displayName) == .orderedAscending }
     movies = films.sorted {
       $0.displayTitle.localizedStandardCompare($1.displayTitle) == .orderedAscending
     }
@@ -483,21 +506,25 @@ final class VideoLibrary {
     var showKeys = Set<String>()
     var movieKeys = Set<String>()
     var wanted = Set<String>()
+    func keepStill(_ url: String?) {
+      if let url { wanted.insert(Storage.stillThumbnail(for: url).lastPathComponent) }
+    }
     for video in allVideos {
       wanted.insert(Storage.thumbnail(for: video).lastPathComponent)
       if let show = video.show {
         let key = EpisodeParser.showKey(show)
-        showKeys.insert(key)
-        if let code = video.episodeCode,
-          let still = catalog.episode(forShowKey: key, code: code)?.stillURL
-        {
-          wanted.insert(Storage.stillThumbnail(for: still).lastPathComponent)
+        let cached = catalog.cachedShow(forKey: key)
+        if showKeys.insert(key).inserted, let info = cached?.info {
+          for art in info.artworkURLs { keepStill(art) }
+        }
+        if let code = video.episodeCode {
+          keepStill(cached?.episodes[code]?.stillURL)
         }
       } else if let lookup = video.movieLookup {
         let key = ShowCatalog.movieKey(title: lookup.title, year: lookup.year)
         movieKeys.insert(key)
-        if let still = catalog.movie(forKey: key)?.backdropURL {
-          wanted.insert(Storage.stillThumbnail(for: still).lastPathComponent)
+        if let movie = catalog.movie(forKey: key) {
+          for art in movie.artworkURLs { keepStill(art) }
         }
       }
     }
