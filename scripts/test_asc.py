@@ -178,7 +178,10 @@ def test_bad_metadata_is_refused_before_writing(monkeypatch, metadata, client_fa
 def test_repository_metadata_is_valid():
     notes = json.loads((asc.METADATA / "whats-new.json").read_text())
     pages = asc.load_pages(asc.METADATA, notes["version"], "Notes")
-    assert len(pages) > 1 and all(page["name"] == "Folderframe" for page in pages.values())
+    assert pages["en-US"]["name"] == "Folderframe - Video Player"
+    assert pages["en-US"]["subtitle"] == "iCloud Drive, shows by season"
+    others = [page for locale, page in pages.items() if locale != "en-US"]
+    assert others and all(page["name"] == "Folderframe" for page in others)
 
 
 @pytest.mark.parametrize("has_version", [True, False])

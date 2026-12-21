@@ -18,7 +18,8 @@ final class FolderframeUITests: XCTestCase {
   private func launch(_ fixtures: String? = nil) {
     app = XCUIApplication()
     app.launchArguments =
-      ["--isolated-storage", "--keep-controls"] + (fixtures.map { ["--library-folder", $0] } ?? [])
+      ["--isolated-storage", "--keep-controls", "-onlineMetadataEnabled", "NO"]
+      + (fixtures.map { ["--library-folder", $0] } ?? [])
     app.launch()
   }
 
@@ -88,6 +89,47 @@ final class FolderframeUITests: XCTestCase {
     XCTAssertTrue(broken.waitForExistence(timeout: 5))
     // The row's label joins its title, year and, once watched, "Watched".
     XCTAssertFalse(broken.label.contains("Watched"), "an unplayable video was marked watched")
+  }
+
+  /// Capture with the original flights from scripts/make-story.py, without catalog lookups.
+  func testStoreStory() throws {
+    guard let folder = ProcessInfo.processInfo.environment["FOLDERFRAME_STORY"] else {
+      throw XCTSkip("Set TEST_RUNNER_FOLDERFRAME_STORY to the generated story folder.")
+    }
+    launch(folder)
+    let show = row("Sky Journal")
+    XCTAssertTrue(show.waitForExistence(timeout: 15))
+    show.tap()
+    app.buttons["Play S01E01"].tap()
+    waitForPlayback("First Light")
+    app.buttons["Next episode"].tap()
+    _ = app.buttons["Subtitles"].waitForExistence(timeout: 20)
+    waitForPlayback("Above the Pines")
+    for _ in 0..<3 { app.buttons["Forward 10 seconds"].tap() }
+    app.buttons["Pause"].tap()
+    keep("03-playback")
+    app.buttons["Subtitles"].tap()
+    let off = app.buttons["Off"]
+    _ = off.waitForExistence(timeout: 5)
+    keep("subtitle-menu")
+    off.tap()
+    app.buttons["Close"].tap()
+    _ = app.buttons["Resume S01E02"].waitForExistence(timeout: 5)
+    keep("02-seasons")
+    app.buttons["BackButton"].tap()
+    app.buttons["folderPicker"].tap()
+    app.buttons[URL(fileURLWithPath: folder).lastPathComponent].tap()
+    keep("01-library")
+    let film = row("Summer Drift")
+    reveal(film)
+    film.tap()
+    waitForPlayback("Summer Drift")
+    for _ in 0..<4 { app.buttons["Forward 10 seconds"].tap() }
+    app.buttons["Close"].tap()
+    keep("04-continue")
+    row("Above the Pines").tap()
+    waitForPlayback("Resumed episode")
+    app.buttons["Close"].tap()
   }
 
   func testEpisodeAndMoviePlayThroughVLC() throws {

@@ -33,6 +33,8 @@ struct PlayerView: View {
   @State private var controlsVisible = true
   @State private var scrubPosition: Double?
   @State private var hideTask: Task<Void, Never>?
+  @Environment(\.dynamicTypeSize) private var typeSize
+  @Environment(\.verticalSizeClass) private var verticalSize
   @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
 
   var body: some View {
@@ -60,6 +62,7 @@ struct PlayerView: View {
     .persistentSystemOverlays(controlsVisible ? .automatic : .hidden)
     .preferredColorScheme(.dark)
     .onAppear { scheduleHide() }
+    .onChange(of: voiceOver) { setControls(true) }
     .onChange(of: player.phase) { scheduleHide() }
   }
 
@@ -79,7 +82,7 @@ struct PlayerView: View {
         player.skip(seconds)
         scheduleHide()
       }
-      .onTapGesture { setControls(!controlsVisible) }
+      .onTapGesture { setControls(voiceOver || !controlsVisible) }
   }
 
   @ViewBuilder
@@ -108,6 +111,9 @@ struct PlayerView: View {
   private var controls: some View {
     VStack(spacing: 0) {
       topBar
+      if separateTitle {
+        videoTitle
+      }
       Spacer()
       // While opening, downloading or failed, the status message holds the center alone.
       if player.phase == .playing || player.phase == .paused {
@@ -129,6 +135,16 @@ struct PlayerView: View {
     .foregroundStyle(.white)
   }
 
+  private var separateTitle: Bool {
+    typeSize.isAccessibilitySize && verticalSize == .regular
+  }
+
+  private var videoTitle: some View {
+    Text(player.current?.playerTitle ?? "")
+      .font(.headline).lineLimit(2).minimumScaleFactor(0.8)
+      .frame(maxWidth: .infinity, alignment: .leading)
+  }
+
   private var topBar: some View {
     HStack(spacing: 12) {
       Button {
@@ -138,9 +154,11 @@ struct PlayerView: View {
       }
       .accessibilityLabel("Close")
       .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-      Text(player.current?.playerTitle ?? "")
-        .font(.headline).lineLimit(2).minimumScaleFactor(0.8)
-        .frame(maxWidth: .infinity, alignment: .leading)
+      if separateTitle {
+        Spacer()
+      } else {
+        videoTitle
+      }
       Group {
         if !player.subtitleTracks.isEmpty {
           Menu {
@@ -158,6 +176,11 @@ struct PlayerView: View {
             .frame(width: 44, height: 44)
           }
           .accessibilityLabel("Subtitles")
+          .accessibilityValue(
+            Text(
+              player.subtitleTracks.first { $0.id == player.subtitleTrack }?.name
+                ?? String(localized: "Off"))
+          )
         }
         RoutePicker().frame(width: 44, height: 44)
         Menu {
@@ -275,7 +298,7 @@ struct PlayerView: View {
             scheduleHide()
           })
     }
-    .frame(height: 32)
+    .frame(height: 44)
     .animation(.easeOut(duration: 0.15), value: scrubPosition == nil)
     .accessibilityRepresentation {
       Slider(
