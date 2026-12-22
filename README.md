@@ -9,7 +9,7 @@ you add them to the folder.
 
 No ads. No tracking. No account required. No subscriptions.
 
-[**Download on the App Store**](https://apps.apple.com/app/folderframe/id6846177929)
+[**Download on the App Store**](https://apps.apple.com/app/apple-store/id6846177929?pt=129506087&ct=folderframe_github&mt=8)
  · iOS 17+ · iPhone
 
 <p align="center">
