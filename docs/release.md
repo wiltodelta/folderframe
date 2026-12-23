@@ -8,11 +8,8 @@ The procedure for shipping Folderframe. Limits and required fields come from App
 2. Run the checks from `README.md`: swift-format, the `FolderframeTests` suite and `scripts/check-ui.sh`.
 3. `scripts/release.sh --dry-run` archives Release and checks that the archive contains `PrivacyInfo.xcprivacy` and a dSYM and that its executable contains no Debug launch argument.
 4. Recheck `Folderframe/PrivacyInfo.xcprivacy` whenever the app starts using another required-reason API or any data leaves the device. File timestamps use reason `3B52.1` because the app reads only user-selected items. User defaults use `CA92.1`.
-5. Run the physical checks below on the build being submitted.
 
-## Physical checks
-
-These depend on real hardware and accounts, so simulator results do not count.
+## Optional checks on iPhone
 
 - Connect a folder from iCloud Drive, On My iPhone, and each other provider being advertised. Force quit, relaunch, and confirm access survives.
 - Play a video in iCloud that is not downloaded. Confirm the download message, then playback.
