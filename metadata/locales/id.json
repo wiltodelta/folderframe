@@ -2,5 +2,6 @@
   "name": "Folderframe",
   "subtitle": "Folder Anda, tontonan Anda",
   "description": "Folderframe memutar file video yang sudah Anda miliki. Pilih folder di File atau iCloud Drive dan folder itu menjadi perpustakaan Anda: acara dikelompokkan per musim dan episode, film ditampilkan tersendiri, dan Lanjut Menonton ada di bagian atas.\n\nTambahkan episode baru ke folder dan episode itu langsung muncul. Folderframe mengingat di mana Anda berhenti, menandai yang sudah selesai Anda tonton, dan memutar episode berikutnya untuk Anda.\n\n- Folder dari iCloud Drive, Di iPhone Saya, dan lokasi lain di File\n- MKV, MP4, MOV, AVI, dan banyak format lainnya, termasuk video HEVC serta audio AC-3 dan DTS\n- Acara dan musim dikenali dari nama file seperti Show.S01E02.mkv\n- Pilihan trek audio dan subtitle, termasuk file subtitle di samping video\n- Lanjutkan dari posisi terakhir, dan tandai episode sudah atau belum ditonton\n- Video di iCloud diunduh saat Anda memutarnya\n\nFolderframe hanya membaca video Anda. Folderframe tidak pernah menyalin, mengubah, atau menghapus file Anda. Tanpa akun, tanpa iklan, tanpa pelacakan.",
-  "keywords": "pemutar video,nonton film,serial,mkv,acara tv,episode,subtitle,folder,file,offline,film,mp4,drama"
+  "keywords": "pemutar video,nonton film,serial,mkv,acara tv,episode,subtitle,folder,file,offline,film,mp4,drama",
+  "promotionalText": "Putar video dari File atau iCloud Drive. Folderframe mengelompokkan episode per musim dan mengingat posisi terakhir. Tanpa iklan atau pelacakan. Tak perlu akun."
 }

@@ -2,5 +2,6 @@
   "name": "Folderframe",
   "subtitle": "Thư mục của bạn, phim của bạn",
   "description": "Folderframe phát các tệp video bạn đã có sẵn. Chọn một thư mục trong Tệp hoặc iCloud Drive và thư mục đó trở thành thư viện của bạn: chương trình được nhóm theo mùa và tập, phim lẻ được xếp riêng, còn Tiếp tục xem nằm ở trên cùng.\n\nThêm tập mới vào thư mục và chúng sẽ xuất hiện. Folderframe ghi nhớ chỗ bạn dừng lại, đánh dấu những gì bạn đã xem xong và tự phát tập tiếp theo cho bạn.\n\n- Thư mục từ iCloud Drive, Trên iPhone của tôi và các vị trí khác trong Tệp\n- MKV, MP4, MOV, AVI và nhiều định dạng khác, bao gồm video HEVC cùng âm thanh AC-3 và DTS\n- Nhận diện chương trình và mùa từ tên tệp như Show.S01E02.mkv\n- Chọn rãnh âm thanh và phụ đề, kể cả tệp phụ đề nằm cạnh video\n- Tiếp tục từ chỗ bạn dừng lại, đánh dấu tập là đã xem hoặc chưa xem\n- Video trong iCloud được tải về khi bạn phát\n\nFolderframe chỉ đọc video của bạn. Ứng dụng không bao giờ sao chép, thay đổi hay xóa tệp của bạn. Không cần tài khoản, không quảng cáo, không theo dõi.",
-  "keywords": "trình phát video,xem phim,phim bộ,mkv,tập phim,phụ đề,thư mục,tệp,offline,ngoại tuyến,phim lẻ,mp4"
+  "keywords": "trình phát video,xem phim,phim bộ,mkv,tập phim,phụ đề,thư mục,tệp,offline,ngoại tuyến,phim lẻ,mp4",
+  "promotionalText": "Xem video từ Tệp hoặc iCloud Drive. Folderframe nhóm các tập theo mùa và nhớ vị trí bạn dừng xem. Không quảng cáo hay theo dõi. Không cần tài khoản."
 }

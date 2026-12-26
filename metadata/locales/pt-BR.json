@@ -2,5 +2,6 @@
   "name": "Folderframe",
   "subtitle": "Suas pastas, suas séries",
   "description": "O Folderframe reproduz os arquivos de vídeo que você já tem. Escolha uma pasta no app Arquivos ou no iCloud Drive e ela vira sua biblioteca: séries agrupadas em temporadas e episódios, filmes à parte e Continuar assistindo no topo.\n\nAdicione novos episódios à pasta e eles aparecem. O Folderframe lembra onde você parou, marca o que você terminou e inicia o próximo episódio para você.\n\n- Pastas do iCloud Drive, No Meu iPhone e outros locais do Arquivos\n- MKV, MP4, MOV, AVI e muitos outros formatos, incluindo vídeo HEVC e áudio AC-3 e DTS\n- Séries e temporadas reconhecidas por nomes de arquivo como Show.S01E02.mkv\n- Escolha da faixa de áudio e das legendas, incluindo arquivos de legenda ao lado do vídeo\n- Continue de onde parou e marque episódios como assistidos ou não assistidos\n- Vídeos no iCloud são baixados quando você os reproduz\n\nO Folderframe apenas lê seus vídeos. Ele nunca copia, altera nem apaga seus arquivos. Sem conta, sem anúncios, sem rastreamento.",
-  "keywords": "player de vídeo,mkv,séries,temporadas,episódios,legendas,pasta,arquivos,icloud,offline,filmes"
+  "keywords": "player de vídeo,mkv,séries,temporadas,episódios,legendas,pasta,arquivos,icloud,offline,filmes",
+  "promotionalText": "Veja vídeos do app Arquivos ou do iCloud Drive. O Folderframe agrupa episódios por temporada e lembra onde você parou. Sem anúncios ou rastreamento. Dispensa conta."
 }

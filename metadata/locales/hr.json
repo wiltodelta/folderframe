@@ -2,5 +2,6 @@
   "name": "Folderframe",
   "subtitle": "Vaše mape, vaše serije",
   "description": "Folderframe reproducira videodatoteke koje već imate. Odaberite mapu u aplikaciji Datoteke ili na iCloud Driveu i ona postaje vaša medijateka: serije razvrstane po sezonama i epizodama, filmovi zasebno, a Nastavi gledati na vrhu.\n\nDodajte nove epizode u mapu i one se pojave. Folderframe pamti gdje ste stali, označava ono što ste pogledali do kraja i sam pokreće sljedeću epizodu.\n\n- Mape s iCloud Drivea, iz lokacije Na mom iPhoneu i s drugih lokacija u aplikaciji Datoteke\n- MKV, MP4, MOV, AVI i mnogi drugi formati, uključujući HEVC video te AC-3 i DTS zvuk\n- Serije i sezone prepoznaju se iz naziva datoteka poput Show.S01E02.mkv\n- Odabir audiozapisa i titlova, uključujući datoteke titlova pokraj videozapisa\n- Nastavak gdje ste stali te označavanje epizoda kao pogledanih ili nepogledanih\n- Videozapisi s iClouda preuzimaju se kad ih pokrenete\n\nFolderframe samo čita vaše videozapise. Nikad ne kopira, ne mijenja niti briše vaše datoteke. Bez računa, bez oglasa, bez praćenja.",
-  "keywords": "video player,mkv,serije,epizode,titlovi,mapa,datoteke,icloud drive,offline,filmovi,mp4,reproduktor"
+  "keywords": "video player,mkv,serije,epizode,titlovi,mapa,datoteke,icloud drive,offline,filmovi,mp4,reproduktor",
+  "promotionalText": "Gledajte videozapise iz Datoteka ili s iCloud Drivea. Folderframe grupira epizode po sezonama i pamti gdje ste stali. Bez oglasa i praćenja. Račun nije potreban."
 }

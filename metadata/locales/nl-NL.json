@@ -2,5 +2,6 @@
   "name": "Folderframe",
   "subtitle": "Jouw mappen, jouw series",
   "description": "Folderframe speelt de videobestanden af die je al hebt. Kies een map in Bestanden of iCloud Drive en die wordt je bibliotheek: series geordend in seizoenen en afleveringen, films apart en Verder kijken bovenaan.\n\nVoeg nieuwe afleveringen toe aan de map en ze verschijnen. Folderframe onthoudt waar je gebleven was, markeert wat je hebt uitgekeken en start de volgende aflevering voor je.\n\n- Mappen uit iCloud Drive, Op mijn iPhone en andere locaties in Bestanden\n- MKV, MP4, MOV, AVI en nog veel meer formaten, waaronder HEVC-video en AC-3- en DTS-audio\n- Series en seizoenen herkend aan bestandsnamen zoals Show.S01E02.mkv\n- Keuze van audiospoor en ondertiteling, ook ondertitelbestanden naast de video\n- Ga verder waar je gebleven was en markeer afleveringen als bekeken of niet bekeken\n- Video's in iCloud worden gedownload als je ze afspeelt\n\nFolderframe leest je video's alleen. Het kopieert, wijzigt of verwijdert nooit je bestanden. Geen account, geen advertenties, geen tracking.",
-  "keywords": "videospeler,mkv,series,seizoenen,afleveringen,ondertiteling,map,bestanden,icloud drive,offline,films"
+  "keywords": "videospeler,mkv,series,seizoenen,afleveringen,ondertiteling,map,bestanden,icloud drive,offline,films",
+  "promotionalText": "Speel video's af uit Bestanden of iCloud Drive. Folderframe groepeert afleveringen per seizoen en onthoudt waar je was. Geen reclame of tracking. Geen account nodig."
 }

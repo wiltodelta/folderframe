@@ -2,5 +2,6 @@
   "name": "Folderframe",
   "subtitle": "Vaše priečinky, vaše seriály",
   "description": "Folderframe prehráva videosúbory, ktoré už máte. Vyberte priečinok v apke Súbory alebo na iCloud Drive a stane sa z neho vaša knižnica: seriály rozdelené na série a diely, filmy zvlášť a Pokračovať v pozeraní hore.\n\nPridajte do priečinka nové diely a zobrazia sa. Folderframe si pamätá, kde ste skončili, označí, čo ste dopozerali, a spustí za vás ďalší diel.\n\n- Priečinky z iCloud Drive, V mojom iPhone a ďalších miest v Súboroch\n- MKV, MP4, MOV, AVI a mnoho ďalších formátov vrátane videa HEVC a zvuku AC-3 a DTS\n- Seriály a série rozpoznané z názvov súborov, ako je Show.S01E02.mkv\n- Výber zvukovej stopy a titulkov vrátane súborov s titulkami vedľa videa\n- Pokračovanie tam, kde ste skončili, a označovanie dielov ako pozretých či nepozretých\n- Videá v iCloude sa stiahnu, keď ich prehráte\n\nFolderframe vaše videá iba číta. Vaše súbory nikdy nekopíruje, nemení ani nemaže. Žiadny účet, žiadne reklamy, žiadne sledovanie.",
-  "keywords": "prehrávač videa,mkv,seriály,diely,filmy,titulky,priečinok,súbory,icloud drive,offline,mp4,prehrávač"
+  "keywords": "prehrávač videa,mkv,seriály,diely,filmy,titulky,priečinok,súbory,icloud drive,offline,mp4,prehrávač",
+  "promotionalText": "Prehrávajte videá zo Súborov alebo iCloud Drivu. Folderframe zoradí epizódy podľa sérií a pamätá si, kde ste skončili. Bez reklám a sledovania. Účet netreba."
 }

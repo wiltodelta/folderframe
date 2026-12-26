@@ -2,5 +2,6 @@
   "name": "Folderframe",
   "subtitle": "Klasörlerin, dizilerin",
   "description": "Folderframe zaten sahip olduğun video dosyalarını oynatır. Dosyalar'da ya da iCloud Drive'da bir klasör seç, arşivine dönüşsün: diziler sezonlara ve bölümlere ayrılır, filmler kendi bölümünde durur, İzlemeye Devam Et en üstte yer alır.\n\nKlasöre yeni bölümler ekle, hemen görünsünler. Folderframe nerede kaldığını hatırlar, bitirdiklerini işaretler ve sonraki bölümü senin için başlatır.\n\n- iCloud Drive, iPhone'umda ve Dosyalar'daki diğer konumlardan klasörler\n- MKV, MP4, MOV, AVI ve HEVC video ile AC-3 ve DTS ses dahil daha birçok biçim\n- Diziler ve sezonlar Show.S01E02.mkv gibi dosya adlarından tanınır\n- Videonun yanındaki altyazı dosyaları dahil, ses parçası ve altyazı seçimi\n- Kaldığın yerden devam et, bölümleri izlendi ya da izlenmedi olarak işaretle\n- iCloud'daki videolar oynattığında indirilir\n\nFolderframe videolarını yalnızca okur. Dosyalarını asla kopyalamaz, değiştirmez veya silmez. Hesap yok, reklam yok, takip yok.",
-  "keywords": "video oynatıcı,mkv,diziler,bölümler,filmler,altyazı,klasör,dosyalar,icloud drive,çevrimdışı,mp4"
+  "keywords": "video oynatıcı,mkv,diziler,bölümler,filmler,altyazı,klasör,dosyalar,icloud drive,çevrimdışı,mp4",
+  "promotionalText": "Dosyalar’dan veya iCloud Drive’dan video izleyin. Folderframe bölümleri sezonlara ayırır ve kaldığınız yeri hatırlar. Reklam ve takip yok. Hesap gerekmez."
 }

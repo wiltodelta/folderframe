@@ -2,5 +2,6 @@
   "name": "Folderframe - Video Player",
   "subtitle": "iCloud Drive, shows by season",
   "description": "Play videos from On My iPhone or iCloud Drive. Choose a folder in Files and Folderframe groups your shows by season.\n\nNo ads. No tracking. No account required. No subscriptions.\n\nSky Journal.S01E02.Above the Pines.mkv appears as Above the Pines, the second episode of season 1. Add the next episode to the same folder and it appears in your library.\n\nFolderframe remembers where you stopped. Tap a video in Continue Watching to pick up an episode or movie. When an episode ends, the next one starts automatically.\n\n- Folders from iCloud Drive, On My iPhone, and other Files locations\n- MKV, MP4, MOV, AVI, and many more formats, including HEVC video and AC-3 and DTS audio\n- Audio track and subtitle choice, including subtitle files next to the video\n- Mark episodes watched or unwatched\n- Videos in iCloud download when you play them\n\nFolderframe only reads your videos. It never copies, changes, or deletes your files.",
-  "keywords": "video player,mkv,tv shows,series,episodes,subtitles,folder,files,icloud drive,offline,movies"
+  "keywords": "video player,mkv,tv shows,series,episodes,subtitles,folder,files,icloud drive,offline,movies",
+  "promotionalText": "Play videos from Files or iCloud Drive. Folderframe groups episodes by season and remembers where you stopped. No ads, no tracking, no account required."
 }
