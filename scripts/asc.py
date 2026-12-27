@@ -35,7 +35,7 @@ SUPPORT_URL = "https://wiltodelta.com/projects/folderframe/support/"
 MARKETING_URL = "https://wiltodelta.com/projects/folderframe/"
 PRIVACY_URL = "https://wiltodelta.com/projects/folderframe/privacy/"
 # App Store Connect limits, in characters.
-LIMITS = {"name": 30, "subtitle": 30, "keywords": 100, "description": 4000, "whatsNew": 4000}
+LIMITS = {"name": 30, "subtitle": 30, "keywords": 100, "promotionalText": 170, "description": 4000, "whatsNew": 4000}
 # App information states in which the name and subtitle can still change.
 EDITABLE_INFO = {"PREPARE_FOR_SUBMISSION", "DEVELOPER_REJECTED", "REJECTED", "METADATA_REJECTED"}
 # Version states that App Store Connect still lets the developer change.
@@ -191,7 +191,7 @@ def write_localizations(client: Client, kind: str, parent: str, parent_id: str, 
 
 
 def write_version_pages(client: Client, version_id: str, pages: dict[str, dict]) -> None:
-    fields = ("description", "keywords", "whatsNew")
+    fields = ("description", "keywords", "promotionalText", "whatsNew")
     wanted = {
         locale: {**{field: page[field] for field in fields if field in page}, "supportUrl": SUPPORT_URL, "marketingUrl": MARKETING_URL}
         for locale, page in pages.items()

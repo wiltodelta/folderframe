@@ -73,7 +73,7 @@ def metadata(tmp_path, monkeypatch):
     directory = tmp_path / "metadata"
     (directory / "locales").mkdir(parents=True)
     for locale in ("en-US", "ru"):
-        page = {"name": "Folderframe", "subtitle": "Sub " + locale, "description": "Text", "keywords": "a,b"}
+        page = {"name": "Folderframe", "subtitle": "Sub " + locale, "description": "Text", "keywords": "a,b", "promotionalText": "Promo " + locale}
         (directory / "locales" / f"{locale}.json").write_text(json.dumps(page))
     (directory / "whats-new.json").write_text(json.dumps({"version": "1.2.0", "notes": {"ru": "Заметки"}}))
     monkeypatch.setattr(asc, "METADATA", directory)
@@ -122,6 +122,7 @@ def test_whats_new_only_after_first_version(monkeypatch, metadata, client_factor
         if "appStoreVersionLocalizations" in path
     }
     assert set(pages) == {"en-US", "ru"}
+    assert {locale: page["promotionalText"] for locale, page in pages.items()} == {"en-US": "Promo en-US", "ru": "Promo ru"}
     expected = {"en-US": "Notes", "ru": "Заметки"} if earlier_versions else {"en-US": None, "ru": None}
     assert {locale: page.get("whatsNew") for locale, page in pages.items()} == expected
 
@@ -149,6 +150,7 @@ def test_unchanged_locale_is_not_rewritten(monkeypatch, metadata, client_factory
         "description": "Text",
         "keywords": "a,b",
         "whatsNew": "Notes",
+        "promotionalText": "Promo en-US",
         "supportUrl": asc.SUPPORT_URL,
         "marketingUrl": asc.MARKETING_URL,
     }
@@ -159,15 +161,20 @@ def test_unchanged_locale_is_not_rewritten(monkeypatch, metadata, client_factory
     assert ("POST", "/v1/appStoreVersionLocalizations") in calls
 
 
-@pytest.mark.parametrize("problem", ["stale notes", "missing notes", "long subtitle"])
-def test_bad_metadata_is_refused_before_writing(monkeypatch, metadata, client_factory, problem):
-    if problem == "stale notes":
-        (metadata / "whats-new.json").write_text(json.dumps({"version": "1.1.0", "notes": {"ru": "x"}}))
-    elif problem == "missing notes":
-        (metadata / "whats-new.json").write_text(json.dumps({"version": "1.2.0", "notes": {}}))
-    else:
-        page = {"name": "Folderframe", "subtitle": "x" * 31, "description": "Text", "keywords": "a"}
-        (metadata / "locales" / "ru.json").write_text(json.dumps(page))
+@pytest.mark.parametrize(
+    ("relpath", "updates"),
+    [
+        pytest.param("whats-new.json", {"version": "1.1.0", "notes": {"ru": "x"}}, id="stale notes"),
+        pytest.param("whats-new.json", {"notes": {}}, id="missing notes"),
+        pytest.param("locales/ru.json", {"subtitle": "x" * 31}, id="long subtitle"),
+        pytest.param("locales/ru.json", {"promotionalText": "x" * 171}, id="long promo"),
+        pytest.param("locales/ru.json", {"promotionalText": None}, id="missing promo"),
+    ],
+)
+def test_bad_metadata_is_refused_before_writing(monkeypatch, metadata, client_factory, relpath, updates):
+    path = metadata / relpath
+    data = {k: v for k, v in (json.loads(path.read_text()) | updates).items() if v is not None}
+    path.write_text(json.dumps(data))
     calls = []
     monkeypatch.setattr(asc.urllib.request, "urlopen", fake_api(calls, True))
     with pytest.raises(asc.ASCError):
