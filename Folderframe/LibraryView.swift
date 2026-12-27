@@ -47,6 +47,19 @@ extension View {
       .controlSize(.large)
   }
 
+  func libraryErrorAlert(_ library: VideoLibrary, when active: Bool = true) -> some View {
+    alert(
+      "Something went wrong",
+      isPresented: Binding(
+        get: { active && library.errorMessage != nil },
+        set: { if !$0 { library.errorMessage = nil } })
+    ) {
+      Button("OK", role: .cancel) {}
+    } message: {
+      Text(library.errorMessage ?? "")
+    }
+  }
+
   /// Leading cancellation action shared by single-view sheets.
   func frameSheetCloseToolbar() -> some View {
     modifier(SheetCloseToolbar())
@@ -161,15 +174,8 @@ struct LibraryView: View {
         player.play(movie, library: library, progress: progress)
       }
     }
-    .alert(
-      "Something went wrong",
-      isPresented: Binding(
-        get: { library.errorMessage != nil }, set: { if !$0 { library.errorMessage = nil } })
-    ) {
-      Button("OK", role: .cancel) {}
-    } message: {
-      Text(library.errorMessage ?? "")
-    }
+    // A presented sheet shows the alert itself: one behind it could not appear.
+    .libraryErrorAlert(library, when: !showingFolders)
   }
 
   /// Scrolls at accessibility text sizes, where the message pushes the button off screen.
@@ -188,6 +194,7 @@ struct LibraryView: View {
         Button("Choose files or folders", systemImage: "folder") { importing = true }
           .framePrimaryButton()
         Link("Privacy Policy", destination: AppLinks.privacy).font(.footnote).tint(.primary)
+          .frame(minHeight: 44).contentShape(.rect)
       }
       .frame(maxWidth: 680).frame(maxWidth: .infinity).padding(.horizontal, 24).padding(.bottom, 24)
     }
@@ -242,7 +249,9 @@ struct LibraryView: View {
           HStack {
             folderPicker
             Text(library.videos.count, format: .number)
-              .font(.subheadline.monospacedDigit()).foregroundStyle(Color.secondary)
+              .font(.subheadline.monospacedDigit())
+              .foregroundStyle(Palette.secondaryText)
+              .accessibilityLabel(Text("\(library.videos.count) videos"))
             Spacer(minLength: 0)
           }
           .textCase(nil)
@@ -250,11 +259,11 @@ struct LibraryView: View {
         }
       }
       if let status = library.status {
-        Text(status).font(.footnote).foregroundStyle(.secondary)
+        Text(status).font(.footnote).foregroundStyle(Palette.secondaryText)
       }
       let upNext = query.isEmpty ? progress.continueWatching(in: library) : []
       if !upNext.isEmpty {
-        Section("Continue Watching") {
+        Section {
           ForEach(upNext) { video in
             Button {
               player.play(video, library: library, progress: progress)
@@ -264,19 +273,23 @@ struct LibraryView: View {
             .buttonStyle(.plain)
             .modifier(WatchedActions(video: video, progress: progress))
           }
+        } header: {
+          Text("Continue Watching").foregroundStyle(Palette.secondaryText)
         }
       }
       if !shows.isEmpty {
-        Section("Shows") {
+        Section {
           ForEach(shows) { show in
             NavigationLink(value: show.id) {
               ShowRow(show: show, progress: progress)
             }
           }
+        } header: {
+          Text("Shows").foregroundStyle(Palette.secondaryText)
         }
       }
       if !movies.isEmpty {
-        Section("Movies") {
+        Section {
           ForEach(movies) { video in
             HStack(spacing: 4) {
               Button {
@@ -304,16 +317,22 @@ struct LibraryView: View {
                 video: video, progress: progress,
                 onDetails: video.catalogMovie != nil ? { inspectedMovie = video } : nil))
           }
+        } header: {
+          Text("Movies").foregroundStyle(Palette.secondaryText)
         }
       }
-      if query.isEmpty, shows.isEmpty, movies.isEmpty, !library.isRefreshing {
-        Text("No videos in the connected folders yet.").foregroundStyle(.secondary)
+      // A status already explains an empty list when the folders cannot be read.
+      if query.isEmpty, shows.isEmpty, movies.isEmpty, !library.isRefreshing, library.status == nil
+      {
+        Text("No videos in the connected folders yet.").foregroundStyle(Palette.secondaryText)
       }
     }
     // Over the list rather than in a row, so it reads as the system's full-screen search state.
     .overlay {
       if !query.isEmpty, shows.isEmpty, movies.isEmpty {
         ContentUnavailableView.search(text: query)
+      } else if library.isRefreshing, library.videos.isEmpty {
+        ProgressView().controlSize(.large)
       }
     }
     .searchable(text: $search, prompt: Text("Shows and movies"))
@@ -365,9 +384,11 @@ struct ShowRow: View {
     if unwatched == 0 {
       return String(localized: "All watched")
     }
+    // Specials are not one of the show's seasons.
+    let seasons = show.seasons.filter { $0.number > 0 }.count
     let size =
-      show.seasons.count > 1
-      ? String(localized: "\(show.seasons.count) seasons")
+      seasons > 1
+      ? String(localized: "\(seasons) seasons")
       : String(localized: "\(episodeCount) episodes")
     return "\(size) · " + String(localized: "\(unwatched) unwatched")
   }
@@ -502,7 +523,7 @@ struct ShowView: View {
             episodeButton(video)
           }
         } header: {
-          seasonTitle(season.number)
+          seasonTitle(season.number).foregroundStyle(Palette.secondaryText)
         }
       }
     }
@@ -565,7 +586,9 @@ struct EpisodeRow: View {
         .font(.body.monospacedDigit()).foregroundStyle(Palette.secondaryText)
         .frame(minWidth: 24, alignment: .trailing)
         .padding(.top, 2)
-        .accessibilityHidden(true)
+        .accessibilityLabel("Episode \(video.episode ?? 0)")
+        // An untitled episode's title already is its number.
+        .accessibilityHidden(video.episode == nil || video.effectiveTitle.isEmpty)
       VideoRow(video: video, progress: progress, showContext: false)
     }
   }
@@ -767,28 +790,27 @@ private struct ArtworkBanner: View {
 
 struct FoldersView: View {
   @Bindable var library: VideoLibrary
-  @State private var pendingRemoval: VideoSource?
 
   var body: some View {
     NavigationStack {
       List {
         Section {
           ForEach(library.connections) { source in
-            Label(source.name, systemImage: source.isFolder ? "folder" : "film")
-              .swipeActions {
-                Button("Disconnect", role: .destructive) { pendingRemoval = source }
-              }
+            SourceRow(source: source, library: library)
           }
         } footer: {
           Text("Disconnecting removes a folder from Folderframe only. Its files stay in Files.")
+            .foregroundStyle(Palette.secondaryText)
         }
         Section {
           Toggle("Episode details", isOn: $library.onlineMetadataEnabled)
         } footer: {
           if library.usesTMDB {
             Text("Looks up titles and preview images on TMDB by show or movie name.")
+              .foregroundStyle(Palette.secondaryText)
           } else {
             Text("Looks up episode titles and preview images on TVmaze by show name.")
+              .foregroundStyle(Palette.secondaryText)
           }
         }
         Section {
@@ -808,6 +830,7 @@ struct FoldersView: View {
         } footer: {
           if library.usesTMDB {
             Text("This product uses the TMDB API but is not endorsed or certified by TMDB.")
+              .foregroundStyle(Palette.secondaryText)
           }
         }
       }
@@ -816,22 +839,51 @@ struct FoldersView: View {
       .navigationTitle("Folders")
       .navigationBarTitleDisplayMode(.inline)
       .frameSheetCloseToolbar()
-      .confirmationDialog(
-        "Disconnect \(pendingRemoval?.name ?? "")?",
-        isPresented: Binding(
-          get: { pendingRemoval != nil }, set: { if !$0 { pendingRemoval = nil } }),
-        titleVisibility: .visible
-      ) {
-        Button("Disconnect", role: .destructive) {
-          guard let source = pendingRemoval else { return }
-          Task {
-            do { try await library.disconnectSource(id: source.id) } catch {
-              library.errorMessage = error.localizedDescription
-            }
-          }
+      .libraryErrorAlert(library)
+    }
+  }
+}
+
+/// A connected source with a visible Disconnect button, also offered by swiping and by touching
+/// and holding the row.
+private struct SourceRow: View {
+  let source: VideoSource
+  let library: VideoLibrary
+  @State private var confirming = false
+
+  var body: some View {
+    HStack(spacing: 8) {
+      Label(source.name, systemImage: source.isFolder ? "folder" : "film")
+      Spacer(minLength: 0)
+      Button("Disconnect", systemImage: "minus.circle") { confirming = true }
+        .labelStyle(.iconOnly).font(.title3)
+        .frame(width: 44, height: 44).contentShape(.rect)
+        .buttonStyle(.borderless).tint(.red)
+        // The touch target reaches into the row's own insets instead of growing the row.
+        .padding(.vertical, -11)
+        // On the button, so the confirmation points at it.
+        .confirmationDialog(
+          "Disconnect \(source.name)?", isPresented: $confirming, titleVisibility: .visible
+        ) {
+          Button("Disconnect", role: .destructive, action: disconnect)
+        } message: {
+          Text("Disconnecting removes a folder from Folderframe only. Its files stay in Files.")
         }
-      } message: {
-        Text("Disconnecting removes a folder from Folderframe only. Its files stay in Files.")
+    }
+    .swipeActions {
+      Button("Disconnect") { confirming = true }.tint(.red)
+    }
+    .contextMenu {
+      Button("Disconnect", systemImage: "minus.circle", role: .destructive) { confirming = true }
+    }
+  }
+
+  private func disconnect() {
+    Task {
+      do {
+        try await library.disconnectSource(id: source.id)
+      } catch {
+        library.errorMessage = error.localizedDescription
       }
     }
   }

@@ -15,19 +15,21 @@ final class FolderframeUITests: XCTestCase {
   }
 
   /// Every launch isolates storage, so a run on the owner's iPhone never touches the library.
-  private func launch(_ fixtures: String? = nil) {
+  private func launch(_ fixtures: String? = nil, extra: [String] = ["--keep-controls"]) {
     app = XCUIApplication()
     app.launchArguments =
-      ["--isolated-storage", "--keep-controls", "-onlineMetadataEnabled", "NO"]
+      ["--isolated-storage", "-onlineMetadataEnabled", "NO"] + extra
       + (fixtures.map { ["--library-folder", $0] } ?? [])
     app.launch()
   }
 
-  private func launchWithFixtures() throws {
+  @discardableResult
+  private func launchWithFixtures(extra: [String] = ["--keep-controls"]) throws -> URL {
     guard let fixtures = ProcessInfo.processInfo.environment["FOLDERFRAME_FIXTURES"] else {
       throw XCTSkip("Run through scripts/check-ui.sh, which generates the video fixtures.")
     }
-    launch(fixtures)
+    launch(fixtures, extra: extra)
+    return URL(fileURLWithPath: fixtures)
   }
 
   func testEmptyLibraryOffersFolderAndPrivacyPolicy() {
@@ -74,11 +76,26 @@ final class FolderframeUITests: XCTestCase {
       .completed, "\(label) position did not advance")
   }
 
+  /// Faded controls stay in the accessibility tree but take no touches.
+  private func waitForControlsToFade() {
+    XCTAssertTrue(
+      app.buttons["Close"].wait(for: \.isHittable, toEqual: false, timeout: 15),
+      "the controls never fade")
+  }
+
+  private func open(_ title: String) {
+    let item = row(title)
+    XCTAssertTrue(item.waitForExistence(timeout: 15))
+    reveal(item)
+    item.tap()
+  }
+
   /// VLC reports an unreadable file as ended; the player must say it failed, not mark it watched.
   func testUnplayableVideoReportsFailure() throws {
     try launchWithFixtures()
     let broken = row("Broken Reel")
-    XCTAssertTrue(broken.waitForExistence(timeout: 15))
+    XCTAssertTrue(row("Night Signal").waitForExistence(timeout: 15))
+    // At large text sizes the row exists only once scrolled to.
     reveal(broken)
     broken.tap()
     XCTAssertTrue(
@@ -89,6 +106,106 @@ final class FolderframeUITests: XCTestCase {
     XCTAssertTrue(broken.waitForExistence(timeout: 5))
     // The row's label joins its title, year and, once watched, "Watched".
     XCTAssertFalse(broken.label.contains("Watched"), "an unplayable video was marked watched")
+  }
+
+  /// A video that cannot be fetched offers a retry, which plays it once the file is back.
+  func testMissingVideoCanBeRetried() throws {
+    let fixtures = try launchWithFixtures()
+    let next = fixtures.appendingPathComponent(
+      "Shows/Night Signal/Season 1/Night.Signal.S01E02.1080p.WEB-DL.mkv")
+    let away = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID()).mkv")
+    open("Night Signal")
+    app.buttons["Play S01E01"].tap()
+    waitForPlayback("first episode")
+    try FileManager.default.moveItem(at: next, to: away)
+    // A failed assertion skips defer; the other tests need the file back.
+    addTeardownBlock { try? FileManager.default.moveItem(at: away, to: next) }
+    app.buttons["Next episode"].tap()
+    let retry = app.buttons["Try Again"]
+    XCTAssertTrue(retry.waitForExistence(timeout: 15), "the failure offers no retry")
+    XCTAssertFalse(app.sliders["Playback position"].exists, "a failed video shows a timeline")
+    XCTAssertLessThanOrEqual(
+      app.staticTexts["Night Signal · S01E02"].frame.maxY,
+      app.staticTexts["Can't play this video"].frame.minY, "the message covers the title")
+    keep("player-retry")
+    try FileManager.default.moveItem(at: away, to: next)
+    retry.tap()
+    waitForPlayback("retried episode")
+  }
+
+  /// Leaving the app pauses the video; its controls must be there on return.
+  func testControlsReturnWhenPausedFromOutside() throws {
+    try launchWithFixtures(extra: [])
+    open("Test Pattern")
+    let close = app.buttons["Close"]
+    XCTAssertTrue(close.waitForExistence(timeout: 15))
+    waitForControlsToFade()
+    // Home does nothing on the iPhone Duo simulator, so another app takes the screen.
+    XCUIApplication(bundleIdentifier: "com.apple.Preferences").activate()
+    XCTAssertTrue(app.wait(for: .runningBackground, timeout: 15), "the app is still on screen")
+    app.activate()
+    XCTAssertTrue(app.buttons["Play"].waitForExistence(timeout: 10), "the video did not pause")
+    XCTAssertTrue(close.isHittable, "paused without controls")
+  }
+
+  /// Neither the fading controls nor time ticks may close a menu the person is reading.
+  func testMenuStaysOpenWhilePlaying() throws {
+    try launchWithFixtures(extra: [])
+    open("Night Signal")
+    app.buttons["Play S01E01"].tap()
+    let subtitles = app.buttons["Subtitles"]
+    XCTAssertTrue(subtitles.waitForExistence(timeout: 20))
+    subtitles.tap()
+    let off = app.buttons["Off"]
+    XCTAssertTrue(off.waitForExistence(timeout: 5), "the menu did not stay open")
+    XCTAssertFalse(off.waitForNonExistence(timeout: 6), "the menu closed by itself")
+    off.tap()
+    waitForControlsToFade()
+  }
+
+  /// The timeline runs left to right in every language, and a tap seeks to where it lands.
+  func testTimelineSeeksUnderTheFingerInArabic() throws {
+    try launchWithFixtures(extra: ["--keep-controls", "-AppleLanguages", "(ar)"])
+    open("Test Pattern")
+    let pause = app.buttons["إيقاف مؤقت"]
+    XCTAssertTrue(pause.waitForExistence(timeout: 30))
+    let timeline = app.sliders.firstMatch
+    XCTAssertTrue(timeline.waitForExistence(timeout: 15))
+    pause.tap()
+    timeline.coordinate(withNormalizedOffset: CGVector(dx: 0.7, dy: 0.5)).tap()
+    keep("player-arabic")
+    // The film lasts 20 seconds.
+    let seconds = (timeline.value as? String ?? "").compactMap(\.wholeNumberValue)
+      .reduce(0) { $0 * 10 + $1 }
+    XCTAssertEqual(Double(seconds), 14, accuracy: 1)
+    // The bar cannot be read from the hierarchy; the buttons mirror together with it.
+    XCTAssertLessThan(
+      app.buttons["التخطي للخلف 10 ثوانٍ"].frame.midX,
+      app.buttons["التخطي للأمام 10 ثوانٍ"].frame.midX, "the playback controls are mirrored")
+    let elapsed = app.staticTexts.matching(
+      NSPredicate(format: "label BEGINSWITH '0:1' OR label BEGINSWITH '٠:١'")
+    ).firstMatch
+    XCTAssertLessThan(elapsed.frame.midX, app.frame.midX, "the timeline is mirrored")
+  }
+
+  func testFolderDisconnectsFromItsVisibleButton() throws {
+    try launchWithFixtures()
+    XCTAssertTrue(row("Night Signal").waitForExistence(timeout: 15))
+    app.buttons.matching(
+      NSPredicate(format: "label == 'Folders' AND identifier != 'folderPicker'")
+    ).firstMatch.tap()
+    let disconnect = app.buttons["Disconnect"].firstMatch
+    XCTAssertTrue(disconnect.waitForExistence(timeout: 5), "no visible way to disconnect")
+    keep("folders")
+    disconnect.tap()
+    let question = app.staticTexts.matching(
+      NSPredicate(format: "label BEGINSWITH 'Disconnect ' AND label ENDSWITH '?'")
+    ).firstMatch
+    XCTAssertTrue(question.waitForExistence(timeout: 5), "disconnecting did not ask first")
+    keep("disconnect-confirmation")
+    // The confirmation's button comes after the row's.
+    app.buttons.matching(identifier: "Disconnect").allElementsBoundByIndex.last?.tap()
+    XCTAssertTrue(disconnect.waitForNonExistence(timeout: 5), "the folder is still connected")
   }
 
   /// Capture with the original flights from scripts/make-story.py, without catalog lookups.
@@ -133,7 +250,7 @@ final class FolderframeUITests: XCTestCase {
   }
 
   func testEpisodeAndMoviePlayThroughVLC() throws {
-    try launchWithFixtures()
+    let folder = try launchWithFixtures().lastPathComponent
     let show = row("Night Signal")
     XCTAssertTrue(show.waitForExistence(timeout: 15))
     keep("library")
@@ -142,9 +259,6 @@ final class FolderframeUITests: XCTestCase {
     let picker = app.buttons["folderPicker"]
     XCTAssertEqual(picker.value as? String, "All videos")
     XCTAssertLessThan(picker.frame.width, app.frame.width / 2, "the capsule is stretched")
-    let folder = URL(
-      fileURLWithPath: ProcessInfo.processInfo.environment["FOLDERFRAME_FIXTURES"] ?? ""
-    ).lastPathComponent
     picker.tap()
     XCTAssertTrue(app.buttons[folder].waitForExistence(timeout: 5), "the folder is not offered")
     keep("folder-menu")
