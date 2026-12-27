@@ -1,3 +1,4 @@
+import StoreKit
 import SwiftUI
 
 @main
@@ -21,6 +22,7 @@ struct FolderframeApp: App {
   var body: some Scene {
     WindowGroup {
       LibraryView(library: library, progress: progress, player: player)
+        .modifier(ReviewPromptTrigger(canPrompt: scenePhase == .active && !player.isPresented))
         .environment(thumbnails)
         .fullScreenCover(
           isPresented: Binding(
@@ -58,6 +60,19 @@ struct FolderframeApp: App {
             break
           }
         }
+    }
+  }
+}
+
+private struct ReviewPromptTrigger: ViewModifier {
+  let canPrompt: Bool
+  @Environment(\.requestReview) private var requestReview
+
+  func body(content: Content) -> some View {
+    content.onChange(of: canPrompt) {
+      if canPrompt, ReviewPrompt.consumePromptIfEligible() {
+        requestReview()
+      }
     }
   }
 }

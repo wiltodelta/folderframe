@@ -348,6 +348,7 @@ final class VideoPlayer {
       return
     }
     log.info("Finished \(self.current?.relativePath ?? "", privacy: .public)")
+    ReviewPrompt.recordCompletedVideo()
     if nextEpisode != nil {
       playNext()
     } else {
