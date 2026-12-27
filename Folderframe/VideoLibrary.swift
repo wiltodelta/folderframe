@@ -127,6 +127,8 @@ struct Season: Identifiable, Equatable {
   let number: Int
   let episodes: [Video]
   var id: Int { number }
+  /// Specials (season 0) follow the numbered seasons, so a show starts at its first episode.
+  var order: Int { number == 0 ? .max : number }
 }
 
 struct Show: Identifiable, Equatable {
@@ -431,7 +433,7 @@ final class VideoLibrary {
           episodes: items.sorted {
             ($0.episode ?? 0, $0.relativePath) < ($1.episode ?? 0, $1.relativePath)
           })
-      }.sorted { $0.number < $1.number }
+      }.sorted { $0.order < $1.order }
       let cached = onlineMetadataEnabled ? catalog.cachedShow(forKey: key) : nil
       return Show(
         id: key, name: name, seasons: seasons, catalog: cached?.info,
@@ -478,6 +480,8 @@ final class VideoLibrary {
     try saveIndex()
     publish()
     if observing { rebuildObservers() }
+    // Its "unavailable" or iCloud status goes with it.
+    if status != nil || isRefreshing { await refresh() }
   }
 
   private static func sourceName(_ url: URL) -> String {
@@ -562,9 +566,12 @@ final class VideoLibrary {
   // MARK: - Synchronization
 
   func refresh() async {
-    guard !sources.isEmpty else { return }
     if isRefreshing {
       refreshRequested = true
+      return
+    }
+    guard !sources.isEmpty else {
+      status = nil
       return
     }
     isRefreshing = true

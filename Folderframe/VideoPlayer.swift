@@ -38,7 +38,8 @@ final class VideoPlayer {
     case opening
     case playing
     case paused
-    case failed(String)
+    /// Only a failure that can pass on its own, such as a lost connection, offers a retry.
+    case failed(String, canRetry: Bool = false)
   }
 
   private(set) var current: Video?
@@ -50,7 +51,7 @@ final class VideoPlayer {
   private(set) var audioTrack: Int32 = -1
   private(set) var subtitleTrack: Int32 = -1
   private(set) var rate: Float = 1
-  /// Resolved once per video, because the player view reads it on every time tick.
+  /// Resolved once per video, so the player view never searches the library while drawing.
   private(set) var nextEpisode: Video?
 
   @ObservationIgnored private let vlc = VLCMediaPlayer()
@@ -77,6 +78,7 @@ final class VideoPlayer {
     vlc.delegate = bridge
     bridge.owner = self
     configureRemoteCommands()
+    observeAudioSession()
   }
 
   /// The view VLC draws into; the player view hands it over when it appears.
@@ -117,8 +119,8 @@ final class VideoPlayer {
         setPhase(
           .failed(
             String(
-              localized: "The video could not be downloaded. Check your connection and try again."))
-        )
+              localized: "The video could not be downloaded. Check your connection and try again."),
+            canRetry: true))
         return
       }
       guard openToken == token else { return }
@@ -152,7 +154,11 @@ final class VideoPlayer {
       let values = try url.resourceValues(forKeys: [
         .isUbiquitousItemKey, .ubiquitousItemDownloadingStatusKey,
       ])
-      guard values.isCloudPlaceholder else { return }
+      guard values.isCloudPlaceholder else {
+        // A provider that went away fails here; VLC would call the file unplayable instead.
+        _ = try url.checkResourceIsReachable()
+        return
+      }
       var coordinationError: NSError?
       NSFileCoordinator().coordinate(readingItemAt: url, options: [], error: &coordinationError) {
         _ in
@@ -183,7 +189,7 @@ final class VideoPlayer {
   }
 
   func seek(to seconds: Double) {
-    guard duration > 0 else { return }
+    guard duration > 0, phase == .playing || phase == .paused else { return }
     let clamped = min(max(seconds, 0), duration)
     vlc.time = VLCTime(int: Int32(clamped * 1000))
     time = clamped
@@ -235,6 +241,11 @@ final class VideoPlayer {
     }
   }
 
+  func retry() {
+    guard let current, let library, let progress else { return }
+    play(current, library: library, progress: progress)
+  }
+
   private func releaseAccess() {
     scopedRoot?.stopAccessingSecurityScopedResource()
     scopedRoot = nil
@@ -244,6 +255,37 @@ final class VideoPlayer {
     guard let current, let progress, duration > 0, time > 0 else { return }
     progress.record(current, position: time, duration: duration)
     lastSaved = time
+  }
+
+  // MARK: - Audio session
+
+  /// VLC keeps playing through the speaker when headphones disconnect, and a call can silence it
+  /// without a state change; iOS expects a player to pause for both.
+  private func observeAudioSession() {
+    for name in [AVAudioSession.routeChangeNotification, AVAudioSession.interruptionNotification] {
+      NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) {
+        [weak self] notification in
+        guard Self.interruptsPlayback(notification) else { return }
+        MainActor.assumeIsolated {
+          guard let self, self.isPlaying else { return }
+          self.pause()
+        }
+      }
+    }
+  }
+
+  nonisolated static func interruptsPlayback(_ notification: Notification) -> Bool {
+    func value(_ key: String) -> UInt? { notification.userInfo?[key] as? UInt }
+    switch notification.name {
+    case AVAudioSession.routeChangeNotification:
+      return value(AVAudioSessionRouteChangeReasonKey)
+        == AVAudioSession.RouteChangeReason.oldDeviceUnavailable.rawValue
+    case AVAudioSession.interruptionNotification:
+      return value(AVAudioSessionInterruptionTypeKey)
+        == AVAudioSession.InterruptionType.began.rawValue
+    default:
+      return false
+    }
   }
 
   // MARK: - VLC events

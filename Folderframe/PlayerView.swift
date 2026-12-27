@@ -28,12 +28,20 @@ private struct RoutePicker: UIViewRepresentable {
   func updateUIView(_ uiView: AVRoutePickerView, context: Context) {}
 }
 
+extension View {
+  /// Playback controls and the timeline keep their direction in right-to-left languages, as the
+  /// system player's do.
+  fileprivate func mediaDirection() -> some View {
+    environment(\.layoutDirection, .leftToRight)
+  }
+}
+
 struct PlayerView: View {
   let player: VideoPlayer
   @State private var controlsVisible = true
-  @State private var scrubPosition: Double?
   @State private var hideTask: Task<Void, Never>?
-  @Environment(\.dynamicTypeSize) private var typeSize
+  /// The direction of a double-tap skip, shown briefly while the controls are hidden.
+  @State private var skipFeedback: Double?
   @Environment(\.verticalSizeClass) private var verticalSize
   @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
 
@@ -43,10 +51,14 @@ struct PlayerView: View {
       VideoSurface(player: player).ignoresSafeArea()
         .accessibilityHidden(true)
       tapZones
+      dimming
       status
-      if controlsVisible {
-        controls.transition(.opacity)
-      }
+      skipIndicator
+      // Hidden rather than removed: removing a button closes the menu opened from it. Switch and
+      // Voice Control keep reaching the buttons meanwhile.
+      controls
+        .opacity(controlsVisible ? 1 : 0)
+        .allowsHitTesting(controlsVisible)
     }
     // Swiping down closes the player, as it does the system one; Close stays for VoiceOver.
     .gesture(
@@ -58,12 +70,25 @@ struct PlayerView: View {
         }
       }
     )
+    .accessibilityAction(.escape) { player.close() }
     .statusBarHidden(!controlsVisible)
     .persistentSystemOverlays(controlsVisible ? .automatic : .hidden)
     .preferredColorScheme(.dark)
     .onAppear { scheduleHide() }
     .onChange(of: voiceOver) { setControls(true) }
-    .onChange(of: player.phase) { scheduleHide() }
+    .onChange(of: player.phase) {
+      // A pause from outside, a failure or a download must not leave a screen without Close.
+      if player.phase == .playing || player.phase == .opening {
+        scheduleHide()
+      } else {
+        setControls(true)
+      }
+    }
+    .task(id: skipFeedback) {
+      guard skipFeedback != nil else { return }
+      do { try await Task.sleep(for: .milliseconds(600)) } catch { return }
+      withAnimation(.easeOut(duration: 0.2)) { skipFeedback = nil }
+    }
   }
 
   /// A tap shows or hides the controls; a double tap on either half skips 10 seconds.
@@ -74,12 +99,28 @@ struct PlayerView: View {
     }
     .ignoresSafeArea()
     .accessibilityHidden(true)
+    .mediaDirection()
+  }
+
+  @ViewBuilder
+  private var skipIndicator: some View {
+    if let skipFeedback {
+      Image(systemName: skipFeedback < 0 ? "gobackward.10" : "goforward.10")
+        .font(.system(size: 36)).foregroundStyle(.white)
+        .frame(width: 80, height: 80).background(.black.opacity(0.5), in: .circle)
+        .frame(maxWidth: .infinity, alignment: skipFeedback < 0 ? .leading : .trailing)
+        .padding(.horizontal, 40)
+        .allowsHitTesting(false).accessibilityHidden(true)
+        .mediaDirection()
+        .transition(.opacity)
+    }
   }
 
   private func tapZone(skipping seconds: Double) -> some View {
     Color.clear.contentShape(Rectangle())
       .onTapGesture(count: 2) {
         player.skip(seconds)
+        if !controlsVisible { skipFeedback = seconds }
         scheduleHide()
       }
       .onTapGesture { setControls(voiceOver || !controlsVisible) }
@@ -96,16 +137,31 @@ struct PlayerView: View {
       .foregroundStyle(.white)
     case .opening:
       ProgressView().controlSize(.large).tint(.white)
-    case .failed(let message):
-      ContentUnavailableView {
-        Label("Can't play this video", systemImage: "exclamationmark.triangle")
-      } description: {
-        Text(message)
-      }
-      .foregroundStyle(.white)
     default:
       EmptyView()
     }
+  }
+
+  private func failure(_ message: String, canRetry: Bool) -> some View {
+    ContentUnavailableView {
+      Label("Can't play this video", systemImage: "exclamationmark.triangle")
+    } description: {
+      Text(message)
+    } actions: {
+      if canRetry {
+        Button("Try Again") { player.retry() }.framePrimaryButton()
+      }
+    }
+  }
+
+  /// Dimmed throughout, so the white buttons in the middle stand out on a bright picture.
+  private var dimming: some View {
+    LinearGradient(
+      colors: [0.7, 0.4, 0.4, 0.7].map { .black.opacity($0) }, startPoint: .top, endPoint: .bottom
+    )
+    .ignoresSafeArea()
+    .opacity(controlsVisible ? 1 : 0)
+    .allowsHitTesting(false)
   }
 
   private var controls: some View {
@@ -115,29 +171,29 @@ struct PlayerView: View {
         videoTitle
       }
       Spacer()
-      // While opening, downloading or failed, the status message holds the center alone.
-      if player.phase == .playing || player.phase == .paused {
+      switch player.phase {
+      case .playing, .paused:
         transport
+      case .failed(let message, let canRetry):
+        // Between the bars, scrolling when large text leaves no room.
+        ViewThatFits(in: .vertical) {
+          failure(message, canRetry: canRetry)
+          ScrollView { failure(message, canRetry: canRetry) }
+        }
+      default:
+        // While opening or downloading, the status holds the center alone.
+        EmptyView()
       }
       Spacer()
       bottomBar
     }
     .padding(.horizontal, 16)
     .padding(.vertical, 8)
-    .background {
-      LinearGradient(
-        colors: [.black.opacity(0.6), .clear, .clear, .black.opacity(0.6)], startPoint: .top,
-        endPoint: .bottom
-      )
-      .ignoresSafeArea()
-      .allowsHitTesting(false)
-    }
     .foregroundStyle(.white)
   }
 
-  private var separateTitle: Bool {
-    typeSize.isAccessibilitySize && verticalSize == .regular
-  }
+  /// In portrait the buttons leave the title a sliver, so it takes the full width below them.
+  private var separateTitle: Bool { verticalSize == .regular }
 
   private var videoTitle: some View {
     Text(player.current?.playerTitle ?? "")
@@ -243,20 +299,23 @@ struct PlayerView: View {
       }
       .accessibilityLabel("Forward 10 seconds")
     }
+    .mediaDirection()
     .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+  }
+
+  private var failed: Bool {
+    if case .failed = player.phase { return true }
+    return false
   }
 
   private var bottomBar: some View {
     VStack(spacing: 4) {
-      if player.duration > 0 {
-        timeline
-        HStack {
-          Text(timestamp(scrubPosition ?? player.time))
-          Spacer()
-          Text("-" + timestamp(max(player.duration - (scrubPosition ?? player.time), 0)))
+      if !failed {
+        PlaybackTimeline(player: player) {
+          hideTask?.cancel()
+        } onSeek: {
+          scheduleHide()
         }
-        .font(.caption.monospacedDigit())
-        .foregroundStyle(.white.opacity(0.85))
       }
       if let next = player.nextEpisode {
         HStack {
@@ -268,52 +327,10 @@ struct PlayerView: View {
           }
           .frameGlassButton()
           .accessibilityLabel("Next episode")
+          .accessibilityValue(next.playerTitle)
         }
       }
     }
-  }
-
-  /// A thin bar that thickens while dragged, like the system player's, in place of a Slider.
-  private var timeline: some View {
-    let shown = scrubPosition ?? player.time
-    let fraction = min(max(shown / player.duration, 0), 1)
-    return GeometryReader { geometry in
-      ZStack(alignment: .leading) {
-        Capsule().fill(.white.opacity(0.3))
-        Capsule().fill(.white).frame(width: geometry.size.width * fraction)
-      }
-      .frame(height: scrubPosition == nil ? 6 : 12)
-      .frame(maxHeight: .infinity)
-      .contentShape(Rectangle())
-      .gesture(
-        DragGesture(minimumDistance: 0)
-          .onChanged { drag in
-            hideTask?.cancel()
-            let x = min(max(drag.location.x / geometry.size.width, 0), 1)
-            scrubPosition = x * player.duration
-          }
-          .onEnded { _ in
-            if let position = scrubPosition { player.seek(to: position) }
-            scrubPosition = nil
-            scheduleHide()
-          })
-    }
-    .frame(height: 44)
-    .animation(.easeOut(duration: 0.15), value: scrubPosition == nil)
-    .accessibilityRepresentation {
-      Slider(
-        value: Binding(get: { player.time }, set: { player.seek(to: $0) }),
-        in: 0...player.duration
-      ) {
-        Text("Playback position")
-      }
-      .accessibilityValue(Text(timestamp(shown)))
-    }
-  }
-
-  private func timestamp(_ seconds: Double) -> String {
-    Duration.seconds(max(seconds, 0)).formatted(
-      seconds >= 3600 ? .time(pattern: .hourMinuteSecond) : .time(pattern: .minuteSecond))
   }
 
   private func setControls(_ visible: Bool) {
@@ -338,5 +355,74 @@ struct PlayerView: View {
       do { try await Task.sleep(for: .seconds(3)) } catch { return }
       withAnimation(.easeInOut(duration: 0.3)) { controlsVisible = false }
     }
+  }
+}
+
+/// The timeline and its times. A view of its own, because it follows every time tick: redrawing
+/// the whole player that often closes an open menu.
+private struct PlaybackTimeline: View {
+  let player: VideoPlayer
+  let onScrub: () -> Void
+  let onSeek: () -> Void
+  @State private var scrubPosition: Double?
+
+  private var shown: Double { scrubPosition ?? player.time }
+
+  var body: some View {
+    if player.duration > 0 {
+      VStack(spacing: 4) {
+        timeline
+        HStack {
+          Text(timestamp(shown))
+          Spacer()
+          Text("-" + timestamp(max(player.duration - shown, 0)))
+        }
+        .font(.caption.monospacedDigit())
+        .foregroundStyle(.white.opacity(0.85))
+      }
+      .mediaDirection()
+    }
+  }
+
+  /// A thin bar that thickens while dragged, like the system player's, in place of a Slider.
+  private var timeline: some View {
+    let fraction = min(max(shown / player.duration, 0), 1)
+    return GeometryReader { geometry in
+      ZStack(alignment: .leading) {
+        Capsule().fill(.white.opacity(0.3))
+        Capsule().fill(.white).frame(width: geometry.size.width * fraction)
+      }
+      .frame(height: scrubPosition == nil ? 6 : 12)
+      .frame(maxHeight: .infinity)
+      .contentShape(Rectangle())
+      .gesture(
+        DragGesture(minimumDistance: 0)
+          .onChanged { drag in
+            onScrub()
+            let x = min(max(drag.location.x / geometry.size.width, 0), 1)
+            scrubPosition = x * player.duration
+          }
+          .onEnded { _ in
+            if let position = scrubPosition { player.seek(to: position) }
+            scrubPosition = nil
+            onSeek()
+          })
+    }
+    .frame(height: 44)
+    .animation(.easeOut(duration: 0.15), value: scrubPosition == nil)
+    .accessibilityRepresentation {
+      Slider(
+        value: Binding(get: { player.time }, set: { player.seek(to: $0) }),
+        in: 0...player.duration
+      ) {
+        Text("Playback position")
+      }
+      .accessibilityValue(Text(timestamp(shown)))
+    }
+  }
+
+  private func timestamp(_ seconds: Double) -> String {
+    Duration.seconds(max(seconds, 0)).formatted(
+      seconds >= 3600 ? .time(pattern: .hourMinuteSecond) : .time(pattern: .minuteSecond))
   }
 }

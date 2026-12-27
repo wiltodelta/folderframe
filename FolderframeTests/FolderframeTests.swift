@@ -160,6 +160,25 @@ final class MediaTrackTests: XCTestCase {
   }
 }
 
+final class AudioSessionTests: XCTestCase {
+  func testLostHeadphonesAndCallsPausePlayback() {
+    func route(_ reason: AVAudioSession.RouteChangeReason) -> Notification {
+      Notification(
+        name: AVAudioSession.routeChangeNotification,
+        userInfo: [AVAudioSessionRouteChangeReasonKey: reason.rawValue])
+    }
+    func interruption(_ type: AVAudioSession.InterruptionType) -> Notification {
+      Notification(
+        name: AVAudioSession.interruptionNotification,
+        userInfo: [AVAudioSessionInterruptionTypeKey: type.rawValue])
+    }
+    XCTAssertTrue(VideoPlayer.interruptsPlayback(route(.oldDeviceUnavailable)))
+    XCTAssertFalse(VideoPlayer.interruptsPlayback(route(.newDeviceAvailable)))
+    XCTAssertTrue(VideoPlayer.interruptsPlayback(interruption(.began)))
+    XCTAssertFalse(VideoPlayer.interruptsPlayback(interruption(.ended)))
+  }
+}
+
 final class FrameMetricsTests: XCTestCase {
   private func makeImage(
     width: Int = 64, height: Int = 36, pixel: (_ x: Int, _ y: Int) -> UInt8
@@ -607,6 +626,32 @@ final class ShowCatalogTests: XCTestCase {
       XCTAssertEqual(library.movies.map(\.parsed.title), ["First", "Second"])
     }
 
+    func testDisconnectingAnUnavailableFolderClearsItsStatus() async throws {
+      let gone = try folder("Gone", file: "First (2001).mkv")
+      let library = VideoLibrary(defaults: defaults)
+      try library.addSources([gone])
+      try FileManager.default.removeItem(at: gone)
+      await library.refresh()
+      XCTAssertNotNil(library.status)
+      try await library.disconnectSource(id: try XCTUnwrap(library.folders.first).id)
+      XCTAssertNil(library.status, "the status outlived its folder")
+    }
+
+    func testShowStartsAtItsFirstEpisodeAndEndsWithSpecials() async throws {
+      let show = try folder("Orbit", file: "Orbit.S00E01.mkv")
+      for (index, code) in ["S01E01", "S02E01"].enumerated() {
+        try Data(repeating: 0, count: 100 + index).write(
+          to: show.appendingPathComponent("Orbit.\(code).mkv"))
+      }
+      let library = VideoLibrary(defaults: defaults)
+      try library.addSources([show])
+      await library.refresh()
+      let orbit = try XCTUnwrap(library.shows.first)
+      XCTAssertEqual(orbit.episodes.compactMap(\.episodeCode), ["S01E01", "S02E01", "S00E01"])
+      let progress = WatchProgress(url: root.appendingPathComponent("progress.json"))
+      XCTAssertEqual(progress.nextUp(in: orbit)?.episodeCode, "S01E01")
+    }
+
     func testUnreadableVideoDoesNotBlockOtherPreviews() async throws {
       let url = try folder("Videos", file: "Broken (2001).mkv")
       try await writeVideo(to: url.appendingPathComponent("Good (2002).mp4"))
@@ -670,6 +715,8 @@ final class ShowCatalogTests: XCTestCase {
         to: url.appendingPathComponent("Brooklyn.Nine.Nine.S02E12.1080p.m4v"),
         title: "Beach House")
       let library = VideoLibrary(defaults: defaults)
+      // Local tags only: a catalog answer arriving in time would rename the show.
+      library.onlineMetadataEnabled = false
       try library.addSources([root.appendingPathComponent("Shows", isDirectory: true)])
       await library.refresh()
       await library.waitForMetadata()
