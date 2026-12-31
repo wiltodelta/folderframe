@@ -27,13 +27,18 @@ class FakeResponse(io.BytesIO):
         return False
 
 
+VERSION_ITEM = {"id": "item1", "relationships": {"appStoreVersion": {"data": {"type": "appStoreVersions", "id": "ver1"}}}}
+
+
 def fake_api(
     calls, existing_version, earlier_versions=True, open_items=None, bodies=None, current=None, pulled=False, placeholder=False,
-    old_checksum="old", delivery="COMPLETE", parts=None,
+    old_checksum="old", delivery="COMPLETE", parts=None, info_state="PREPARE_FOR_SUBMISSION",
 ):
     def urlopen(request, timeout):
         path = request.full_url.removeprefix(asc.API)
         calls.append((request.get_method(), path))
+        if path == "/v1/reviewSubmissionItems/item1":
+            open_items.clear()
         if bodies is not None and request.data and "signed" not in path:
             bodies.append((request.get_method(), path, json.loads(request.data)))
         if path.startswith("/v1/apps?"):
@@ -68,7 +73,7 @@ def fake_api(
             body = {}
         elif path.startswith("/v1/apps/app1/appInfos"):
             body = {"data": [{"id": "info0", "attributes": {"state": "READY_FOR_DISTRIBUTION"}},
-                             {"id": "info1", "attributes": {"state": "PREPARE_FOR_SUBMISSION"}}]}
+                             {"id": "info1", "attributes": {"state": info_state}}]}
         elif "appInfoLocalizations?" in path:
             body = {"data": [{"id": "infoloc1", "attributes": {"locale": "en-US"}}]}
         elif path.startswith("/v1/builds?"):
@@ -252,13 +257,28 @@ def test_unchanged_screenshots_are_not_uploaded(monkeypatch, metadata, frames, c
 @pytest.mark.parametrize("has_version", [True, False])
 def test_reused_submission_gets_the_version(monkeypatch, metadata, client_factory, has_version):
     calls = []
-    item = {"id": "item1", "relationships": {"appStoreVersion": {"data": {"type": "appStoreVersions", "id": "ver1"}}}}
-    monkeypatch.setattr(asc.urllib.request, "urlopen", fake_api(calls, True, open_items=[item] if has_version else []))
+    monkeypatch.setattr(asc.urllib.request, "urlopen", fake_api(calls, True, open_items=[VERSION_ITEM] if has_version else []))
     asc.release(client_factory(False), "1.2.0", "4", "Notes", submit=True, timeout=1)
     added = ("POST", "/v1/reviewSubmissionItems") in calls
     assert added == (not has_version)
     assert ("POST", "/v1/reviewSubmissions") not in calls
     assert ("PATCH", "/v1/reviewSubmissions/sub1") in calls
+
+
+def test_prepared_submission_can_be_finished_later(monkeypatch, metadata, frames, client_factory):
+    calls = []
+    api = fake_api(calls, True, open_items=[VERSION_ITEM], parts=[], info_state="READY_FOR_REVIEW")
+    monkeypatch.setattr(asc.urllib.request, "urlopen", api)
+    asc.release(client_factory(False), "1.2.0", "4", "Notes", submit=True, timeout=1, screenshots=frames)
+    assert ("PATCH", "/v1/appInfoLocalizations/infoloc1") in calls
+    # The version leaves the submission for the new screenshots and comes back before it is sent.
+    order = [
+        calls.index(("DELETE", "/v1/reviewSubmissionItems/item1")),
+        calls.index(("POST", "/v1/appScreenshots")),
+        calls.index(("POST", "/v1/reviewSubmissionItems")),
+        calls.index(("PATCH", "/v1/reviewSubmissions/sub1")),
+    ]
+    assert order == sorted(order)
 
 
 @pytest.mark.parametrize("pulled", [True, False])

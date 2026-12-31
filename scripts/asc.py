@@ -42,8 +42,15 @@ LIMITS = {"name": 30, "subtitle": 30, "keywords": 100, "promotionalText": 170, "
 SCREENSHOT_TYPE = "APP_IPHONE_67"
 # Storefronts that show the frames of another locale; the rest without frames fall back to en-US.
 SHARED_SCREENSHOTS = {"es-MX": "es-ES", "fr-CA": "fr-FR"}
-# App information states in which the name and subtitle can still change.
-EDITABLE_INFO = {"PREPARE_FOR_SUBMISSION", "DEVELOPER_REJECTED", "REJECTED", "METADATA_REJECTED"}
+# App information states in which the name and subtitle can still change. READY_FOR_REVIEW is a
+# version already in a review submission that is not sent yet.
+EDITABLE_INFO = {
+    "PREPARE_FOR_SUBMISSION",
+    "READY_FOR_REVIEW",
+    "DEVELOPER_REJECTED",
+    "REJECTED",
+    "METADATA_REJECTED",
+}
 # Version states that App Store Connect still lets the developer change.
 EDITABLE_VERSION = EDITABLE_INFO | {"INVALID_BINARY"}
 # Stands in for the IDs of objects a dry run does not create.
@@ -357,16 +364,26 @@ def wait_for_build(client: Client, app: str, version: str, build: str, timeout: 
         time.sleep(30)
 
 
-def prepare_submission(client: Client, app: str, version_id: str, submit: bool) -> None:
-    open_submissions = client.get(
+def unsent_submission(client: Client, app: str, version_id: str) -> tuple[str | None, list[str]]:
+    """The review submission that is not sent yet, with its items that hold the version."""
+    submissions = client.get(
         "/v1/reviewSubmissions",
         **{"filter[app]": app, "filter[platform]": "IOS", "filter[state]": "READY_FOR_REVIEW"},
     )["data"]
-    items = []
-    if open_submissions:
-        submission = open_submissions[0]["id"]
-        items = client.get(f"/v1/reviewSubmissions/{submission}/items", include="appStoreVersion")["data"]
-    else:
+    if not submissions:
+        return None, []
+    submission = submissions[0]["id"]
+    items = client.get(f"/v1/reviewSubmissions/{submission}/items", include="appStoreVersion")["data"]
+    return submission, [
+        item["id"]
+        for item in items
+        if (item["relationships"].get("appStoreVersion", {}).get("data") or {}).get("id") == version_id
+    ]
+
+
+def prepare_submission(client: Client, app: str, version_id: str, submit: bool) -> None:
+    submission, items = unsent_submission(client, app, version_id)
+    if not submission:
         submission = client.request(
             "POST",
             "/v1/reviewSubmissions",
@@ -379,10 +396,7 @@ def prepare_submission(client: Client, app: str, version_id: str, submit: bool) 
             },
         )["data"]["id"]
     # A run that failed after creating the submission leaves it without the version.
-    if not any(
-        (item["relationships"].get("appStoreVersion", {}).get("data") or {}).get("id") == version_id
-        for item in items
-    ):
+    if not items:
         client.request(
             "POST",
             "/v1/reviewSubmissionItems",
@@ -426,7 +440,12 @@ def release(
     version_id = find_or_create_version(client, app, version)
     localizations = write_version_pages(client, version_id, pages)
     write_app_info(client, app, pages)
-    write_screenshots(client, localizations, frames, timeout)
+    if frames:
+        # App Store Connect refuses new screenshots while a review submission holds the version;
+        # prepare_submission puts it back.
+        for item in unsent_submission(client, app, version_id)[1]:
+            client.request("DELETE", f"/v1/reviewSubmissionItems/{item}")
+        write_screenshots(client, localizations, frames, timeout)
     build_id = wait_for_build(client, app, version, build, timeout)
     client.request(
         "PATCH",
