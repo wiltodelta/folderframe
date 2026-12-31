@@ -9,7 +9,9 @@ and other popular formats play without converting.
 No in-app purchases. No tracking. No account.
 
 [**Download on the App Store**](https://apps.apple.com/app/apple-store/id6846177929?pt=129506087&ct=folderframe_github&mt=8)
- · iOS 17+ · iPhone
+ · iOS 17+ · iPhone · [Website](https://wiltodelta.com/projects/folderframe/) · by [Victor Kuznetsov](https://wiltodelta.com/)
+
+[![Build](https://github.com/wiltodelta/folderframe/actions/workflows/build.yml/badge.svg)](https://github.com/wiltodelta/folderframe/actions/workflows/build.yml)
 
 <p align="center">
   <picture>
@@ -109,3 +111,5 @@ framework inside the app; its license ships with it in `Vendor/`, and its
 source is available from VideoLAN.
 
 This product uses the TMDB API but is not endorsed or certified by TMDB.
+
+Made by [Victor Kuznetsov](https://wiltodelta.com/).
