@@ -170,7 +170,9 @@ def render(folder, languages):
         )
         code = language.split("-")[0]
         srt = target / text["folders"]["shows"] / f"Sky.Journal.S01E02.{code}.srt"
-        srt.write_text(cues)
+        # Chinese has none: VLC cannot draw it, see docs/product.md.
+        if text["subtitle"]:
+            srt.write_text(cues)
 
         first, second = "Sky.Journal.S01E01.mkv", "Sky.Journal.S01E02.mkv"
         library = progress(files, (second, 0.46), (first, 0))

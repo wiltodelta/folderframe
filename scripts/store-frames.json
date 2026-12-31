@@ -65,14 +65,14 @@
   "zh-Hans": [
     {"name": "library", "screens": ["library"], "title": "没有广告的\n视频播放器", "text": "播放你自己文件夹里的剧集和电影，带封面，按季整理。", "footer": "无需订阅，无需账户，不跟踪。"},
     {"name": "folder", "screens": ["show"], "title": "文件夹\n只需选一次", "text": "把视频放进 iCloud 云盘或 iPhone，它们会自动出现。", "footer": "剧集会自动按季排好。"},
-    {"name": "formats", "screens": ["player-clean", "player-landscape"], "title": "支持所有\n常见格式", "text": "MKV、MP4、AVI、MOV、HEVC、AC‑3 和 DTS，无需转换。", "footer": "支持字幕，并可选择音轨。"},
+    {"name": "formats", "screens": ["player-clean", "player-landscape"], "title": "支持所有\n常见格式", "text": "MKV、MP4、AVI、MOV、HEVC、AC‑3 和 DTS，无需转换。", "footer": "可选择音轨和播放速度。"},
     {"name": "resume", "screens": ["resume"], "title": "从上次停下的\n地方继续看", "text": "每部剧集和电影看到哪里，都会记住。", "footer": "下一集会自动播放。"},
     {"name": "movie", "screens": ["movie"], "title": "在看什么\n一目了然", "text": "封面、评分和简介，有中文时优先显示中文。", "footer": "在线信息可以关闭。"}
   ],
   "zh-Hant": [
     {"name": "library", "screens": ["library"], "title": "沒有廣告的\n影片播放器", "text": "播放你自己檔案夾裡的影集和電影，附封面，依季整理。", "footer": "免訂閱、免帳號、不追蹤。"},
     {"name": "folder", "screens": ["show"], "title": "檔案夾\n只需選一次", "text": "把影片放進 iCloud 雲碟或 iPhone，就會自動出現。", "footer": "影集會自動依季排好。"},
-    {"name": "formats", "screens": ["player-clean", "player-landscape"], "title": "支援所有\n常見格式", "text": "MKV、MP4、AVI、MOV、HEVC、AC‑3 和 DTS，無須轉檔。", "footer": "支援字幕，並可選擇音軌。"},
+    {"name": "formats", "screens": ["player-clean", "player-landscape"], "title": "支援所有\n常見格式", "text": "MKV、MP4、AVI、MOV、HEVC、AC‑3 和 DTS，無須轉檔。", "footer": "可選擇音軌和播放速度。"},
     {"name": "resume", "screens": ["resume"], "title": "從上次停下的\n地方繼續看", "text": "每部影集和電影看到哪裡，都會記住。", "footer": "下一集會自動播放。"},
     {"name": "movie", "screens": ["movie"], "title": "在看什麼\n一目了然", "text": "封面、評分和簡介，有中文時優先顯示中文。", "footer": "線上資訊可以關閉。"}
   ]

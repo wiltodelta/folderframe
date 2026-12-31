@@ -388,7 +388,7 @@
   },
   "zh-Hans": {
     "folders": { "shows": "剧集", "movies": "电影" },
-    "subtitle": "黎明时分，我们越过了山脊。",
+    "subtitle": "",
     "sky journal": {
       "title": "天空日志",
       "overview": "两位热气球驾驶员飞越群山，没有引擎，也没有固定航线。每次降落都有新的山谷、新的主人和再次起飞的新理由。",
@@ -431,7 +431,7 @@
   },
   "zh-Hant": {
     "folders": { "shows": "影集", "movies": "電影" },
-    "subtitle": "黎明時分，我們越過了山脊。",
+    "subtitle": "",
     "sky journal": {
       "title": "天空日誌",
       "overview": "兩位熱氣球駕駛員飛越群山，沒有引擎，也沒有固定航線。每次降落都有新的山谷、新的主人，以及再次起飛的新理由。",
