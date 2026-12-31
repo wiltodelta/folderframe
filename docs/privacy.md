@@ -19,7 +19,7 @@ The video index is excluded from iCloud Backup. Watch progress and other app set
 
 If you play a video stored in iCloud Drive or another Files provider, that provider delivers the file to your device under its own privacy policy. Folderframe receives only the folders and files you select.
 
-When Episode details is enabled in Folders (on by default), Folderframe sends recognized show or movie names and your preferred language to TMDB (`api.themoviedb.org`, images from `image.tmdb.org`) - or, in builds without a TMDB token, recognized show names to TVmaze (`api.tvmaze.com`, images from `static.tvmaze.com`) - to look up titles, release years, and preview images. File paths are not sent. Turning off Episode details stops all metadata network requests.
+When Episode details is enabled in Folders (on by default), Folderframe sends recognized show names, and movie names when the file name has a release year or a release tag such as 1080p, together with your preferred language, to TMDB (`api.themoviedb.org`, images from `image.tmdb.org`) - or, in builds without a TMDB token, recognized show names to TVmaze (`api.tvmaze.com`, images from `static.tvmaze.com`) - to look up titles, release years, and preview images. File paths, and the names of other videos, are not sent. Turning off Episode details stops all metadata network requests.
 
 ## Children
 

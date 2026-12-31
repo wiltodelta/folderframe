@@ -711,7 +711,7 @@ private struct MetadataStrip: View {
   let rating: Double?
 
   private var formattedRating: String? {
-    rating.map { String(format: "%.1f", $0) }
+    rating.map { $0.formatted(.number.precision(.fractionLength(1))) }
   }
 
   var body: some View {

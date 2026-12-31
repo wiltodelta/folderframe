@@ -29,6 +29,12 @@ final class WatchProgress {
       entries = try JSONDecoder().decode([String: Entry].self, from: Data(contentsOf: url))
     } catch {
       log.error("Loading watch progress failed: \(error, privacy: .public)")
+      // The next save would overwrite the only copy of the history.
+      let aside = url.appendingPathExtension("unreadable")
+      try? FileManager.default.removeItem(at: aside)
+      do { try FileManager.default.moveItem(at: url, to: aside) } catch {
+        log.error("Setting unreadable progress aside failed: \(error, privacy: .public)")
+      }
     }
   }
 

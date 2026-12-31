@@ -55,6 +55,31 @@ final class EpisodeParserTests: XCTestCase {
     XCTAssertEqual(parse("Home video.mov").title, "Home video")
   }
 
+  func testTitlesKeepWordsThatAreAlsoReleaseTags() {
+    XCTAssertEqual(parse("Charlotte's Web (2006).mkv").title, "Charlotte's Web")
+    XCTAssertEqual(parse("Madame.Web.2024.1080p.WEB-DL.mkv").title, "Madame Web")
+    XCTAssertEqual(parse("Into the Web.mkv").title, "Into the Web")
+    XCTAssertEqual(parse("Show.S01E01.Pilot.PROPER.WEB.x264-GRP.mkv").title, "Pilot")
+    XCTAssertEqual(parse("Show.S01E01.Pilot.WEB.DL.mkv").title, "Pilot")
+    XCTAssertEqual(parse("Show.S01E01.EXTENDED.720p.mkv").title, "")
+    let future = parse("Blade Runner 2049.mkv")
+    XCTAssertEqual(future.kind, .movie(year: nil))
+    XCTAssertEqual(future.title, "Blade Runner 2049")
+  }
+
+  func testReleaseFoldersAndBracketsNameOneShow() {
+    XCTAssertEqual(
+      parse("TV/Breaking.Bad.S01.1080p.BluRay/S01E01.mkv").kind,
+      .episode(show: "Breaking Bad", season: 1, episode: 1))
+    XCTAssertEqual(
+      parse("TV/Breaking Bad (S02)/S02E01.mkv").kind,
+      .episode(show: "Breaking Bad", season: 2, episode: 1))
+    XCTAssertEqual(parse("Galaxy S10/01 clip.mp4").kind, .movie(year: nil))
+    XCTAssertEqual(
+      parse("Shameless (2011) S01E02.mkv").kind,
+      .episode(show: "Shameless (2011)", season: 1, episode: 2))
+  }
+
   func testShowKeyMergesSpellings() {
     XCTAssertEqual(EpisodeParser.showKey("The.Office"), EpisodeParser.showKey("the office"))
     XCTAssertEqual(EpisodeParser.showKey("Amélie"), EpisodeParser.showKey("amelie"))
@@ -99,6 +124,21 @@ final class ScannerTests: XCTestCase {
     XCTAssertEqual(result.videos[0].parsed.kind, .movie(year: 1999))
   }
 
+  func testSubtitlesOfOtherVideosAreNotOffered() {
+    func offered(_ video: String, _ files: String...) -> [String] {
+      VideoScanner.subtitles(for: [video], among: files.map { [$0] })
+    }
+    XCTAssertEqual(offered("Lesson 1.mkv", "Lesson 10.srt", "Lesson 1 2.srt"), [])
+    XCTAssertEqual(offered("Dune.mkv", "Dune Part Two.en.srt", "Dune.Part.Two.en.srt"), [])
+    let own = [
+      "Dune.1080p.srt", "Dune.English.srt", "Dune.en.OpenSubtitles.srt", "Dune.forced.srt",
+      "Dune.ger.srt", "Dune.pt-BR.srt", "Dune.rus.srt", "Dune.srt", "Dune.русский.srt",
+      "Dune[en].srt", "Dune_eng.srt",
+    ]
+    XCTAssertEqual(
+      Set(VideoScanner.subtitles(for: ["Dune.mkv"], among: own.map { [$0] })), Set(own))
+  }
+
   func testIdentityIsStableAcrossScans() async throws {
     try make("A/clip.mkv")
     let first = try await VideoScanner().scan(root, sourceID: "s")
@@ -137,6 +177,16 @@ final class WatchProgressTests: XCTestCase {
     XCTAssertTrue(store.isWatched(clip))
     XCTAssertNil(store.resumePosition(for: clip))
     XCTAssertTrue(WatchProgress(url: url).isWatched(clip), "progress survives a relaunch")
+  }
+
+  func testUnreadableProgressIsSetAsideBeforeSaving() throws {
+    let damaged = Data("{damaged".utf8)
+    try damaged.write(to: url)
+    let aside = url.appendingPathExtension("unreadable")
+    defer { try? FileManager.default.removeItem(at: aside) }
+    WatchProgress(url: url).setWatched(video(size: 100), true)
+    XCTAssertEqual(try Data(contentsOf: aside), damaged)
+    XCTAssertTrue(WatchProgress(url: url).isWatched(video(size: 100)))
   }
 
   func testProgressFollowsTheFileAcrossRenames() {
@@ -427,6 +477,26 @@ final class ShowCatalogTests: XCTestCase {
     let afterMiss = lock.withLock { requests }
     _ = await catalog.fetchIfNeeded(showKey: "night signal", showName: "Night Signal")
     XCTAssertEqual(lock.withLock { requests }, afterMiss)
+  }
+
+  func testChineseUsesTheRegionsTMDBKnows() {
+    let tags = ["zh-Hant-TW", "zh-Hant-HK", "zh-Hans-CN", "zh-Hant", "ru-RU"]
+    XCTAssertEqual(
+      tags.map(ShowCatalog.tmdbLanguage), ["zh-TW", "zh-HK", "zh-CN", "zh-TW", "ru-RU"])
+  }
+
+  func testOnlyReleaseNamesAreLookedUpAsMovies() {
+    func lookup(_ name: String) -> String? {
+      var video = Video(
+        id: name, sourceID: "s", relativePath: "Folder 2020/" + name, sourcePath: name, size: 1,
+        parsed: EpisodeParser.parse([name]))
+      // Cameras write a creation date, which says nothing about a release.
+      video.metadata = EmbeddedMetadata(year: 2023)
+      return video.movieLookup?.title
+    }
+    XCTAssertNil(lookup("Birthday at home.mov"))
+    XCTAssertEqual(lookup("Inception (2010).mkv"), "Inception")
+    XCTAssertEqual(lookup("Inception.1080p.mkv"), "Inception")
   }
 
   func testTMDBMatchingCoversLocalizedNamesMoviesAndRejectsNoise() {
@@ -775,6 +845,28 @@ final class ShowCatalogTests: XCTestCase {
       XCTAssertTrue(
         FileManager.default.fileExists(atPath: Storage.stillThumbnail(for: stillURL).path))
 
+      // A lost connection is retried the next time the image is shown; a refusal is not.
+      for (code, retried) in [(URLError.notConnectedToInternet, true), (.badServerResponse, false)]
+      {
+        let url = "https://static.tvmaze.com/\(code.rawValue).jpg"
+        let calls = OSAllocatedUnfairLock(initialState: 0)
+        let flaky = Thumbnails(
+          library: library,
+          download: { _ in
+            let first = calls.withLock { count in
+              count += 1
+              return count == 1
+            }
+            if first { throw URLError(code) }
+            return pngData
+          })
+        defer { try? FileManager.default.removeItem(at: Storage.stillThumbnail(for: url)) }
+        let failed = await flaky.image(forURL: url)
+        XCTAssertNil(failed)
+        let second = await flaky.image(forURL: url)
+        XCTAssertEqual(second != nil, retried)
+      }
+
       // Turning off online metadata immediately falls back to the local title and hides the still.
       library.onlineMetadataEnabled = false
       let offline = try XCTUnwrap(library.shows.first?.episodes.first)
@@ -795,7 +887,7 @@ final class ShowCatalogTests: XCTestCase {
       try Data("placeholder".utf8).write(
         to: showDir.appendingPathComponent("Brooklyn.Nine.Nine.S02E12.mkv"))
       try Data("placeholder".utf8).write(
-        to: mediaRoot.appendingPathComponent("Inception.mkv"))
+        to: mediaRoot.appendingPathComponent("Inception (2010).mkv"))
 
       let catalog = ShowCatalog(
         url: root.appendingPathComponent("tmdb-catalog.json"),

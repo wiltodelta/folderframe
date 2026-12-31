@@ -1,0 +1,57 @@
+<!doctype html><meta charset="utf-8">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,sans-serif}
+section{width:660px;height:1434px;position:relative;overflow:hidden;color:white;background:linear-gradient(155deg,#111431 17%,#353463 61%,#ffd5ab 110%)}
+svg{position:absolute;top:367px;left:0;width:660px;height:1067px}
+header{position:absolute;left:0;right:0;top:41px;display:flex;justify-content:center;align-items:center;gap:13px;font-size:29px;font-weight:650;letter-spacing:-1px}
+header img{width:58px;height:58px}
+article{position:absolute;left:20px;top:126px;width:620px;text-align:center}
+h1{margin:0;font-size:72px;letter-spacing:-2.6px;line-height:1.02;font-weight:740;white-space:pre-line}
+p{margin:20px auto 0;font-size:29px;font-weight:480;line-height:1.2;letter-spacing:-.5px;width:592px;color:#eeeefa;text-wrap:balance}
+footer{position:absolute;left:35px;width:590px;bottom:46px;text-align:center;font-size:27px;line-height:1.28;font-weight:560;letter-spacing:-.3px;text-wrap:balance}
+figure{margin:0;position:absolute;left:50%;top:860px;transform:translate(-50%,-50%);background:#191926;border-radius:58px;padding:9px;box-shadow:0 0 0 2px #999aa2;filter:drop-shadow(0 25px 28px #29164138) drop-shadow(0 4px 6px #31142a14)}
+figure img{display:block;width:404px;border-radius:50px}
+:lang(ja){word-break:auto-phrase}
+:lang(ko){word-break:keep-all}
+/* A phone on its side: the picture is as wide as the page allows and a cover fills the rest. */
+.wide figure{top:640px;border-radius:44px;padding:8px}
+.wide figure img{width:596px;border-radius:37px}
+figure.second{display:none}
+.wide figure.second{display:block;top:1080px}
+</style>
+<section><svg viewBox="300 0 900 900" preserveAspectRatio="none">
+<defs><linearGradient id="sun" x2="0" y2="1"><stop stop-color="#fffde3"/><stop offset="1" stop-color="#ffda87"/></linearGradient></defs>
+<circle cx="1040" cy="302" r="220" fill="url(#sun)" transform="translate(0 110) scale(1 .619)"/>
+<path fill="#ffab62" d="M0 714 Q260 676 418 645 T804 550 Q983 460 1123 431 T1440 246V900H0Z"/>
+<path fill="#f3734f" d="M0 687 C265 604 400 755 730 622 S1110 480 1440 427V900H0Z"/>
+<path fill="#c6434c" d="M0 720 C266 663 503 782 759 684 S1205 480 1440 593 V900H0Z"/>
+<path fill="#702239" d="M0 736 C322 671 509 784 832 715 S1244 663 1440 739V900H0Z"/>
+</svg><header><img id="icon" alt=""><span>Folderframe</span></header>
+<article><h1></h1><p></p></article><figure class="first"><img alt=""></figure><figure class="second"><img alt=""></figure><footer></footer></section>
+<script>
+const q = s => document.querySelector(s)
+/* Fills the page and reports what does not fit. */
+async function draw(frame) {
+  q('section').className = frame.second ? 'wide' : ''
+  q('section').lang = frame.language
+  q('#icon').src = frame.icon
+  q('h1').textContent = frame.title
+  q('p').textContent = frame.text
+  q('footer').textContent = frame.footer
+  q('.first img').src = frame.image
+  if (frame.second) q('.second img').src = frame.second
+  await Promise.all([...document.images].filter(i => i.src).map(i => i.decode()))
+  await document.fonts.ready
+  // A long translation shrinks to the two lines the design gives it.
+  const h1 = q('h1')
+  h1.style.fontSize = ''
+  for (let size = 72; size > 44 && (h1.scrollWidth > h1.clientWidth || h1.offsetHeight > size * 1.02 * 2 + 4); size--)
+    h1.style.fontSize = size - 1 + 'px'
+  const box = s => q(s).getBoundingClientRect(), problems = []
+  const last = frame.second ? '.second' : '.first'
+  if (box('.first').top - box('p').bottom < 14) problems.push('text touches the phone')
+  if (box('footer').top - box(last).bottom < 14) problems.push('footer touches the phone')
+  if (h1.scrollWidth > h1.clientWidth) problems.push('headline is too wide')
+  return problems
+}
+</script>

@@ -40,7 +40,7 @@ enum EpisodeParser {
     {
       // "Mr Robot Season 4" names its show; a bare "Season 4" defers to the folder above.
       let show =
-        seasonFolderShow(folders[seasonIndex]).map(clean)
+        Self.show(in: folders[seasonIndex], before: seasonFolder)
         ?? (seasonIndex > 0 ? clean(folders[seasonIndex - 1]) : "")
       if !show.isEmpty {
         return ParsedVideo(
@@ -98,15 +98,20 @@ enum EpisodeParser {
     return nil
   }
 
-  /// A season folder named after its show, such as `Dark Season 2`.
-  private static func seasonFolderShow(_ folder: String) -> String? {
+  /// The show named before the season in a folder such as `Dark Season 2`.
+  private static func show(in folder: String, before season: NSRegularExpression) -> String? {
     let range = NSRange(folder.startIndex..., in: folder)
-    guard let result = seasonFolder.firstMatch(in: folder, range: range),
+    guard let result = season.firstMatch(in: folder, range: range),
       let whole = Range(result.range, in: folder)
     else { return nil }
-    let prefix = String(folder[..<whole.lowerBound])
-    return prefix.isEmpty ? nil : prefix
+    let show = clean(String(folder[..<whole.lowerBound]))
+    return show.isEmpty ? nil : show
   }
+
+  /// A season inside a release folder's name, such as `Breaking.Bad.S01.1080p`. It only names the
+  /// show of files with their own marker: a numbered clip in `Galaxy S10` is not an episode.
+  private static let seasonPack = try! NSRegularExpression(
+    pattern: #"(?i)[ ._(-]s\d{1,2}(?=[ ._)-]|$)"#)
 
   private static let leadingNumber = try! NSRegularExpression(
     pattern: #"(?i)^(?:e|ep|episode|серия|эпизод)?[ ._-]*(\d{1,3})(?![0-9])(.*)$"#)
@@ -126,9 +131,10 @@ enum EpisodeParser {
   private static func showName(from folders: [String]) -> String? {
     for folder in folders.reversed() {
       if seasonNumber(in: folder) != nil {
-        if let show = seasonFolderShow(folder) { return clean(show) }
+        if let show = Self.show(in: folder, before: seasonFolder) { return show }
         continue
       }
+      if let show = Self.show(in: folder, before: seasonPack) { return show }
       let name = clean(folder)
       if !name.isEmpty { return name }
     }
@@ -140,14 +146,17 @@ enum EpisodeParser {
   private static let year = try! NSRegularExpression(
     pattern: #"(?<![0-9])((?:19|20)\d{2})(?![0-9])"#)
 
+  private static let latestYear = Calendar(identifier: .gregorian).component(.year, from: .now) + 1
+
   private static func movieTitle(_ stem: String) -> (String, Int?) {
     let spaced = spaced(stem)
     let range = NSRange(spaced.startIndex..., in: spaced)
-    // The last plausible year is the release year: "2001 A Space Odyssey 1968".
-    if let result = year.matches(in: spaced, range: range).last,
-      let r = Range(result.range(at: 1), in: spaced), let value = Int(spaced[r]),
-      r.lowerBound > spaced.startIndex
-    {
+    // The last plausible year is the release year: "2001 A Space Odyssey 1968". A later year than
+    // the next one belongs to the title: "Blade Runner 2049".
+    for result in year.matches(in: spaced, range: range).reversed() {
+      guard let r = Range(result.range(at: 1), in: spaced), let value = Int(spaced[r]),
+        value <= latestYear, r.lowerBound > spaced.startIndex
+      else { continue }
       return (clean(String(spaced[..<r.lowerBound])), value)
     }
     return (clean(spaced), nil)
@@ -156,11 +165,18 @@ enum EpisodeParser {
   /// Words that start the release details nobody wants in a title.
   private static let releaseTags: Set<String> = [
     "2160p", "1080p", "1080i", "720p", "576p", "480p", "4k", "uhd", "hdr", "hdr10", "dv",
-    "web", "webrip", "web-dl", "webdl", "bluray", "blu-ray", "bdrip", "brrip", "dvdrip", "hdtv",
+    "webrip", "web-dl", "webdl", "bluray", "blu-ray", "bdrip", "brrip", "dvdrip", "hdtv",
     "hdrip", "remux", "x264", "x265", "h264", "h.264", "h265", "h.265", "hevc", "avc", "xvid",
-    "aac", "ac3", "dts", "ddp5", "dd5", "atmos", "proper", "repack", "extended", "internal",
-    "multi", "amzn", "nf", "hulu", "dsnp", "atvp", "hmax",
+    "aac", "ac3", "dts", "ddp5", "dd5", "atmos", "repack", "amzn", "nf", "hulu",
+    "dsnp", "atvp", "hmax",
   ]
+  /// Release words that also occur in titles, such as "Charlotte's Web". They count as release
+  /// details only right before another one.
+  private static let ambiguousTags: Set<String> = [
+    "web", "proper", "extended", "internal", "multi",
+  ]
+  /// What is left of "WEB.DL", "WEB.Rip" and "H.264" once dots become spaces.
+  private static let tagRemainders: Set<String> = ["dl", "rip", "h"]
 
   private static func spaced(_ text: String) -> String {
     // Dots and underscores stand for spaces in release names; a dot inside "h.264" is cut later.
@@ -176,11 +192,25 @@ enum EpisodeParser {
     var words: [Substring] = []
     let withoutBrackets = brackets.stringByReplacingMatches(
       in: text, range: NSRange(text.startIndex..., in: text), withTemplate: " ")
-    for word in spaced(withoutBrackets).split(whereSeparator: \.isWhitespace) {
-      if isReleaseTag(word) { break }
+    let all = spaced(withoutBrackets).split(whereSeparator: \.isWhitespace)
+    for (index, word) in all.enumerated() {
+      if isReleaseTag(word) || startsReleaseTags(all[index...]) { break }
       words.append(word)
     }
-    return words.joined(separator: " ").trimmingCharacters(in: edgePunctuation)
+    let title = words.joined(separator: " ").trimmingCharacters(in: edgePunctuation)
+    // Trimming also took the bracket that closes "Shameless (2011)".
+    if let open = title.lastIndex(of: "("), !title[open...].contains(")") { return title + ")" }
+    return title
+  }
+
+  /// True when `words` begins with ambiguous words that lead to a certain release tag.
+  private static func startsReleaseTags(_ words: ArraySlice<Substring>) -> Bool {
+    let rest = words.drop { ambiguousTags.contains(bareWord($0)) }
+    guard rest.count < words.count, let next = rest.first else { return false }
+    let bare = bareWord(next)
+    // "x264-GROUP" carries the release group.
+    return isReleaseTag(next) || tagRemainders.contains(bare)
+      || bare.split(separator: "-").first.map(isReleaseTag) == true
   }
 
   /// Canonical `"S01E02"` episode code shared by rows, player titles, and the TVmaze cache.
@@ -209,8 +239,12 @@ enum EpisodeParser {
     spaced(text).split(whereSeparator: \.isWhitespace).contains(where: isReleaseTag)
   }
 
+  private static func bareWord(_ word: Substring) -> String {
+    word.lowercased().trimmingCharacters(in: wordPunctuation)
+  }
+
   private static func isReleaseTag(_ word: Substring) -> Bool {
-    let bare = word.lowercased().trimmingCharacters(in: wordPunctuation)
+    let bare = bareWord(word)
     return releaseTags.contains(bare) || (bare.hasPrefix("ddp") && bare.count <= 6)
   }
 

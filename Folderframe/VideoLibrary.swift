@@ -46,10 +46,13 @@ struct Video: Identifiable, Codable, Equatable, Sendable {
     }
   }
 
-  /// Local movie identity for TMDB lookup, or nil for episodes.
+  /// Local movie identity for TMDB lookup, or nil for episodes and for videos whose file name has
+  /// neither a release year nor a release tag: a home video's name never leaves the device.
   var movieLookup: (title: String, year: Int?)? {
-    if case .movie(let year) = kind { return (parsed.title, year) }
-    return nil
+    guard case .movie(let year) = kind, case .movie(let fileYear) = parsed.kind else { return nil }
+    let filename = (relativePath as NSString).lastPathComponent
+    guard fileYear != nil || EpisodeParser.containsReleaseTag(filename) else { return nil }
+    return (parsed.title, year)
   }
 
   /// The filename title, falling back to a local container tag, then online episode title.
@@ -245,16 +248,56 @@ actor VideoScanner {
     return files.filter { file in
       guard let name = file.last?.lowercased() else { return false }
       let directory = file.dropLast()
-      if Array(directory) == Array(folder) { return name.hasPrefix(stem) }
+      if Array(directory) == Array(folder) { return isSubtitle(name, of: stem) }
       guard directory.count > folder.count, Array(directory.prefix(folder.count)) == Array(folder)
       else { return false }
       let extra = directory.dropFirst(folder.count).map { $0.lowercased() }
       guard let first = extra.first, ["subs", "subtitles", "sub"].contains(first) else {
         return false
       }
-      return extra.count == 2 ? extra[1] == stem : extra.count == 1 && name.hasPrefix(stem)
+      return extra.count == 2 ? extra[1] == stem : extra.count == 1 && isSubtitle(name, of: stem)
     }.map { $0.joined(separator: "/") }.sorted()
   }
+
+  /// True for the video's own name, alone or followed by a language, a subtitle label or a release
+  /// tag. `Lesson 10.srt` and `Dune Part Two.en.srt` belong to other videos than `Lesson 1` and
+  /// `Dune`. Both names are lowercased.
+  private static func isSubtitle(_ name: String, of stem: String) -> Bool {
+    guard name.hasPrefix(stem) else { return false }
+    let rest = (name as NSString).deletingPathExtension.dropFirst(stem.count)
+    guard let separator = rest.first else { return true }
+    guard !separator.isLetter, !separator.isNumber,
+      let word = rest.split(whereSeparator: { !$0.isLetter && !$0.isNumber }).first
+    else { return false }
+    return subtitleWords.contains(String(word)) || EpisodeParser.containsReleaseTag(String(word))
+  }
+
+  /// Two- and three-letter language codes, language names in English and in the language itself,
+  /// and the labels subtitle files carry.
+  private static let subtitleWords: Set<String> = {
+    var words: Set<String> = [
+      "forced", "sdh", "cc", "hi", "full", "sub", "subs", "subtitle", "subtitles", "default",
+      "commentary", "signs", "songs", "web", "brazilian", "latin", "simplified", "traditional",
+      "chs", "cht",
+      // Bibliographic ISO 639-2 codes, which Locale does not list.
+      "alb", "arm", "baq", "bur", "chi", "cze", "dut", "fre", "geo", "ger", "gre", "ice", "mac",
+      "may", "per", "rum", "slo", "wel",
+    ]
+    let english = Locale(identifier: "en")
+    // Only languages with a two-letter code: the rest include codes that read as words.
+    for language in Locale.LanguageCode.isoLanguageCodes {
+      guard let short = language.identifier(.alpha2) else { continue }
+      words.insert(short)
+      if let long = language.identifier(.alpha3) { words.insert(long) }
+      for locale in [english, Locale(identifier: short)] {
+        let name = locale.localizedString(forLanguageCode: short)?.lowercased()
+        if let word = name?.split(whereSeparator: { !$0.isLetter }).first {
+          words.insert(String(word))
+        }
+      }
+    }
+    return words
+  }()
 
   static func digest(_ text: String) -> String {
     SHA256.hash(data: Data(text.utf8)).prefix(16).map { String(format: "%02x", $0) }.joined()

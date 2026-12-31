@@ -6,14 +6,16 @@
 
 `check` only reads. `release` creates or reuses the App Store version, writes the
 App Store page in every language under metadata/ (What's New included), waits for
-the uploaded build, attaches it and prepares a review submission; `--submit` sends
-that submission, and `--dry-run` performs reads only and logs every write it would make.
+the uploaded build, attaches it and prepares a review submission; `--screenshots`
+also replaces the screenshots with the frames of a folder, `--submit` sends the
+submission, and `--dry-run` performs reads only and logs every write it would make.
 
 Credentials come from ASC_KEY_ID, ASC_ISSUER_ID and ASC_KEY_PATH (the .p8 file,
 default ~/.appstoreconnect/private_keys/AuthKey_<ASC_KEY_ID>.p8). They never reach a log.
 """
 
 import argparse
+import hashlib
 import json
 import logging
 import os
@@ -36,6 +38,10 @@ MARKETING_URL = "https://wiltodelta.com/projects/folderframe/"
 PRIVACY_URL = "https://wiltodelta.com/projects/folderframe/privacy/"
 # App Store Connect limits, in characters.
 LIMITS = {"name": 30, "subtitle": 30, "keywords": 100, "promotionalText": 170, "description": 4000, "whatsNew": 4000}
+# The 6.9-inch frames that scripts/store-frames.py draws.
+SCREENSHOT_TYPE = "APP_IPHONE_67"
+# Storefronts that show the frames of another locale; the rest without frames fall back to en-US.
+SHARED_SCREENSHOTS = {"es-MX": "es-ES", "fr-CA": "fr-FR"}
 # App information states in which the name and subtitle can still change.
 EDITABLE_INFO = {"PREPARE_FOR_SUBMISSION", "DEVELOPER_REJECTED", "REJECTED", "METADATA_REJECTED"}
 # Version states that App Store Connect still lets the developer change.
@@ -46,6 +52,16 @@ DRY_RUN_ID = "dry-run"
 
 class ASCError(RuntimeError):
     pass
+
+
+def loggable(text: str) -> str:
+    """A response without upload addresses, which are signed and work for anyone who has them."""
+    if "uploadOperations" not in text:
+        return text
+    body = json.loads(text)
+    for item in body["data"] if isinstance(body["data"], list) else [body["data"]]:
+        item["attributes"].pop("uploadOperations", None)
+    return json.dumps(body)
 
 
 class Client:
@@ -72,12 +88,24 @@ class Client:
         try:
             with urllib.request.urlopen(req, timeout=60) as response:
                 text = response.read().decode()
-                log.info("Response %s %s: %s", response.status, path, text)
+                log.info("Response %s %s: %s", response.status, path, loggable(text))
                 return json.loads(text) if text else {}
         except urllib.error.HTTPError as error:
             text = error.read().decode()
             log.error("Request %s %s failed with %s: %s", method, path, error.code, text)
             raise ASCError(f"{method} {path} failed with {error.code}") from error
+
+    def upload(self, operation: dict, data: bytes) -> None:
+        """Sends one part of a file to the signed address App Store Connect reserved for it."""
+        part = data[operation["offset"] : operation["offset"] + operation["length"]]
+        req = urllib.request.Request(operation["url"], data=part, method=operation["method"])
+        for header in operation["requestHeaders"]:
+            req.add_header(header["name"], header["value"])
+        try:
+            with urllib.request.urlopen(req, timeout=120) as response:
+                log.info("Uploaded %s bytes: %s", len(part), response.status)
+        except urllib.error.HTTPError as error:
+            raise ASCError(f"Uploading a screenshot failed with {error.code}") from None
 
     def get(self, path: str, **params: str) -> dict:
         query = urllib.parse.urlencode(params)
@@ -172,31 +200,35 @@ def load_pages(directory: Path, version: str, whats_new: str | None) -> dict[str
     return pages
 
 
-def write_localizations(client: Client, kind: str, parent: str, parent_id: str, wanted: dict[str, dict]) -> None:
+def write_localizations(client: Client, kind: str, parent: str, parent_id: str, wanted: dict[str, dict]) -> dict[str, str]:
     """Brings each locale's localization of a version or app information to the wanted attributes,
-    creating missing ones and leaving unchanged ones alone."""
+    creating missing ones and leaving unchanged ones alone. Returns the ID of each."""
     existing = {}
     if parent_id != DRY_RUN_ID:
         path = f"/v1/{parent}s/{parent_id}/{kind}"
         existing = {item["attributes"]["locale"]: item for item in client.get(path, limit="200")["data"]}
+    ids = {}
     for locale, attributes in wanted.items():
         current = existing.get(locale)
         if current is None:
             relationship = {parent: {"data": {"type": parent + "s", "id": parent_id}}}
             body = {"type": kind, "attributes": {"locale": locale, **attributes}, "relationships": relationship}
-            client.request("POST", f"/v1/{kind}", {"data": body})
-        elif any(current["attributes"].get(field) != value for field, value in attributes.items()):
+            ids[locale] = client.request("POST", f"/v1/{kind}", {"data": body})["data"]["id"]
+            continue
+        ids[locale] = current["id"]
+        if any(current["attributes"].get(field) != value for field, value in attributes.items()):
             body = {"type": kind, "id": current["id"], "attributes": attributes}
             client.request("PATCH", f"/v1/{kind}/{current['id']}", {"data": body})
+    return ids
 
 
-def write_version_pages(client: Client, version_id: str, pages: dict[str, dict]) -> None:
+def write_version_pages(client: Client, version_id: str, pages: dict[str, dict]) -> dict[str, str]:
     fields = ("description", "keywords", "promotionalText", "whatsNew")
     wanted = {
         locale: {**{field: page[field] for field in fields if field in page}, "supportUrl": SUPPORT_URL, "marketingUrl": MARKETING_URL}
         for locale, page in pages.items()
     }
-    write_localizations(client, "appStoreVersionLocalizations", "appStoreVersion", version_id, wanted)
+    return write_localizations(client, "appStoreVersionLocalizations", "appStoreVersion", version_id, wanted)
 
 
 def write_app_info(client: Client, app: str, pages: dict[str, dict]) -> None:
@@ -215,6 +247,89 @@ def write_app_info(client: Client, app: str, pages: dict[str, dict]) -> None:
         for locale, page in pages.items()
     }
     write_localizations(client, "appInfoLocalizations", "appInfo", info, wanted)
+
+
+def load_screenshots(folder: Path, pages: dict[str, dict]) -> dict[str, list[Path]]:
+    """The frames of each locale, in store order."""
+    frames = {path.name: sorted(path.glob("*.png")) for path in folder.iterdir() if path.is_dir()}
+    if LOCALE not in frames:
+        raise ASCError(f"{folder} has no {LOCALE} screenshots")
+    for locale, files in frames.items():
+        if locale not in pages:
+            raise ASCError(f"{folder} has screenshots for {locale}, which has no page")
+        # Ten fit in a set, and the old ones stay until the new ones are ready.
+        if not 1 <= len(files) <= 5:
+            raise ASCError(f"{locale} has {len(files)} screenshots; 1 to 5 can be replaced")
+    return frames | {locale: frames[source] for locale, source in SHARED_SCREENSHOTS.items() if source in frames}
+
+
+def upload_screenshot(client: Client, set_id: str, file: Path) -> str:
+    data = file.read_bytes()
+    reservation = client.request(
+        "POST",
+        "/v1/appScreenshots",
+        {
+            "data": {
+                "type": "appScreenshots",
+                "attributes": {"fileName": file.name, "fileSize": len(data)},
+                "relationships": {"appScreenshotSet": {"data": {"type": "appScreenshotSets", "id": set_id}}},
+            }
+        },
+    )["data"]
+    for operation in reservation["attributes"].get("uploadOperations", []):
+        client.upload(operation, data)
+    attributes = {"uploaded": True, "sourceFileChecksum": hashlib.md5(data).hexdigest()}
+    body = {"type": "appScreenshots", "id": reservation["id"], "attributes": attributes}
+    client.request("PATCH", f"/v1/appScreenshots/{reservation['id']}", {"data": body})
+    return reservation["id"]
+
+
+def wait_for_screenshots(client: Client, set_id: str, ids: list[str], timeout: int) -> None:
+    deadline = time.monotonic() + timeout
+    while True:
+        shots = client.get(f"/v1/appScreenshotSets/{set_id}/appScreenshots", limit="50")["data"]
+        states = {shot["id"]: shot["attributes"]["assetDeliveryState"]["state"] for shot in shots}
+        if all(states.get(shot) == "COMPLETE" for shot in ids):
+            return
+        if "FAILED" in states.values() or time.monotonic() >= deadline:
+            raise ASCError(f"Screenshots were not processed: {states}")
+        time.sleep(5)
+
+
+def write_screenshots(client: Client, localizations: dict[str, str], frames: dict[str, list[Path]], timeout: int) -> None:
+    """Replaces the screenshots of each locale; the old ones go only once the new ones are processed."""
+    uploaded = []
+    for locale, files in frames.items():
+        localization = localizations[locale]
+        sets = []
+        if localization != DRY_RUN_ID:
+            path = f"/v1/appStoreVersionLocalizations/{localization}/appScreenshotSets"
+            sets = client.get(path, **{"filter[screenshotDisplayType]": SCREENSHOT_TYPE})["data"]
+        old = []
+        if sets:
+            set_id = sets[0]["id"]
+            old = client.get(f"/v1/appScreenshotSets/{set_id}/appScreenshots", limit="50")["data"]
+        else:
+            relationship = {"data": {"type": "appStoreVersionLocalizations", "id": localization}}
+            body = {
+                "type": "appScreenshotSets",
+                "attributes": {"screenshotDisplayType": SCREENSHOT_TYPE},
+                "relationships": {"appStoreVersionLocalization": relationship},
+            }
+            set_id = client.request("POST", "/v1/appScreenshotSets", {"data": body})["data"]["id"]
+        checksums = [hashlib.md5(file.read_bytes()).hexdigest() for file in files]
+        if [shot["attributes"].get("sourceFileChecksum") for shot in old] == checksums:
+            log.info("Screenshots for %s are up to date", locale)
+            continue
+        uploaded.append((set_id, old, [upload_screenshot(client, set_id, file) for file in files]))
+    # App Store Connect processes the sets side by side while the rest upload.
+    for set_id, old, ids in uploaded:
+        if not client.dry_run:
+            wait_for_screenshots(client, set_id, ids, timeout)
+        for shot in old:
+            client.request("DELETE", f"/v1/appScreenshots/{shot['id']}")
+        order = [{"type": "appScreenshots", "id": shot} for shot in ids]
+        client.request("PATCH", f"/v1/appScreenshotSets/{set_id}/relationships/appScreenshots", {"data": order})
 
 
 def wait_for_build(client: Client, app: str, version: str, build: str, timeout: int) -> str:
@@ -299,6 +414,7 @@ def release(
     whats_new: str,
     submit: bool,
     timeout: int,
+    screenshots: Path | None = None,
 ) -> None:
     app = app_id(client)
     first = first_version(client, app, version)
@@ -306,9 +422,11 @@ def release(
         log.info("Version %s is the app's first, which has no What's New; skipping it", version)
     # Every page is read and checked before the first write.
     pages = load_pages(METADATA, version, None if first else whats_new)
+    frames = load_screenshots(screenshots, pages) if screenshots else {}
     version_id = find_or_create_version(client, app, version)
-    write_version_pages(client, version_id, pages)
+    localizations = write_version_pages(client, version_id, pages)
     write_app_info(client, app, pages)
+    write_screenshots(client, localizations, frames, timeout)
     build_id = wait_for_build(client, app, version, build, timeout)
     client.request(
         "PATCH",
@@ -340,6 +458,7 @@ def main(argv: list[str] | None = None) -> int:
     release_parser.add_argument("--version", required=True)
     release_parser.add_argument("--build", required=True)
     release_parser.add_argument("--whats-new-file", required=True, type=Path)
+    release_parser.add_argument("--screenshots", type=Path, help="folder with frames for each locale")
     release_parser.add_argument("--submit", action="store_true", help="send the review submission")
     release_parser.add_argument("--timeout", type=int, default=1800, help="seconds to wait for processing")
     args = parser.parse_args(argv)
@@ -349,7 +468,7 @@ def main(argv: list[str] | None = None) -> int:
             check(client)
         else:
             whats_new = args.whats_new_file.read_text().strip()
-            release(client, args.version, args.build, whats_new, args.submit, args.timeout)
+            release(client, args.version, args.build, whats_new, args.submit, args.timeout, args.screenshots)
     except ASCError as error:
         log.error("%s", error)
         return 1

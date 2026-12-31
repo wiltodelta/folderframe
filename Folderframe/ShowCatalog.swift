@@ -292,10 +292,18 @@ final class ShowCatalog {
     let token = cleanedToken?.isEmpty == false ? cleanedToken : nil
     self.tmdbToken = token
     self.provider = token != nil ? .tmdb : .tvmaze
-    self.language = token != nil ? language : "en"
+    self.language = token != nil ? Self.tmdbLanguage(language) : "en"
     self.transport = transport
     self.now = now
     load()
+  }
+
+  /// TMDB knows Chinese by region only and answers `zh-Hant-TW` in Simplified Chinese.
+  static func tmdbLanguage(_ identifier: String) -> String {
+    let language = Locale(identifier: identifier).language
+    guard language.languageCode == .chinese else { return identifier }
+    guard language.script == .hanTraditional else { return "zh-CN" }
+    return language.region == .hongKong ? "zh-HK" : "zh-TW"
   }
 
   nonisolated private static func bundleTMDBToken() -> String? {

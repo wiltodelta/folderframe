@@ -11,7 +11,8 @@ final class Thumbnails: Observable {
   private let memory = NSCache<NSString, UIImage>()
   /// Files VLC found no frame in, not tried again until the next launch.
   private var unreadable = Set<URL>()
-  /// Remote episode stills that failed to download, not retried until the next launch.
+  /// Remote images the server refused or that do not decode, not retried until the next launch.
+  /// A lost connection is not among them: the image is asked for again when it is next shown.
   private var failedStills = Set<String>()
   /// Deduplicates concurrent downloads for the same episode still URL.
   private var inFlightStills: [String: Task<UIImage?, Never>] = [:]
@@ -131,7 +132,7 @@ final class Thumbnails: Observable {
         self.log.warning(
           "Downloading episode still \(urlString, privacy: .public) failed: \(error, privacy: .public)"
         )
-        self.failedStills.insert(urlString)
+        if (error as? URLError)?.code == .badServerResponse { self.failedStills.insert(urlString) }
         return nil
       }
     }

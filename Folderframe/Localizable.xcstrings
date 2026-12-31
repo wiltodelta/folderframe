@@ -5080,7 +5080,7 @@
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "Afegir des de Fitxers"
+            "value": "Afegir des d’Arxius"
           }
         },
         "cs": {
@@ -5092,7 +5092,7 @@
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tilføj fra Filer"
+            "value": "Tilføj fra Arkiver"
           }
         },
         "de": {
@@ -8728,7 +8728,7 @@
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "En desconnectar una carpeta, només se suprimeix de Folderframe. Els fitxers es queden a Fitxers."
+            "value": "En desconnectar una carpeta, només se suprimeix de Folderframe. Els fitxers es queden a Arxius."
           }
         },
         "cs": {
@@ -8740,7 +8740,7 @@
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Når du afbryder en mappe, fjernes den kun fra Folderframe. Filerne bliver i Filer."
+            "value": "Når du afbryder en mappe, fjernes den kun fra Folderframe. Filerne bliver i Arkiver."
           }
         },
         "de": {
@@ -10249,7 +10249,7 @@
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fitxers"
+            "value": "Arxius"
           }
         },
         "cs": {
@@ -10261,7 +10261,7 @@
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Filer"
+            "value": "Arkiver"
           }
         },
         "de": {
@@ -11934,7 +11934,7 @@
         "or": {
           "stringUnit": {
             "state": "translated",
-            "value": "ଶୋ' କିମ୍ବା ଚଳଚ୍ଚିତ୍ରର ନାମ ଅନୁଯାୟୀ TMDB ରେ ଶୀર્ષକ ଏବଂ ପ୍ରିଭ୍ୟୁ ଛବି ଖୋଜେ।"
+            "value": "ଶୋ' କିମ୍ବା ଚଳଚ୍ଚିତ୍ରର ନାମ ଅନୁଯାୟୀ TMDB ରେ ଶୀର୍ଷକ ଏବଂ ପ୍ରିଭ୍ୟୁ ଛବି ଖୋଜେ।"
           }
         },
         "pa": {

@@ -28,12 +28,13 @@ class FakeResponse(io.BytesIO):
 
 
 def fake_api(
-    calls, existing_version, earlier_versions=True, open_items=None, bodies=None, current=None, pulled=False, placeholder=False
+    calls, existing_version, earlier_versions=True, open_items=None, bodies=None, current=None, pulled=False, placeholder=False,
+    old_checksum="old", delivery="COMPLETE", parts=None,
 ):
     def urlopen(request, timeout):
         path = request.full_url.removeprefix(asc.API)
         calls.append((request.get_method(), path))
-        if bodies is not None and request.data:
+        if bodies is not None and request.data and "signed" not in path:
             bodies.append((request.get_method(), path, json.loads(request.data)))
         if path.startswith("/v1/apps?"):
             body = {"data": [{"id": "app1"}]}
@@ -50,6 +51,21 @@ def fake_api(
                 body["data"].append({"id": "ver9", "attributes": {"versionString": "1.1.9", "appVersionState": "DEVELOPER_REJECTED"}})
         elif "appStoreVersionLocalizations?" in path:
             body = {"data": [{"id": "loc1", "attributes": {"locale": "en-US", **(current or {})}}]}
+        elif "/appScreenshotSets?" in path:
+            body = {"data": [{"id": "set1"}] if "/loc1/" in path else []}
+        elif "/appScreenshots?" in path:
+            uploaded = [p for m, p in calls if m == "PATCH" and p.startswith("/v1/appScreenshots/shot")]
+            shots = [("old1", old_checksum)] + [(p.rsplit("/", 1)[1], None) for p in uploaded]
+            body = {"data": [{"id": shot, "attributes": {"sourceFileChecksum": checksum, "assetDeliveryState": {"state": delivery}}}
+                             for shot, checksum in shots]}
+        elif path == "/v1/appScreenshots":
+            number = sum(call == ("POST", path) for call in calls)
+            operations = [{"method": "PUT", "url": f"{asc.API}/signed-secret?part={n}", "offset": n * 3, "length": 3,
+                           "requestHeaders": [{"name": "Content-Type", "value": "image/png"}]} for n in range(2)]
+            body = {"data": {"id": f"shot{number}", "attributes": {"uploadOperations": operations}}}
+        elif path.startswith("/signed-secret"):
+            parts.append(request.data)
+            body = {}
         elif path.startswith("/v1/apps/app1/appInfos"):
             body = {"data": [{"id": "info0", "attributes": {"state": "READY_FOR_DISTRIBUTION"}},
                              {"id": "info1", "attributes": {"state": "PREPARE_FOR_SUBMISSION"}}]}
@@ -91,11 +107,20 @@ def client_factory(tmp_path):
     return lambda dry_run: asc.Client("TEST", "issuer", path, dry_run)
 
 
+@pytest.fixture
+def frames(tmp_path):
+    folder = tmp_path / "frames"
+    (folder / "en-US").mkdir(parents=True)
+    (folder / "en-US" / "01-library.png").write_bytes(b"abcdef")
+    (folder / "en-US" / "02-folder.png").write_bytes(b"ghijkl")
+    return folder
+
+
 @pytest.mark.parametrize("existing_version", [True, False])
-def test_dry_run_sends_only_reads(monkeypatch, metadata, client_factory, existing_version):
+def test_dry_run_sends_only_reads(monkeypatch, metadata, frames, client_factory, existing_version):
     calls = []
     monkeypatch.setattr(asc.urllib.request, "urlopen", fake_api(calls, existing_version))
-    asc.release(client_factory(True), "1.2.0", "4", "Notes", submit=True, timeout=1)
+    asc.release(client_factory(True), "1.2.0", "4", "Notes", submit=True, timeout=1, screenshots=frames)
     assert calls and all(method == "GET" for method, _ in calls)
 
 
@@ -185,10 +210,43 @@ def test_bad_metadata_is_refused_before_writing(monkeypatch, metadata, client_fa
 def test_repository_metadata_is_valid():
     notes = json.loads((asc.METADATA / "whats-new.json").read_text())
     pages = asc.load_pages(asc.METADATA, notes["version"], "Notes")
-    assert pages["en-US"]["name"] == "Folderframe - Video Player"
-    assert pages["en-US"]["subtitle"] == "iCloud Drive, shows by season"
+    assert pages["en-US"]["name"] == "Folderframe: MKV Video Player"
+    assert pages["en-US"]["subtitle"] == "All formats, no ads, iCloud"
     others = [page for locale, page in pages.items() if locale != "en-US"]
-    assert others and all(page["name"] == "Folderframe" for page in others)
+    assert others and all(page["name"].split(":")[0] == "Folderframe" for page in others)
+
+
+def test_screenshots_replace_the_old_ones(monkeypatch, metadata, frames, client_factory, caplog):
+    calls, bodies, parts = [], [], []
+    monkeypatch.setattr(asc.urllib.request, "urlopen", fake_api(calls, True, bodies=bodies, parts=parts))
+    caplog.set_level("INFO")
+    asc.release(client_factory(False), "1.2.0", "4", "Notes", submit=True, timeout=1, screenshots=frames)
+    assert parts == [b"abc", b"def", b"ghi", b"jkl"]
+    last_upload = calls.index(("PATCH", "/v1/appScreenshots/shot2"))
+    order = calls.index(("PATCH", "/v1/appScreenshotSets/set1/relationships/appScreenshots"))
+    assert last_upload < calls.index(("DELETE", "/v1/appScreenshots/old1")) < order
+    assert order < calls.index(("PATCH", "/v1/reviewSubmissions/new1"))
+    body = next(b for m, p, b in bodies if p.endswith("relationships/appScreenshots"))
+    assert [shot["id"] for shot in body["data"]] == ["shot1", "shot2"]
+    assert "signed-secret" not in caplog.text
+
+
+def test_failed_screenshots_keep_the_old_ones(monkeypatch, metadata, frames, client_factory):
+    calls = []
+    monkeypatch.setattr(asc.urllib.request, "urlopen", fake_api(calls, True, delivery="FAILED", parts=[]))
+    with pytest.raises(asc.ASCError, match="not processed"):
+        asc.release(client_factory(False), "1.2.0", "4", "Notes", submit=True, timeout=1, screenshots=frames)
+    assert not any(method == "DELETE" for method, _ in calls)
+    assert ("PATCH", "/v1/reviewSubmissions/new1") not in calls
+
+
+def test_unchanged_screenshots_are_not_uploaded(monkeypatch, metadata, frames, client_factory):
+    (frames / "en-US" / "02-folder.png").unlink()
+    calls = []
+    checksum = "e80b5017098950fc58aad83c8c14978e"  # MD5 of b"abcdef"
+    monkeypatch.setattr(asc.urllib.request, "urlopen", fake_api(calls, True, old_checksum=checksum))
+    asc.release(client_factory(False), "1.2.0", "4", "Notes", submit=False, timeout=1, screenshots=frames)
+    assert ("POST", "/v1/appScreenshots") not in calls
 
 
 @pytest.mark.parametrize("has_version", [True, False])

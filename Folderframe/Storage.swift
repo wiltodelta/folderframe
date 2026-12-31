@@ -46,7 +46,7 @@ enum Storage {
   static func stillThumbnail(for urlString: String) -> URL {
     thumbnails.appendingPathComponent("still-\(VideoScanner.digest(urlString)).jpg")
   }
-  /// Cached online show and episode metadata from TVmaze.
+  /// Cached online show and episode metadata from TMDB or TVmaze.
   static var catalog: URL {
     URL.cachesDirectory.appendingPathComponent(
       isolated ? "UITestShowCatalog.json" : "show-catalog.json")
@@ -88,7 +88,7 @@ enum Storage {
     try data.write(to: url, options: .atomic)
   }
 
-  /// Shared request configuration for TVmaze metadata and still downloads.
+  /// Shared request configuration for online metadata and artwork downloads.
   nonisolated static func httpRequest(for url: URL) -> URLRequest {
     var request = URLRequest(url: url)
     request.timeoutInterval = 10

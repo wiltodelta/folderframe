@@ -136,7 +136,9 @@ final class FolderframeUITests: XCTestCase {
   /// Leaving the app pauses the video; its controls must be there on return.
   func testControlsReturnWhenPausedFromOutside() throws {
     try launchWithFixtures(extra: [])
-    open("Test Pattern")
+    // Episodes follow one another, so the player outlasts a slow switch to the other app.
+    open("Night Signal")
+    app.buttons["Play S01E01"].tap()
     let close = app.buttons["Close"]
     XCTAssertTrue(close.waitForExistence(timeout: 15))
     waitForControlsToFade()
@@ -208,45 +210,129 @@ final class FolderframeUITests: XCTestCase {
     XCTAssertTrue(disconnect.waitForNonExistence(timeout: 5), "the folder is still connected")
   }
 
-  /// Capture with the original flights from scripts/make-story.py, without catalog lookups.
+  /// Captures the App Store screens in one language from the library scripts/make-story.py built.
+  /// It writes into the app's real storage, so it runs only on a disposable Simulator.
   func testStoreStory() throws {
-    guard let folder = ProcessInfo.processInfo.environment["FOLDERFRAME_STORY"] else {
-      throw XCTSkip("Set TEST_RUNNER_FOLDERFRAME_STORY to the generated story folder.")
+    #if targetEnvironment(simulator)
+      let environment = ProcessInfo.processInfo.environment
+      guard let story = environment["FOLDERFRAME_STORY"],
+        let language = environment["FOLDERFRAME_LANGUAGE"]
+      else { throw XCTSkip("Run through scripts/capture-store.sh.") }
+      let seed = URL(fileURLWithPath: story).appendingPathComponent("\(language)/seed")
+      func read<T: Decodable>(_ name: String, as type: T.Type) throws -> T {
+        try JSONDecoder().decode(
+          T.self, from: Data(contentsOf: seed.appendingPathComponent("\(name).json")))
+      }
+      let labels = try read("labels", as: [String: String].self)
+      let folders = try read("folders", as: [String].self)
+      // Captures, not checks: a stall on a busy Mac fails the run but keeps the other screens.
+      continueAfterFailure = true
+      // The first launch creates the container.
+      XCUIApplication().launch()
+      let container = try appContainer()
+
+      /// Launches with the given watch progress; the app keeps the folders between launches.
+      func open(_ progress: String, folder: String? = nil, controls: Bool = true) throws {
+        app = XCUIApplication()
+        app.terminate()
+        let files = [
+          "show-catalog.json": "Library/Caches/show-catalog.json",
+          "Thumbnails": "Library/Caches/Thumbnails",
+          "\(progress).json": "Library/Application Support/Library/progress.json",
+        ]
+        for (name, path) in files {
+          let target = container.appendingPathComponent(path)
+          try FileManager.default.createDirectory(
+            at: target.deletingLastPathComponent(), withIntermediateDirectories: true)
+          try? FileManager.default.removeItem(at: target)
+          try FileManager.default.copyItem(at: seed.appendingPathComponent(name), to: target)
+        }
+        app.launchArguments =
+          ["-AppleLanguages", "(\(language))", "-AppleLocale", language]
+          + (controls ? ["--keep-controls"] : [])
+          + (folder.map { ["--library-folder", $0] } ?? [])
+        app.launch()
+        XCTAssertTrue(app.buttons["folderPicker"].waitForExistence(timeout: 120))
+      }
+      // capture-store.sh answers: only simctl photographs the whole screen in landscape and
+      // switches the appearance reliably.
+      let request = URL(fileURLWithPath: story).appendingPathComponent("request")
+      func ask(_ text: String) throws {
+        try Data((text + "\n").utf8).write(to: request, options: .atomic)
+        let deadline = Date(timeIntervalSinceNow: 300)
+        while FileManager.default.fileExists(atPath: request.path), Date() < deadline {
+          Thread.sleep(forTimeInterval: 0.2)
+        }
+        XCTAssertFalse(FileManager.default.fileExists(atPath: request.path), "no answer to \(text)")
+      }
+      func capture(_ name: String) throws {
+        Thread.sleep(forTimeInterval: 2)
+        try ask("shot \(name)")
+      }
+      func playEpisode(controls: Bool) throws {
+        try open("progress", controls: controls)
+        row(labels["episode"]!).tap()
+        XCTAssertTrue(
+          app.sliders.firstMatch.waitForExistence(timeout: 120), "the episode never played")
+      }
+
+      try ask("appearance light")
+      for folder in folders { try open("progress", folder: folder) }
+      let show = row(labels["show"]!)
+      XCTAssertTrue(show.waitForExistence(timeout: 120))
+      try capture("library")
+      show.tap()
+      try capture("show")
+
+      try playEpisode(controls: true)
+      XCUIDevice.shared.orientation = .landscapeLeft
+      Thread.sleep(forTimeInterval: 8)
+      try capture("player-landscape")
+      XCUIDevice.shared.orientation = .portrait
+
+      try playEpisode(controls: false)
+      XCUIDevice.shared.orientation = .landscapeLeft
+      // The controls fade three seconds after playback starts.
+      Thread.sleep(forTimeInterval: 8)
+      try capture("player-clean")
+      XCUIDevice.shared.orientation = .portrait
+
+      try ask("appearance dark")
+      try open("progress-resume")
+      try capture("resume")
+
+      try open("progress")
+      let movie = row(labels["movie"]!)
+      reveal(movie)
+      let details = app.buttons.matching(identifier: labels["details"]!).allElementsBoundByIndex
+      let beside = details.min {
+        abs($0.frame.midY - movie.frame.midY) < abs($1.frame.midY - movie.frame.midY)
+      }
+      beside?.tap()
+      try capture("movie")
+      // Only README.md shows these.
+      if language == "en-US" {
+        try open("progress")
+        try capture("library-dark")
+        show.tap()
+        try capture("show-dark")
+      }
+    #else
+      throw XCTSkip("The story replaces the app's library.")
+    #endif
+  }
+
+  /// The app's data container, which a Simulator test runner can reach as a sibling of its own.
+  private func appContainer() throws -> URL {
+    let containers = URL(fileURLWithPath: NSHomeDirectory()).deletingLastPathComponent()
+    let found = try FileManager.default.contentsOfDirectory(
+      at: containers, includingPropertiesForKeys: nil
+    ).first {
+      let metadata = $0.appendingPathComponent(".com.apple.mobile_container_manager.metadata.plist")
+      return NSDictionary(contentsOf: metadata)?["MCMMetadataIdentifier"] as? String
+        == "com.wiltodelta.folderframe"
     }
-    launch(folder)
-    let show = row("Sky Journal")
-    XCTAssertTrue(show.waitForExistence(timeout: 15))
-    show.tap()
-    app.buttons["Play S01E01"].tap()
-    waitForPlayback("First Light")
-    app.buttons["Next episode"].tap()
-    _ = app.buttons["Subtitles"].waitForExistence(timeout: 20)
-    waitForPlayback("Above the Pines")
-    for _ in 0..<3 { app.buttons["Forward 10 seconds"].tap() }
-    app.buttons["Pause"].tap()
-    keep("03-playback")
-    app.buttons["Subtitles"].tap()
-    let off = app.buttons["Off"]
-    _ = off.waitForExistence(timeout: 5)
-    keep("subtitle-menu")
-    off.tap()
-    app.buttons["Close"].tap()
-    _ = app.buttons["Resume S01E02"].waitForExistence(timeout: 5)
-    keep("02-seasons")
-    app.buttons["BackButton"].tap()
-    app.buttons["folderPicker"].tap()
-    app.buttons[URL(fileURLWithPath: folder).lastPathComponent].tap()
-    keep("01-library")
-    let film = row("Summer Drift")
-    reveal(film)
-    film.tap()
-    waitForPlayback("Summer Drift")
-    for _ in 0..<4 { app.buttons["Forward 10 seconds"].tap() }
-    app.buttons["Close"].tap()
-    keep("04-continue")
-    row("Above the Pines").tap()
-    waitForPlayback("Resumed episode")
-    app.buttons["Close"].tap()
+    return try XCTUnwrap(found, "the app is not installed on this Simulator")
   }
 
   func testEpisodeAndMoviePlayThroughVLC() throws {

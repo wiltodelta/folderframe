@@ -1,0 +1,37 @@
+name: Report a problem
+description: A video does not play, or the library shows something wrong.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what you expected and what you saw instead.
+    validations:
+      required: true
+  - type: input
+    id: name
+    attributes:
+      label: File name
+      description: >-
+        For an episode or movie recognized wrongly. The folder path helps too. This page is
+        public, so replace anything private.
+      placeholder: Show/Season 1/Show.S01E02.1080p.mkv
+  - type: input
+    id: format
+    attributes:
+      label: Video format
+      description: For a playback problem, the container and codecs if you know them.
+      placeholder: MKV, HEVC, DTS
+  - type: dropdown
+    id: location
+    attributes:
+      label: Where is the file?
+      options: [On My iPhone, iCloud Drive, Another location in Files]
+  - type: input
+    id: versions
+    attributes:
+      label: Folderframe version, iPhone and iOS
+      placeholder: 1.8.0, iPhone 17, iOS 27.2
+    validations:
+      required: true

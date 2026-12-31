@@ -1,0 +1,475 @@
+{
+  "en-US": {
+    "folders": { "shows": "TV Shows", "movies": "Movies" },
+    "subtitle": "We cleared the ridge at dawn.",
+    "sky journal": {
+      "title": "Sky Journal",
+      "overview": "Two balloon pilots cross a mountain range with no engine and no fixed route. Every landing brings a new valley, a new host and a new reason to take off again.",
+      "episodes": {
+        "S01E01": ["First Light", "The first launch before sunrise almost ends in a lake."],
+        "S01E02": ["Above the Pines", "Fog hides the ridge, and the only way out is up."],
+        "S02E01": ["Blue Hour", "A night flight with the burner as the only lamp."],
+        "S02E02": ["Crosswind", "Two balloons race a storm front to the coast."]
+      }
+    },
+    "gull rock": {
+      "title": "Gull Rock",
+      "overview": "A new keeper takes over a lighthouse that was supposed to be empty.",
+      "episodes": {
+        "S01E01": ["The Keeper", "The lamp is already lit when Nora arrives."],
+        "S01E02": ["Low Tide", "The tide uncovers a road that is on no map."],
+        "S01E03": ["Fog Signal", "Someone answers the horn."]
+      }
+    },
+    "cabin north": {
+      "title": "Cabin North",
+      "overview": "Six months of polar night, one radio and two people who do not get along.",
+      "episodes": {
+        "S01E01": ["Last Plane Out", "The plane leaves. The generator does not start."],
+        "S01E02": ["Radio Silence", "A voice on the radio knows their names."]
+      }
+    },
+    "summer drift-2025": {
+      "title": "Summer Drift",
+      "overview": "Three friends borrow a sailboat for a weekend and come back in September. They have one chart, no radio and a list of islands that Mia’s grandfather never explained. Every harbor adds a stranger, a story and one more reason not to turn back. By August the list is almost finished, and nobody wants to say who will take the boat home."
+    },
+    "the last ascent-2024": {
+      "title": "The Last Ascent",
+      "overview": "A retired guide goes back to the summit that ended her career."
+    },
+    "wild coast-2026": {
+      "title": "Wild Coast",
+      "overview": "A year on a cliff where the sea takes a meter of land every winter."
+    }
+  },
+  "ru": {
+    "folders": { "shows": "Сериалы", "movies": "Фильмы" },
+    "subtitle": "На рассвете мы прошли над хребтом.",
+    "sky journal": {
+      "title": "Небесный дневник",
+      "overview": "Два пилота пересекают горный хребет на воздушных шарах, без мотора и без маршрута. После каждой посадки их ждёт новая долина, новые хозяева и новый повод взлететь.",
+      "episodes": {
+        "S01E01": ["Первый свет", "Первый взлёт до рассвета едва не заканчивается в озере."],
+        "S01E02": ["Над соснами", "Туман скрыл хребет, и выход остался один: вверх."],
+        "S02E01": ["Синий час", "Ночной полёт, где вместо фонаря только горелка."],
+        "S02E02": ["Боковой ветер", "Два шара спешат к берегу наперегонки с грозой."]
+      }
+    },
+    "gull rock": {
+      "title": "Скала чаек",
+      "overview": "Новая смотрительница приезжает на маяк, который должен был пустовать.",
+      "episodes": {
+        "S01E01": ["Смотритель", "Когда приезжает Нора, лампа уже горит."],
+        "S01E02": ["Отлив", "Отлив открывает дорогу, которой нет на картах."],
+        "S01E03": ["Туманный горн", "На сигнал кто-то отвечает."]
+      }
+    },
+    "cabin north": {
+      "title": "Северный дом",
+      "overview": "Полгода полярной ночи, одна рация и двое, которые не ладят.",
+      "episodes": {
+        "S01E01": ["Последний рейс", "Самолёт улетел. Генератор не заводится."],
+        "S01E02": ["Тишина в эфире", "Голос в рации знает их имена."]
+      }
+    },
+    "summer drift-2025": {
+      "title": "Летний дрейф",
+      "overview": "Трое друзей берут парусник на выходные и возвращаются в сентябре. У них одна карта, нет рации и есть список островов, о котором дед Мии так ничего и не рассказал. В каждой гавани появляется новый попутчик, новая история и ещё одна причина не поворачивать назад. К августу список почти пройден, и никто не решается сказать, кто поведёт лодку домой."
+    },
+    "the last ascent-2024": {
+      "title": "Последнее восхождение",
+      "overview": "Бывший проводник возвращается к вершине, на которой закончилась её карьера."
+    },
+    "wild coast-2026": {
+      "title": "Дикий берег",
+      "overview": "Год на обрыве, у которого море каждую зиму забирает метр земли."
+    }
+  },
+  "de-DE": {
+    "folders": { "shows": "Serien", "movies": "Filme" },
+    "subtitle": "Im Morgengrauen waren wir über dem Grat.",
+    "sky journal": {
+      "title": "Himmelstagebuch",
+      "overview": "Zwei Ballonpiloten überqueren ein Gebirge, ohne Motor und ohne feste Route. Jede Landung bringt ein neues Tal, neue Gastgeber und einen neuen Grund, wieder abzuheben.",
+      "episodes": {
+        "S01E01": ["Erstes Licht", "Der erste Start vor Sonnenaufgang endet fast in einem See."],
+        "S01E02": ["Über den Kiefern", "Nebel verdeckt den Grat, und der einzige Weg führt nach oben."],
+        "S02E01": ["Blaue Stunde", "Ein Nachtflug, bei dem nur der Brenner Licht gibt."],
+        "S02E02": ["Seitenwind", "Zwei Ballons fliegen vor einer Gewitterfront zur Küste."]
+      }
+    },
+    "gull rock": {
+      "title": "Möwenfels",
+      "overview": "Eine neue Wärterin übernimmt einen Leuchtturm, der eigentlich leer stehen sollte.",
+      "episodes": {
+        "S01E01": ["Die Wärterin", "Als Nora ankommt, brennt die Lampe schon."],
+        "S01E02": ["Ebbe", "Die Ebbe legt eine Straße frei, die auf keiner Karte steht."],
+        "S01E03": ["Nebelhorn", "Jemand antwortet auf das Signal."]
+      }
+    },
+    "cabin north": {
+      "title": "Hütte im Norden",
+      "overview": "Sechs Monate Polarnacht, ein Funkgerät und zwei Menschen, die sich nicht verstehen.",
+      "episodes": {
+        "S01E01": ["Der letzte Flug", "Das Flugzeug ist weg. Der Generator springt nicht an."],
+        "S01E02": ["Funkstille", "Eine Stimme im Funkgerät kennt ihre Namen."]
+      }
+    },
+    "summer drift-2025": {
+      "title": "Sommerdrift",
+      "overview": "Drei Freunde leihen sich für ein Wochenende ein Segelboot und kommen im September zurück. Sie haben eine Seekarte, kein Funkgerät und eine Liste von Inseln, die Mias Großvater nie erklärt hat. In jedem Hafen kommen ein Fremder, eine Geschichte und ein weiterer Grund dazu, nicht umzukehren. Im August ist die Liste fast abgearbeitet, und niemand will sagen, wer das Boot nach Hause bringt."
+    },
+    "the last ascent-2024": {
+      "title": "Der letzte Aufstieg",
+      "overview": "Eine frühere Bergführerin kehrt zu dem Gipfel zurück, der ihre Karriere beendet hat."
+    },
+    "wild coast-2026": {
+      "title": "Wilde Küste",
+      "overview": "Ein Jahr auf einer Klippe, von der das Meer jeden Winter einen Meter Land holt."
+    }
+  },
+  "fr-FR": {
+    "folders": { "shows": "Séries", "movies": "Films" },
+    "subtitle": "Nous avons franchi\nla crête à l’aube.",
+    "sky journal": {
+      "title": "Journal du ciel",
+      "overview": "Deux aérostiers traversent une chaîne de montagnes sans moteur ni itinéraire. Chaque atterrissage apporte une nouvelle vallée, de nouveaux hôtes et une nouvelle raison de repartir.",
+      "episodes": {
+        "S01E01": ["Premières lueurs", "Le premier envol avant l’aube manque de finir dans un lac."],
+        "S01E02": ["Au-dessus des pins", "Le brouillard cache la crête, et la seule issue est vers le haut."],
+        "S02E01": ["L’heure bleue", "Un vol de nuit avec le brûleur pour seule lampe."],
+        "S02E02": ["Vent de travers", "Deux ballons devancent un front orageux jusqu’à la côte."]
+      }
+    },
+    "gull rock": {
+      "title": "Le Rocher aux mouettes",
+      "overview": "Une nouvelle gardienne prend en charge un phare qui devait être vide.",
+      "episodes": {
+        "S01E01": ["La gardienne", "La lampe est déjà allumée quand Nora arrive."],
+        "S01E02": ["Marée basse", "La marée découvre une route qui n’est sur aucune carte."],
+        "S01E03": ["Corne de brume", "Quelqu’un répond au signal."]
+      }
+    },
+    "cabin north": {
+      "title": "La Cabane du nord",
+      "overview": "Six mois de nuit polaire, une radio et deux personnes qui ne s’entendent pas.",
+      "episodes": {
+        "S01E01": ["Le dernier avion", "L’avion repart. Le générateur ne démarre pas."],
+        "S01E02": ["Silence radio", "Une voix à la radio connaît leurs noms."]
+      }
+    },
+    "summer drift-2025": {
+      "title": "Dérive d’été",
+      "overview": "Trois amis empruntent un voilier pour un week-end et reviennent en septembre. Ils ont une seule carte, pas de radio et une liste d’îles que le grand-père de Mia n’a jamais expliquée. Chaque port ajoute un inconnu, une histoire et une raison de plus de ne pas faire demi-tour. En août, la liste est presque terminée, et personne ne veut dire qui ramènera le bateau."
+    },
+    "the last ascent-2024": {
+      "title": "La Dernière Ascension",
+      "overview": "Une ancienne guide retourne au sommet qui a mis fin à sa carrière."
+    },
+    "wild coast-2026": {
+      "title": "Côte sauvage",
+      "overview": "Un an sur une falaise dont la mer emporte un mètre chaque hiver."
+    }
+  },
+  "es-ES": {
+    "folders": { "shows": "Series", "movies": "Películas" },
+    "subtitle": "Cruzamos la cresta\nal amanecer.",
+    "sky journal": {
+      "title": "Diario del cielo",
+      "overview": "Dos pilotos de globo cruzan una cordillera sin motor y sin ruta fija. Cada aterrizaje trae un valle nuevo, nuevos anfitriones y otra razón para volver a despegar.",
+      "episodes": {
+        "S01E01": ["Primera luz", "El primer despegue antes del alba casi acaba en un lago."],
+        "S01E02": ["Sobre los pinos", "La niebla oculta la cresta y la única salida es hacia arriba."],
+        "S02E01": ["Hora azul", "Un vuelo nocturno con el quemador como única lámpara."],
+        "S02E02": ["Viento cruzado", "Dos globos corren hacia la costa delante de una tormenta."]
+      }
+    },
+    "gull rock": {
+      "title": "Roca de las gaviotas",
+      "overview": "Una nueva farera se hace cargo de un faro que debía estar vacío.",
+      "episodes": {
+        "S01E01": ["La farera", "La lámpara ya está encendida cuando llega Nora."],
+        "S01E02": ["Marea baja", "La marea descubre un camino que no sale en ningún mapa."],
+        "S01E03": ["Señal de niebla", "Alguien responde a la sirena."]
+      }
+    },
+    "cabin north": {
+      "title": "Cabaña del norte",
+      "overview": "Seis meses de noche polar, una radio y dos personas que no se soportan.",
+      "episodes": {
+        "S01E01": ["El último avión", "El avión se va. El generador no arranca."],
+        "S01E02": ["Silencio en la radio", "Una voz en la radio sabe sus nombres."]
+      }
+    },
+    "summer drift-2025": {
+      "title": "Deriva de verano",
+      "overview": "Tres amigos toman prestado un velero para un fin de semana y vuelven en septiembre. Tienen una carta náutica, ninguna radio y una lista de islas que el abuelo de Mia nunca explicó. Cada puerto suma un desconocido, una historia y una razón más para no dar la vuelta. En agosto la lista está casi terminada y nadie quiere decir quién llevará el barco a casa."
+    },
+    "the last ascent-2024": {
+      "title": "El último ascenso",
+      "overview": "Una guía retirada vuelve a la cumbre que acabó con su carrera."
+    },
+    "wild coast-2026": {
+      "title": "Costa salvaje",
+      "overview": "Un año en un acantilado al que el mar le quita un metro cada invierno."
+    }
+  },
+  "it": {
+    "folders": { "shows": "Serie TV", "movies": "Film" },
+    "subtitle": "Abbiamo superato\nla cresta all’alba.",
+    "sky journal": {
+      "title": "Diario del cielo",
+      "overview": "Due piloti di mongolfiera attraversano una catena montuosa senza motore e senza una rotta. Ogni atterraggio porta una nuova valle, nuovi ospiti e un nuovo motivo per ripartire.",
+      "episodes": {
+        "S01E01": ["Prima luce", "Il primo decollo prima dell’alba finisce quasi in un lago."],
+        "S01E02": ["Sopra i pini", "La nebbia nasconde la cresta e l’unica via d’uscita è salire."],
+        "S02E01": ["Ora blu", "Un volo notturno con il bruciatore come unica lampada."],
+        "S02E02": ["Vento di traverso", "Due mongolfiere corrono verso la costa davanti a un temporale."]
+      }
+    },
+    "gull rock": {
+      "title": "Scoglio dei gabbiani",
+      "overview": "Una nuova guardiana prende in consegna un faro che doveva essere vuoto.",
+      "episodes": {
+        "S01E01": ["La guardiana", "Quando Nora arriva, la lampada è già accesa."],
+        "S01E02": ["Bassa marea", "La marea scopre una strada che non è su nessuna mappa."],
+        "S01E03": ["Corno da nebbia", "Qualcuno risponde al segnale."]
+      }
+    },
+    "cabin north": {
+      "title": "Baita del nord",
+      "overview": "Sei mesi di notte polare, una radio e due persone che non vanno d’accordo.",
+      "episodes": {
+        "S01E01": ["L’ultimo aereo", "L’aereo riparte. Il generatore non si accende."],
+        "S01E02": ["Silenzio radio", "Una voce alla radio conosce i loro nomi."]
+      }
+    },
+    "summer drift-2025": {
+      "title": "Deriva d’estate",
+      "overview": "Tre amici prendono in prestito una barca a vela per un weekend e tornano a settembre. Hanno una carta nautica, nessuna radio e un elenco di isole che il nonno di Mia non ha mai spiegato. Ogni porto aggiunge uno sconosciuto, una storia e un motivo in più per non tornare indietro. Ad agosto l’elenco è quasi finito e nessuno vuole dire chi riporterà a casa la barca."
+    },
+    "the last ascent-2024": {
+      "title": "L’ultima ascesa",
+      "overview": "Una guida in pensione torna sulla vetta che ha messo fine alla sua carriera."
+    },
+    "wild coast-2026": {
+      "title": "Costa selvaggia",
+      "overview": "Un anno su una scogliera a cui il mare toglie un metro ogni inverno."
+    }
+  },
+  "pt-BR": {
+    "folders": { "shows": "Séries", "movies": "Filmes" },
+    "subtitle": "Passamos pela serra\nao amanhecer.",
+    "sky journal": {
+      "title": "Diário do céu",
+      "overview": "Dois balonistas atravessam uma cordilheira sem motor e sem rota definida. Cada pouso traz um novo vale, novos anfitriões e um novo motivo para decolar outra vez.",
+      "episodes": {
+        "S01E01": ["Primeira luz", "A primeira decolagem antes do amanhecer quase termina em um lago."],
+        "S01E02": ["Acima dos pinheiros", "A neblina esconde a serra, e a única saída é subir."],
+        "S02E01": ["Hora azul", "Um voo noturno em que só o maçarico ilumina."],
+        "S02E02": ["Vento cruzado", "Dois balões correm para o litoral à frente de uma tempestade."]
+      }
+    },
+    "gull rock": {
+      "title": "Pedra das gaivotas",
+      "overview": "Uma nova faroleira assume um farol que deveria estar vazio.",
+      "episodes": {
+        "S01E01": ["A faroleira", "A lâmpada já está acesa quando Nora chega."],
+        "S01E02": ["Maré baixa", "A maré revela uma estrada que não está em nenhum mapa."],
+        "S01E03": ["Sinal de neblina", "Alguém responde à buzina."]
+      }
+    },
+    "cabin north": {
+      "title": "Cabana do norte",
+      "overview": "Seis meses de noite polar, um rádio e duas pessoas que não se dão bem.",
+      "episodes": {
+        "S01E01": ["O último avião", "O avião vai embora. O gerador não liga."],
+        "S01E02": ["Silêncio no rádio", "Uma voz no rádio sabe o nome deles."]
+      }
+    },
+    "summer drift-2025": {
+      "title": "Deriva de verão",
+      "overview": "Três amigos pegam um veleiro emprestado para um fim de semana e voltam em setembro. Eles têm uma carta náutica, nenhum rádio e uma lista de ilhas que o avô de Mia nunca explicou. Cada porto traz um desconhecido, uma história e mais um motivo para não voltar. Em agosto a lista está quase no fim, e ninguém quer dizer quem vai levar o barco para casa."
+    },
+    "the last ascent-2024": {
+      "title": "A última subida",
+      "overview": "Uma guia aposentada volta ao pico que encerrou sua carreira."
+    },
+    "wild coast-2026": {
+      "title": "Costa selvagem",
+      "overview": "Um ano em um penhasco que perde um metro para o mar a cada inverno."
+    }
+  },
+  "ja": {
+    "folders": { "shows": "ドラマ", "movies": "映画" },
+    "subtitle": "夜明けに尾根を越えた。",
+    "sky journal": {
+      "title": "空の日誌",
+      "overview": "2人の気球乗りが、エンジンも決まった航路もなしに山脈を越えていく。着陸するたびに新しい谷と人に出会い、また飛び立つ理由が見つかる。",
+      "episodes": {
+        "S01E01": ["夜明けの光", "日の出前の初飛行は、あやうく湖に落ちかける。"],
+        "S01E02": ["松林の上へ", "霧が尾根を隠し、抜け道は上にしかない。"],
+        "S02E01": ["ブルーアワー", "バーナーの炎だけを明かりにした夜間飛行。"],
+        "S02E02": ["横風", "2つの気球が嵐に追われながら海岸を目指す。"]
+      }
+    },
+    "gull rock": {
+      "title": "かもめ岩",
+      "overview": "無人のはずの灯台に、新しい灯台守がやって来る。",
+      "episodes": {
+        "S01E01": ["灯台守", "ノラが着いたとき、明かりはもうともっていた。"],
+        "S01E02": ["引き潮", "潮が引くと、どの地図にもない道が現れる。"],
+        "S01E03": ["霧笛", "霧笛に、誰かが答えた。"]
+      }
+    },
+    "cabin north": {
+      "title": "北の小屋",
+      "overview": "半年続く極夜、1台の無線機、そりの合わない2人。",
+      "episodes": {
+        "S01E01": ["最後の飛行機", "飛行機は去り、発電機は動かない。"],
+        "S01E02": ["無線の沈黙", "無線の声は、2人の名前を知っていた。"]
+      }
+    },
+    "summer drift-2025": {
+      "title": "夏の漂流",
+      "overview": "3人の友人が週末だけのつもりでヨットを借り、帰ってきたのは9月だった。持ち物は海図1枚と、ミアの祖父が何も語らなかった島々のリスト。無線機はない。港に寄るたびに見知らぬ人と物語が増え、引き返さない理由もまた1つ増えていく。8月にはリストも残りわずか。誰が船を返しに行くのか、誰も言い出せない。"
+    },
+    "the last ascent-2024": {
+      "title": "最後の登頂",
+      "overview": "引退した山岳ガイドが、キャリアを終わらせた頂へ再び向かう。"
+    },
+    "wild coast-2026": {
+      "title": "荒磯の一年",
+      "overview": "冬が来るたび、海に1メートルずつ削られる崖で過ごす1年。"
+    }
+  },
+  "ko": {
+    "folders": { "shows": "TV 프로그램", "movies": "영화" },
+    "subtitle": "우리는 새벽에 능선을 넘었다.",
+    "sky journal": {
+      "title": "하늘 일지",
+      "overview": "두 열기구 조종사가 엔진도 정해진 항로도 없이 산맥을 넘는다. 내릴 때마다 새로운 골짜기와 사람들을 만나고, 다시 떠오를 이유가 생긴다.",
+      "episodes": {
+        "S01E01": ["첫 빛", "해 뜨기 전 첫 비행이 하마터면 호수에서 끝날 뻔한다."],
+        "S01E02": ["소나무 숲 위로", "안개가 능선을 가리고, 나갈 길은 위쪽뿐이다."],
+        "S02E01": ["블루 아워", "버너 불빛만으로 나는 야간 비행."],
+        "S02E02": ["옆바람", "두 열기구가 폭풍보다 먼저 해안에 닿으려 한다."]
+      }
+    },
+    "gull rock": {
+      "title": "갈매기 바위",
+      "overview": "비어 있어야 할 등대에 새 등대지기가 온다.",
+      "episodes": {
+        "S01E01": ["등대지기", "노라가 도착했을 때 등불은 이미 켜져 있다."],
+        "S01E02": ["썰물", "물이 빠지자 어느 지도에도 없는 길이 드러난다."],
+        "S01E03": ["안개 신호", "누군가 고동 소리에 답한다."]
+      }
+    },
+    "cabin north": {
+      "title": "북쪽 오두막",
+      "overview": "여섯 달의 극야, 무전기 한 대, 그리고 사이가 나쁜 두 사람.",
+      "episodes": {
+        "S01E01": ["마지막 비행기", "비행기는 떠났고 발전기는 켜지지 않는다."],
+        "S01E02": ["무전 침묵", "무전기 속 목소리가 두 사람의 이름을 안다."]
+      }
+    },
+    "summer drift-2025": {
+      "title": "여름 표류",
+      "overview": "세 친구가 주말 동안 돛단배를 빌렸다가 9월에야 돌아온다. 가진 것은 해도 한 장과 미아의 할아버지가 끝내 설명하지 않은 섬 목록뿐, 무전기는 없다. 항구마다 낯선 사람과 이야기가 늘고, 돌아가지 않을 이유도 하나씩 늘어난다. 8월이 되자 목록은 거의 끝나 가지만, 누가 배를 돌려놓을지는 아무도 말하지 않는다."
+    },
+    "the last ascent-2024": {
+      "title": "마지막 등반",
+      "overview": "은퇴한 산악 가이드가 자신의 경력을 끝낸 봉우리로 돌아간다."
+    },
+    "wild coast-2026": {
+      "title": "거친 해안",
+      "overview": "겨울마다 바다가 땅을 1미터씩 가져가는 절벽에서 보낸 1년."
+    }
+  },
+  "zh-Hans": {
+    "folders": { "shows": "剧集", "movies": "电影" },
+    "subtitle": "黎明时分，我们越过了山脊。",
+    "sky journal": {
+      "title": "天空日志",
+      "overview": "两位热气球驾驶员飞越群山，没有引擎，也没有固定航线。每次降落都有新的山谷、新的主人和再次起飞的新理由。",
+      "episodes": {
+        "S01E01": ["第一缕光", "日出前的首次起飞，差点落进湖里。"],
+        "S01E02": ["松林之上", "浓雾遮住山脊，唯一的出路是向上。"],
+        "S02E01": ["蓝调时刻", "一次夜航，只有燃烧器照亮前路。"],
+        "S02E02": ["侧风", "两只热气球抢在风暴之前飞向海岸。"]
+      }
+    },
+    "gull rock": {
+      "title": "海鸥岩",
+      "overview": "新来的守塔人接管了一座本该空无一人的灯塔。",
+      "episodes": {
+        "S01E01": ["守塔人", "诺拉到达时，灯已经亮着。"],
+        "S01E02": ["退潮", "潮水退去，露出一条地图上没有的路。"],
+        "S01E03": ["雾号", "有人回应了号声。"]
+      }
+    },
+    "cabin north": {
+      "title": "北方小屋",
+      "overview": "六个月的极夜，一台电台，两个合不来的人。",
+      "episodes": {
+        "S01E01": ["最后一班飞机", "飞机走了，发电机却发动不起来。"],
+        "S01E02": ["无线电静默", "电台里的声音知道他们的名字。"]
+      }
+    },
+    "summer drift-2025": {
+      "title": "夏日漂流",
+      "overview": "三个朋友借来一艘帆船，本想过个周末，却到九月才回来。他们只有一张海图，没有电台，还有一份米娅的祖父从未解释过的岛屿名单。每到一个港口，就多一位陌生人、一个故事和一个不回头的理由。到了八月，名单快走完了，却没人愿意说由谁把船开回家。"
+    },
+    "the last ascent-2024": {
+      "title": "最后的攀登",
+      "overview": "一位退休向导重返那座终结她职业生涯的山峰。"
+    },
+    "wild coast-2026": {
+      "title": "狂野海岸",
+      "overview": "在悬崖上度过一年，每个冬天大海都会带走一米土地。"
+    }
+  },
+  "zh-Hant": {
+    "folders": { "shows": "影集", "movies": "電影" },
+    "subtitle": "黎明時分，我們越過了山脊。",
+    "sky journal": {
+      "title": "天空日誌",
+      "overview": "兩位熱氣球駕駛員飛越群山，沒有引擎，也沒有固定航線。每次降落都有新的山谷、新的主人，以及再次起飛的新理由。",
+      "episodes": {
+        "S01E01": ["第一道光", "日出前的首次起飛，差點掉進湖裡。"],
+        "S01E02": ["松林之上", "濃霧遮住山脊，唯一的出路是往上。"],
+        "S02E01": ["藍調時刻", "一趟夜航，只有燃燒器照亮前路。"],
+        "S02E02": ["側風", "兩顆熱氣球搶在風暴之前飛向海岸。"]
+      }
+    },
+    "gull rock": {
+      "title": "海鷗岩",
+      "overview": "新來的守塔人接管了一座本該空無一人的燈塔。",
+      "episodes": {
+        "S01E01": ["守塔人", "諾拉抵達時，燈已經亮著。"],
+        "S01E02": ["退潮", "潮水退去，露出一條地圖上沒有的路。"],
+        "S01E03": ["霧號", "有人回應了號聲。"]
+      }
+    },
+    "cabin north": {
+      "title": "北方小屋",
+      "overview": "六個月的永夜，一台無線電，兩個合不來的人。",
+      "episodes": {
+        "S01E01": ["最後一班飛機", "飛機走了，發電機卻發不動。"],
+        "S01E02": ["無線電靜默", "無線電裡的聲音知道他們的名字。"]
+      }
+    },
+    "summer drift-2025": {
+      "title": "夏日漂流",
+      "overview": "三個朋友借來一艘帆船，本想過個週末，卻到九月才回來。他們只有一張海圖，沒有無線電，還有一份米婭的祖父從未解釋過的島嶼清單。每到一個港口，就多一位陌生人、一個故事和一個不回頭的理由。到了八月，清單快走完了，卻沒人願意說由誰把船開回家。"
+    },
+    "the last ascent-2024": {
+      "title": "最後的攀登",
+      "overview": "一位退休嚮導重返那座終結她職業生涯的山峰。"
+    },
+    "wild coast-2026": {
+      "title": "狂野海岸",
+      "overview": "在懸崖上度過一年，每個冬天大海都會帶走一公尺土地。"
+    }
+  }
+}
