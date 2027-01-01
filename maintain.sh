@@ -14,9 +14,12 @@ for arg in "$@"; do
     *) echo "usage: $0 [--release]" >&2; exit 2 ;;
   esac
 done
-if [ "${GATE_RELEASE:-0}" = "1" ]; then
+if [ "${GATE_RELEASE:-0}" = "1" ] || [ "$MODE" = "release" ]; then
   MODE="release"
+  export GATE_RELEASE=1
 fi
+
+XCODE_JOBS="${XCODE_JOBS:-4}"
 
 xcrun swift-format lint --strict --recursive Folderframe FolderframeTests FolderframeUITests
 uv run --script scripts/test_asc.py
@@ -26,9 +29,17 @@ if [ ! -d Vendor/MobileVLCKit.xcframework ]; then
   scripts/fetch-vlckit.sh
 fi
 
+run_in_gate_slot() {
+  if [ -x "$HOME/.claude/bin/gate-slot.py" ]; then
+    "$HOME/.claude/bin/gate-slot.py" gate -- "$@"
+  else
+    "$@"
+  fi
+}
+
 run_in_sim_slot() {
   if [ -x "$HOME/.claude/bin/gate-slot.py" ]; then
-    "$HOME/.claude/bin/gate-slot.py" browser -- "$@"
+    "$HOME/.claude/bin/gate-slot.py" gate browser -- "$@"
   else
     "$@"
   fi
@@ -44,13 +55,15 @@ print(chosen["udid"])')
 echo "Simulator: $UDID"
 run_in_sim_slot xcodebuild test -project Folderframe.xcodeproj -scheme Folderframe \
   -destination "platform=iOS Simulator,id=$UDID" \
+  -jobs "$XCODE_JOBS" \
   -parallel-testing-enabled NO \
   -maximum-concurrent-test-simulator-destinations 1 \
   -only-testing:FolderframeTests CODE_SIGNING_ALLOWED=NO
 
 if [ "$MODE" = "release" ]; then
-  xcodebuild build -project Folderframe.xcodeproj -scheme Folderframe \
+  run_in_gate_slot xcodebuild build -project Folderframe.xcodeproj -scheme Folderframe \
     -configuration Release -destination 'generic/platform=iOS' \
+    -jobs "$XCODE_JOBS" \
     CODE_SIGNING_ALLOWED=NO
 else
   echo "Skipping generic iOS Release build (use --release or GATE_RELEASE=1)"
